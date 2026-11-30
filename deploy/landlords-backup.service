@@ -12,8 +12,13 @@ OnFailure=alert@%n.service
 [Service]
 Type=oneshot
 WorkingDirectory=/opt/wherelandlordsstand/deploy
-ExecStart=/usr/bin/docker compose run --rm -T app landlords backup --to /backups --keep 14
+ExecStart=/usr/bin/docker compose run --name landlords-backup --rm -T app landlords backup --to /backups --keep 14
 # After the backup, so the backup never waits on it; if it fails, this unit fails and the alert says so
-ExecStartPost=/usr/bin/docker compose run --rm -T app landlords nightly
+ExecStartPost=/usr/bin/docker compose run --name landlords-backup-nightly --rm -T app landlords nightly
 Nice=10
 TimeoutStartSec=10min
+# The containers are named, and removed however the unit ends. When systemd gives up on a run (TimeoutStartSec)
+# it stops `docker compose run`, not the container that started, which then runs on unseen: Where Councils Stand's
+# update of 20 November 2026 was still running ten days later, beside every update since. A container left over by
+# its name also stops the next run starting beside it: the unit fails, and the failure alert says so.
+ExecStopPost=-/usr/bin/docker rm -f landlords-backup landlords-backup-nightly

@@ -97,14 +97,11 @@ class Sources:
                 f'<p>{esc(w["sources"]["intro"])}</p><ol class="sources">{"".join(lis)}</ol></section>')
 
 
-# Each tab's page, from the site's root. Links name a page's folder ("areas/"), never its index.html, so there is one
-# address for each page (the server sends any ".../index.html" address to its folder: src/landlords/api.py).
-NAV = [("", "Find a landlord"), ("areas/", "Areas"), ("compare/", "Compare"), ("rights/", "Your rights"),
-       ("method/", "Methodology")]
-# On a phone the tabs are one line that scrolls sideways (styles.css). The first three always show on a 320 px screen;
-# the pages of the others bring their tab into view with tabs.js. Pages with no tab of their own, such as landlords'
-# pages, have no script for it.
-SCROLLED_TABS = {href for href, _ in NAV[3:]}
+# The header's menu: each link's page, from the site's root. The family's rule (docs/DECISIONS.md, 21): the site's
+# main tasks, and no Methodology, which is in the footer with About ([footer] in config/wording.toml). Links name a
+# page's folder ("areas/"), never its index.html, so there is one address for each page (the server sends any
+# ".../index.html" address to its folder: src/landlords/api.py).
+NAV = [("", "Find a landlord"), ("areas/", "Areas"), ("compare/", "Compare"), ("rights/", "Your rights")]
 
 
 _LAUNCHED = False
@@ -185,7 +182,7 @@ def write_assets(out: Path, measure: bool = False) -> dict[str, str]:
     files = {"fonts.css": fonts_css.encode()}
     files |= {name: (FAMILY / name).read_bytes() for name in FAMILY_FILES if name != "fonts.css"}
     files |= {"styles.css": CSS_FILE.read_bytes()}
-    files |= {name: (STATIC / name).read_bytes() for name in ("search.js", "compare.js", "tabs.js")}
+    files |= {name: (STATIC / name).read_bytes() for name in ("search.js", "compare.js")}
     if measure:
         files["measure.js"] = (FAMILY / "measure.js").read_bytes()
     for name, content in files.items():
@@ -253,14 +250,15 @@ def rich(text: str, up: str = "") -> str:
 
 def alpha_banner(words: dict, up: str) -> str:
     """The phase banner under the header band while [site] stage = "alpha": its label (the words before the colon) as
-    a tag, then one sentence and a link to the report form. It is inside the page's banner landmark."""
+    a tag, then one sentence and a link to the report form. It is inside the page's banner landmark, drawn by the
+    family kit (wts-phase), its sentence in the site's column."""
     if _SITE.get("stage") != "alpha" or not words.get("alpha"):
         return ""
     label, _, rest = words["alpha"].partition(":")
     rest = rest.strip()
     rest = rest[:1].upper() + rest[1:]
     text = fill_html(rest, report=f'<a href="{up}corrections/">{esc(words["alpha_report"])}</a>')
-    return f'<div class="phase"><p class="wrap"><span class="phase-tag">{esc(label)}</span> {text}</p></div>'
+    return f'<div class="wts-phase"><div class="wrap"><p><span class="wts-phase__tag">{esc(label)}</span> {text}</p></div></div>'
 
 
 # The site's own mark, the front door swung wide towards you, the hall lit behind it, on a tile of roof slate with a
@@ -311,7 +309,7 @@ def page(title: str, body: str, w: dict, depth: int, description: str = "", scri
          here: str | None = None, path: str | None = None, noindex: bool = False,
          data: list[dict] | None = None) -> str:
     """A whole page: our own stylesheets, fonts and scripts only, nothing from anywhere else. ``here`` is the NAV entry
-    this page belongs to, marked as the current tab. ``path`` is the page's address from the site's root
+    this page belongs to, marked as the current page in the header's menu. ``path`` is the page's address from the site's root
     ("landlords/abri-group/"), for its canonical link and link card; None for a page with no address of its own.
     ``noindex`` keeps a page out of search engines even once the site is launched (a thank-you page). ``data`` is
     structured data about the page for search engines (schema.org, as JSON-LD), written only where the site's
@@ -320,8 +318,6 @@ def page(title: str, body: str, w: dict, depth: int, description: str = "", scri
     live = launched()
     nav = "".join(f'<a href="{to(up, href)}"{' aria-current="page"' if href == here else ""}>{esc(label)}</a>'
                   for href, label in NAV)
-    if here in SCROLLED_TABS:
-        scripts += ("tabs.js",)
     js = "".join(f'<script src="{up}{asset(src)}" defer></script>' for src in scripts)
     if measuring():
         # the kit's consent banner and Google tag loader: nothing loads from Google unless the reader accepts
@@ -344,10 +340,11 @@ def page(title: str, body: str, w: dict, depth: int, description: str = "", scri
 <link rel="preload" href="{up}{asset('fonts/source-sans-3-normal-latin.woff2')}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{up}{asset('styles.css')}">{js}</head>
 <body class="wts-headings"><a class="skip" href="#main">Skip to main content</a>
-<header class="mast"><div class="cloth"><div class="wrap mast-in"><div class="brand">{MARK}<div class="brand-words">
-<a class="name" href="{to(up, "")}">{esc(site['name'])}</a>
-{_PARTS.get("endorsement", "")}</div></div>
-<nav class="tabs" aria-label="Main">{nav}</nav></div></div>{alpha_banner(site, up)}</header>
+<header><div class="wts-masthead"><div class="wrap wts-masthead__inner"><div class="wts-masthead__brand">
+<span class="wts-masthead__mark">{MARK}</span>
+<a class="wts-masthead__name" href="{to(up, "")}">{esc(site['name'])}</a>
+{_PARTS.get("endorsement", "")}</div>
+<nav class="wts-nav" aria-label="Main">{nav}</nav></div></div>{alpha_banner(site, up)}</header>
 <main id="main" class="wrap">{body}</main>
 {footer(w, up)}
 </body></html>
@@ -699,7 +696,7 @@ its file.</p>
 <h2>{esc(w["method"]["sister_heading"])}</h2>
 <p>{rich(w["method"]["sister"])}</p>
 </div>"""
-    return page(f"Methodology | {w['site']['name']}", body, w, depth=1, here="method/",
+    return page(f"Methodology | {w['site']['name']}", body, w, depth=1,
                 path="method/", description=w["method"]["description"])
 
 

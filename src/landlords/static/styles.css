@@ -1,10 +1,10 @@
-/* Where Landlords Stand. Fonts, colours, the endorsement and the footer shelf come from the family kit
-   (fonts.css, family.css), loaded before this file (docs/DESIGN.md). */
+/* Where Landlords Stand. Fonts, colours, the header and its menu, the phase banner, the endorsement and the footer
+   shelf come from the family kit (fonts.css, family.css), loaded before this file (docs/DESIGN.md). */
 :root{color-scheme:light dark;--ink:var(--wts-ink);--muted:var(--wts-ink-muted);--page:var(--wts-paper-light);
 --panel:var(--wts-paper);--rule:var(--wts-rule);--rule-faint:var(--wts-rule-faint);--cloth:var(--wts-cloth-landlords);
 --on-cloth:var(--wts-on-cloth);--link:#2f4a5e;--band-off:#dde2e3;--band-on:#40484d;--mark-tile:#5b666d;
 --serif:var(--wts-serif);--sans:var(--wts-sans);--wrap:72rem;--measure:48rem;--gutter:clamp(16px,4vw,48px);
---wts-focus:currentColor;--wts-gutter:var(--gutter);--wts-shelf-width:calc(var(--wrap) - 2 * var(--gutter))}
+--wts-focus:currentColor;--wts-gutter:var(--gutter);--wts-band:var(--cloth);--wts-shelf-width:calc(var(--wrap) - 2 * var(--gutter))}
 @media (prefers-color-scheme:dark){:root{--link:#a9c6dc;--band-off:#38434a;--band-on:#b3bec5;--mark-tile:#40484d}}
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scrollbar-gutter:stable;overflow-wrap:break-word}
@@ -28,26 +28,11 @@ color:var(--ink);border:2px solid var(--ink);transform:translateY(calc(-100% - 1
 .skip:focus{transform:none}
 .wrap{width:100%;max-width:var(--wrap);margin-inline:auto;padding-inline:var(--gutter)}
 
-/* Header: the site's cloth as a band, then the phase banner */
-.cloth{background:var(--cloth);color:var(--on-cloth)}
-.mast-in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 2rem;padding-block:1rem}
-.brand{display:flex;align-items:center;gap:.8rem}
-.brand-words{display:flex;flex-direction:column;align-items:flex-start;gap:.1rem}
-.mark{width:52px;height:52px;flex:none}
+/* Header: the family kit's (family.css: wts-masthead, wts-nav, wts-phase), on this site's cloth (--wts-band above).
+   Here only what is this site's own: the mark's slate, and the spine in the mark's slate so it shows on the band */
 .mk-tile{fill:var(--mark-tile)}.mk-door,.mk-line,.mk-knob{stroke:var(--mark-tile)}
-.name{color:inherit;text-decoration:none;font:600 clamp(1.4rem,1.1rem + 1.2vw,1.75rem)/1.1 var(--serif);
-text-underline-offset:.15em}
-.name:active{text-decoration:underline}
-@media (hover:hover) and (pointer:fine){.name:hover{text-decoration:underline;text-decoration-thickness:2px}}
-.cloth .wts-endorse{color:inherit}.cloth .wts-spine__cloth{fill:var(--mark-tile)}
-nav.tabs{display:flex;flex-wrap:wrap;gap:0 1.5rem}
-nav.tabs a{display:inline-flex;align-items:center;min-block-size:44px;color:inherit;font-size:1.0625rem;
-text-underline-offset:.25em}
-nav.tabs a[aria-current=page]{font-weight:600;text-decoration-thickness:3px}
-.phase{background:var(--panel);border-block-end:1px solid var(--rule-faint);font-size:.9375rem;line-height:1.45}
-.phase p{margin-block:0;padding-block:.5rem}
-.phase-tag{display:inline-block;padding:.05em .45em .1em;border-radius:3px;background:var(--ink);color:var(--page);
-font-size:.875rem;font-weight:600}
+.wts-masthead .wts-spine__cloth{fill:var(--mark-tile)}
+.wts-masthead__name:active{text-decoration:underline}
 
 /* Text */
 main{padding-block:clamp(1.5rem,4vw,2.5rem) 1rem}
@@ -160,19 +145,8 @@ footer .wts-shelf{margin-block-start:0}
 .foot-links a{display:inline-flex;align-items:center;min-block-size:var(--wts-target-min,24px);color:inherit}
 .foot p{margin:.5rem 0 0;max-width:var(--measure)}
 
-/* Phones: the tabs on one line that scrolls sideways (tabs.js brings the current one into view), tables that fit */
+/* Phones: tables that fit */
 @media (max-width:40rem){
-.mast-in{padding-block:.75rem 0;gap:.25rem}
-.brand{gap:.6rem}.mark{width:44px;height:44px}
-.name{font-size:1.35rem}
-nav.tabs{flex:1 1 100%;gap:0 1.1rem;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;
-scroll-snap-type:x proximity;scroll-padding-inline:var(--tabs-fade-max);padding-block:6px;margin-block:-6px 0;
---tabs-fade-max:2.5rem;--tabs-fade-s:0px;--tabs-fade-e:2.5rem;
--webkit-mask-image:linear-gradient(to right,transparent,#000 var(--tabs-fade-s),#000 calc(100% - var(--tabs-fade-e)),transparent);
-mask-image:linear-gradient(to right,transparent,#000 var(--tabs-fade-s),#000 calc(100% - var(--tabs-fade-e)),transparent)}
-nav.tabs a{flex:none;white-space:nowrap;scroll-snap-align:start;font-size:1rem}
-nav.tabs:has(:focus-visible){-webkit-mask-image:none;mask-image:none}
-.phase{font-size:.875rem}.phase p{padding-block:.4rem}
 th,td{padding:.45rem .35rem}
 thead th.n{white-space:normal}
 }
@@ -191,22 +165,13 @@ border-block-end:1px solid var(--rule-faint)}
 .stack td[data-label]::before{content:attr(data-label);content:attr(data-label) / "";display:block;
 font-size:.85rem;font-weight:600;color:var(--muted)}
 }
-@property --tabs-fade-s{syntax:"<length>";inherits:false;initial-value:0px}
-@property --tabs-fade-e{syntax:"<length>";inherits:false;initial-value:0px}
-@keyframes tabs-fade{0%{--tabs-fade-s:0px;--tabs-fade-e:var(--tabs-fade-max)}15%{--tabs-fade-s:var(--tabs-fade-max)}
-85%{--tabs-fade-e:var(--tabs-fade-max)}100%{--tabs-fade-s:var(--tabs-fade-max);--tabs-fade-e:0px}}
-@media (max-width:40rem){@supports (animation-timeline:scroll()){
-nav.tabs{animation:tabs-fade linear both;animation-timeline:scroll(self inline)}}
-@media (pointer:coarse){nav.tabs{scrollbar-width:none}nav.tabs::-webkit-scrollbar{display:none}}}
 @media (prefers-reduced-motion:no-preference){
 a{transition:color .12s var(--wts-ease-out,ease-out),text-decoration-color .12s var(--wts-ease-out,ease-out)}
 button{transition:background-color .12s var(--wts-ease-out,ease-out)}}
 @media (forced-colors:active){
-.cloth{border-block-end:1px solid CanvasText}
 .meter i{border:1px solid CanvasText}.meter i.on{background:CanvasText}
-.phase-tag{border:1px solid CanvasText}
 .panel,.note,.warn,.times,.card{border:1px solid CanvasText}
 .mark{forced-color-adjust:none}.mk-tile,.mk-hall{fill:Canvas}.mk-edge{stroke:CanvasText}.mk-fall{fill:none}
 .mk-frame{fill:CanvasText}.mk-door{fill:CanvasText;stroke:Canvas}.mk-line{stroke:Canvas}
 .mk-knob{fill:Canvas;stroke:Canvas}}
-@media print{.skip,nav.tabs{display:none}.cloth{background:none;color:inherit}}
+@media print{.skip,.wts-nav{display:none}.wts-masthead{background:none;color:inherit}}

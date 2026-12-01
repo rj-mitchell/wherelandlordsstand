@@ -364,6 +364,7 @@ def corrections_html(w: dict, fixed: list[dict] | tuple = ()) -> str:
     notes on closed reports, for the list of what has been put right (src/landlords/corrections.py)."""
     t = w["corrections"]
     named = fill_html(t["named"], named=f'<a href="../named/">{esc(t["named_link"])}</a>')
+    statement = fill_html(t["statement"], form=f'<a href="../named/#send">{esc(t["statement_form"])}</a>')
     kinds = "".join(
         f'<div class="choice"><input type="radio" id="kind-{v}" aria-describedby="kind-{v}-hint" name="kind" '
         f'value="{v}"{" checked" if i == 0 else ""}><label for="kind-{v}">{esc(label)}</label>'
@@ -372,7 +373,7 @@ def corrections_html(w: dict, fixed: list[dict] | tuple = ()) -> str:
             f'<p class="times">{esc(t["times"])} {esc(t["times_note"])}</p>'
             f'<p>{named}</p>'
             f'<form id="report" method="post" action="../api/corrections"><fieldset><legend>{esc(t["kind"])}</legend>'
-            f'{kinds}</fieldset><label for="page">{esc(t["page"])}</label>'
+            f'{kinds}</fieldset><p class="hint">{statement}</p><label for="page">{esc(t["page"])}</label>'
             f'<input id="page" name="page" value="" type="text" maxlength="300" autocomplete="off" '
             f'aria-describedby="page-hint"><p class="hint" id="page-hint">{esc(t["page_hint"])}</p>'
             f'<label for="message">{esc(t["message"])}</label><textarea id="message" name="message" rows="6" '
@@ -493,7 +494,8 @@ def thanks_html(w: dict) -> str:
 def privacy_html(w: dict) -> str:
     """The privacy page: [privacy] in config/wording.toml, or while measuring (docs/DECISIONS.md, 20) the measurement
     version beside it, [privacy_measurement], whose sections may have an id ("measurement", which the banner and
-    the footer link to) and several paragraphs."""
+    the footer link to) and several paragraphs. Both follow the family glossary's skeleton: the heading, the first
+    sentence, "Last updated", then the sections, from "Data controller" to "Your rights"."""
     from landlords.site import measuring
 
     t = w["privacy_measurement"] if measuring() else w["privacy"]
@@ -507,9 +509,10 @@ def privacy_html(w: dict) -> str:
         paras = text if isinstance(text, list) else [text]
         return f"<h2{anchor}>{esc(heading)}</h2>" + "".join(f"<p>{rich(x)}</p>" for x in paras)
 
-    body = f"<h1>{esc(t['heading'])}</h1>" + "".join(section(sec) for sec in t["sections"])
+    body = f"<h1>{esc(t['heading'])}</h1><p>{esc(t['intro'])}</p>"
     if t.get("updated"):
         body += f'<p class="hint">{esc(t["updated"])}</p>'
+    body += "".join(section(sec) for sec in t["sections"])
     return page(f"{t['heading']} | {w['site']['name']}", body, w, depth=1, path="privacy/",
                 description=t["description"])
 
@@ -605,10 +608,12 @@ def press(settings: Settings, profiles: list[dict], areas: dict, out: Path, w: d
 def not_found_html(w: dict) -> str:
     t = load_toml("pages.toml")["not_found"]
     # Served for any missing address, at any depth, so its links start from the site's root.
-    body = f'<h1>{esc(t["heading"])}</h1><p>{esc(t["text"])}</p><p><a href="/">{esc(t["link"])}</a></p>'
+    links = "".join(f'<li><a href="/{esc(href)}">{esc(label)}</a></li>' for label, href in t["links"])
+    body = (f'<h1>{esc(t["heading"])}</h1><p>{esc(t["text"])}</p><ul class="list">{links}</ul>'
+            f'<p>{rich(t["report"])}</p>')
     import re
 
-    text = page(f"{t['heading']} | {w['site']['name']}", body, w, depth=0)
+    text = page(f"{t['heading']} | {w['site']['name']}", body, w, depth=0, description=t["text"])
     # every link and file from the site's root (and the privacy page that measure.js links, while measuring)
     text = re.sub(r'(href|src|data-privacy)="(?![a-z]+:|/|#)', r'\1="/', text)
     return text.replace('href="/./"', 'href="/"')

@@ -207,3 +207,35 @@ on a 390px phone where they fit, and no Methodology in the header (1 December 20
 - The mark, the name, the endorsement, the colours and the alpha banner's words are as they were.
 
 docs/DESIGN.md, "Layout", describes the header.
+
+## 22. The family's words
+
+The owner reviewed where the six sites' wording had drifted apart and agreed to bring them into line with the family
+glossary (`family/GLOSSARY.md` in the charity's repository, as revised on 1 December 2026). When this site's text and
+the glossary disagree, the site changes. Here:
+
+- The privacy page names a data controller, gives the reader's rights and a route to complain. It follows the
+  glossary's skeleton: "Privacy", the first sentence ("This site uses no cookies, advertising or tracking, and needs
+  no account."), "Last updated", "Data controller" with the glossary's sentence, the sections on what is kept and for
+  how long as they were, "Your rights" (a copy, correction, deletion, objection) and a link to the Information
+  Commissioner's Office. The page for when measurement is on (20) has the same sections in the same order.
+- The alpha banner is the tag, a space, "This site is new and still being tested." and the link "Report a problem",
+  which goes to the report form (`corrections/#report`). The clause about checking a figure against its source left
+  the banner; the terms still say it.
+- The report form: the legend "What is wrong?", the choices "An error", "An unfair description", "Remove a private
+  person's details" and "Something else", the button "Send report", and the thank-you "Thank you. We have your
+  report." The glossary's fifth choice, "A statement in your own words", is a line under the choices that links to
+  the statement form on "If you're named", because a statement has a form of its own here. The list under the form is
+  the "Corrections log", and says "None so far." when empty. The values kept with each report have not changed.
+- "Anything that may be unlawful or harmful is dealt with sooner, and requests to remove a private person's details
+  come first."; the Accessibility page promises the family's times ("We reply within 5 working days, and decide
+  within 20 working days.", where it said 10 working days); "Running the site" on About and the terms' first
+  paragraph say that the charity will run the site once it is registered; the page not found has the glossary's
+  sentences, the site's three main links and a link to the report form; the footer's licence sentence comes first
+  ("The code is under AGPL-3.0 and our own work under CC BY 4.0."); the status page is "Status".
+- Page text has curly quotation marks and apostrophes. Names taken from the publishers' files are left as published.
+- The site still writes as "we".
+
+Left as they were, for the owner: who is "not liable" in the terms; the home page's title and description; the
+sentences for the sister sites on About; the Methodology page's numbered headings; the section names on "If you're
+named"; and whether the privacy page should state a legal basis, as the briefing sites' pages do.

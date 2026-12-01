@@ -33,6 +33,8 @@ stylesheet, also run the accessibility check against a running `landlords serve`
 - Every sentence a reader sees lives in `config/wording.toml`, `config/pages.toml` or `config/rights.toml`, written
   for a reading age of about 9. Wording shared across the sites follows the Where They Stand family style guide
   (`family/GLOSSARY.md` in the charity's private repository).
+- Page text has curly quotation marks and apostrophes (’ “ ”), as on every site of the family; straight ones only in
+  code and comments. Names from the publishers' files stay as published.
 - Never change a publisher's figure. A figure shown on the site must trace to a source file and year.
 - Don't edit `src/landlords/family/`; it is a copy of the family kit (see [docs/DESIGN.md](docs/DESIGN.md)).
 - Code is checked with ruff (`pyproject.toml`). Keep comments short and about the code as it is.

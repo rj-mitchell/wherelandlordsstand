@@ -285,7 +285,7 @@ _HELP = {
     "reports_list": "Readers' reports that are still open, requests to remove a person's details first.",
     "reports_close": "Close a report. The reporter's email address is deleted.",
     "reports_close.note": "what was found and done (kept privately)",
-    "reports_close.public_note": "what the corrections page's list (\"Mistakes we have fixed\") says of it, shown at "
+    "reports_close.public_note": "what the corrections page's list (the \"Corrections log\") says of it, shown at "
                                  "once with the date and the kind of report. Say which page was put right: "
                                  "nothing the reporter typed is shown. It must name no one who reported",
     "statements_list": "Statements waiting for a decision, with the address to confirm who sent each.",

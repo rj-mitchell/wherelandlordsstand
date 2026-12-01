@@ -1,4 +1,4 @@
-"""The list of what has been put right, on the corrections page ("Mistakes we have fixed"; docs/DECISIONS.md, 7).
+"""The list of what has been put right, on the corrections page (the "Corrections log"; docs/DECISIONS.md, 7 and 22).
 
 It is drawn from two places, newest first:
 

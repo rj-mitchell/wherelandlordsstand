@@ -595,10 +595,14 @@ def test_report_kinds_and_links_that_choose_one(client, settings):
     html = corrections_html(W)
     (settings.data_dir / "site" / "corrections" / "index.html").write_text(html)
     labels = re.findall(r'<label for="kind-\w+">([^<]+)</label>', html)
-    assert labels[:2] == ["Something is wrong", "You&#x27;ve been characterised unfairly"]
+    # the family glossary's words for the report form; a statement in your own words has its own form
+    assert labels == ["An error", "An unfair description", "Remove a private person’s details", "Something else"]
+    assert "<legend>What is wrong?</legend>" in html and '<button type="submit">Send report</button>' in html
+    assert ('</fieldset><p class="hint">For a statement in your own words, use the <a href="../named/#send">statement '
+            "form</a>.</p>") in html
     assert 'name="kind" value="wrong" checked>' in html
     assert '<p class="times">We reply within 5 working days, and decide within 20 working days.' in html
-    assert '<a href="../named/">If you&#x27;re named on this site</a>' in html
+    assert '<a href="../named/">If you’re named on this site</a>' in html
     for kind, chosen in (("unfair", "unfair"), ("takedown", "takedown"), ("complaint", "unfair"),
                          ("correction", "wrong"), ("nonsense", "wrong")):
         page = client.get(f"/corrections/?kind={kind}").text
@@ -642,7 +646,7 @@ def test_the_named_page(settings, client):
 
     html = named_html(settings, W)
     text = html.replace("&#x27;", "'")
-    assert "<h1>If you're named</h1>" in text
+    assert "<h1>If you’re named</h1>" in text
     for words in ("<h3>Errors</h3>", "<h3>Unfair descriptions</h3>", "<h3>Statements in your own words</h3>",
                   "We reply within 5 working days, and decide within 20 working days.",
                   "Statement from [your name], [the date it is published]",
@@ -669,11 +673,11 @@ def test_the_named_page_is_linked_from_corrections_about_and_pages_that_name_lan
     from landlords.site import page
     from landlords.site_pages import area_html, corrections_html, text_page
 
-    link = '<a href="../named/">If you&#x27;re named on this site</a>'
+    link = '<a href="../named/">If you’re named on this site</a>'
     assert link in corrections_html(W) and link in text_page(settings, W, "about")
     p = {"slug": "abri-group", "name": "Abri Group", "grade": {}, "bands": {}}
     area = area_html({"name": "Leeds", "slug": "leeds", "landlords": [(p, 100, "")], "sources": set()}, W, {})
-    assert '<a href="../../named/">If you&#x27;re named on this site</a>' in area
+    assert '<a href="../../named/">If you’re named on this site</a>' in area
     footer = page("T", "", W, depth=1).split("<footer>")[1]
     assert "named/" not in footer
     assert re.findall(r'<li><a href="[^"]+">([^<]+)</a></li>', footer.split('<div class="foot">')[1]) == [
@@ -693,7 +697,7 @@ def test_a_public_note_on_a_closed_report_joins_the_list_of_fixes_at_once(client
     (site / "corrections").mkdir()
     built = corrections_html(W)
     (site / "corrections" / "index.html").write_text(built)
-    assert '<h2 id="log">Mistakes we have fixed</h2><p>None yet.</p></main>' in built
+    assert '<h2 id="log">Corrections log</h2><p>None so far.</p></main>' in built
     client.post("/api/corrections", json={"kind": "wrong", "page": "Canary Road, tel 01632 960000",
                                           "message": "The grade for Canary Housing is wrong",
                                           "email": "canary@example.org"})
@@ -710,12 +714,12 @@ def test_a_public_note_on_a_closed_report_joins_the_list_of_fixes_at_once(client
     from landlords.site import nice_date
 
     today = nice_date(datetime.now(UTC).date())
-    assert (f"<tbody><tr><td>{today}</td><td></td><td>Something is wrong</td><td>Example Housing&#x27;s grade was "
+    assert (f"<tbody><tr><td>{today}</td><td></td><td>An error</td><td>Example Housing&#x27;s grade was "
             "shown as C3. It is C2.</td></tr></tbody></table></div></main>") in page
     for typed in ("Canary", "01632", "canary@example.org", "fixed the alias", "loaded word"):
         assert typed not in page, typed                                        # never what a reporter typed, nor
     assert page.replace(page[page.index('<h2 id="log">'):page.index("</main>")],   # the owner's private note
-                        '<h2 id="log">Mistakes we have fixed</h2><p>None yet.</p>') == built   # nothing else moved
+                        '<h2 id="log">Corrections log</h2><p>None so far.</p>') == built   # nothing else moved
     # a report with no kind (an older form), and the rows kept by hand beside them, newest first
     assert CliRunner().invoke(app, ["reports", "close", "3", "--outcome", "resolved", "--public-note",
                                     "A band was a year out of date."]).exit_code == 0
@@ -728,7 +732,7 @@ def test_a_public_note_on_a_closed_report_joins_the_list_of_fixes_at_once(client
     page = (site / "corrections" / "index.html").read_text()
     listed = re.findall(r"<tr><td>(.*?)</td><td>(.*?)</td><td>(.*?)</td><td>(.*?)</td></tr>", page)
     assert [(row[0], row[1], row[2]) for row in listed] == [
-        ("2 January 2031", "areas/leeds/", "Homes counted twice"), (today, "", "Something is wrong"), (today, "", ""),
+        ("2 January 2031", "areas/leeds/", "Homes counted twice"), (today, "", "An error"), (today, "", ""),
         ("5 November 2026", "landlords/abri-group/", "A merger we missed")]
     assert corrections.refresh(settings) == {"pages_changed": 0}              # nothing new: nothing written
     # a new build draws the same list

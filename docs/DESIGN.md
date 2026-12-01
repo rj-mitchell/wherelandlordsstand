@@ -97,7 +97,8 @@ The header, the main column and the footer share one 72rem column with the kit's
   it wraps to a second line and never runs off the edge. It needs no script. Methodology and About are in the
   footer, not the menu (docs/DECISIONS.md, 21).
 - The alpha banner sits under the band while `[site] stage` is "alpha": the kit's grey strip with an "Alpha" tag,
-  one sentence and a link to the report form (`[site] alpha` in `config/wording.toml`).
+  the family glossary's sentence and the link "Report a problem" to the report form (`[site] alpha` in
+  `config/wording.toml`; docs/DECISIONS.md, 22).
 - The home page puts the search beside a panel, then lists every landlord from A to Z in columns, each letter in a
   narrow column of its own beside its landlords, as in an index. The list of council areas has two columns even on
   a phone, as their names are short.

@@ -6,8 +6,8 @@ as a solid band across the top of every page. This site's cloth is roof slate, `
 shelf. The family's rules are in its style guide
 (`family/GLOSSARY.md`, "Design", in the charity's private repository).
 
-The family shares its binding (the header endorsement, the footer shelf, the icons and the link card) so that
-someone who has seen one site recognises the next. The pages themselves are this site's own.
+The family shares its binding (the header and its menu, the endorsement, the footer shelf, the icons and the link
+card) so that someone who has seen one site recognises the next. The pages themselves are this site's own.
 
 ## Independence and neutrality
 
@@ -30,6 +30,9 @@ The kit's files are copied into `src/landlords/family/` by the kit's own sync sc
   by the charity (`https://wheretheystand.uk/#org`), landlords' and areas' pages a BreadcrumbList, and the data page
   a Dataset with each CSV file and its licence. It is a block of data that browsers never run and that loads
   nothing, so content pages still load no scripts.
+- `family.css` draws the header, the same on every site in the family since kit 2.4.0 (docs/DECISIONS.md, 21): the
+  band (`wts-masthead`, on this site's cloth through `--wts-band`), the mark, the name, the menu (`wts-nav`) and the
+  phase banner (`wts-phase`). The site's stylesheet adds only the mark's own colours.
 - `endorsement.html` (this site's spine and "A Where They Stand project", linking to wheretheystand.uk) sits under
   the site's name in the header.
 - `shelf.html` opens the footer of every page: the Where They Stand wordmark, the charity's line, links to
@@ -88,12 +91,13 @@ in the mark and on the book spines.
 The header, the main column and the footer share one 72rem column with the kit's gutter. Running text is held to
 48rem and left-aligned; panels, tables and lists use the whole column.
 
-- The header is the cloth band: the mark, the name and the endorsement in white, with the tabs (Find a landlord,
-  Areas, Compare, Your rights, Methodology) on the right, the current one bold with a heavy underline. On a phone the
-  tabs are one line that scrolls sideways, with a fade at the edge where there is more to see; on the two pages whose
-  tab can start out of sight (Your rights, Methodology), `static/tabs.js` scrolls the row so the current tab shows.
-- The alpha banner sits under the band while `[site] stage` is "alpha": an "Alpha" tag, one sentence and a link to
-  the report form (`[site] alpha` in `config/wording.toml`).
+- The header is the family kit's, on the cloth band: the mark, the name and the endorsement in white, with the menu
+  (Find a landlord, Areas, Compare, Your rights) on the right, the current page's link bold with a heavy underline.
+  On a phone the menu is one line under the name, all four links in view at 360px and wider; on a narrower screen
+  it wraps to a second line and never runs off the edge. It needs no script. Methodology and About are in the
+  footer, not the menu (docs/DECISIONS.md, 21).
+- The alpha banner sits under the band while `[site] stage` is "alpha": the kit's grey strip with an "Alpha" tag,
+  one sentence and a link to the report form (`[site] alpha` in `config/wording.toml`).
 - The home page puts the search beside a panel, then lists every landlord from A to Z in columns, each letter in a
   narrow column of its own beside its landlords, as in an index. The list of council areas has two columns even on
   a phone, as their names are short.
@@ -123,7 +127,7 @@ The header, the main column and the footer share one 72rem column with the kit's
 - Focus rings are 3px and always visible, in the current text colour.
 - Hover styles need a mouse; touch gets a pressed state instead. Links and buttons fade their colour over 0.12s, and
   only when the reader has not asked for reduced motion.
-- Footer links and the contents links are at least 24px tall, and the tabs 44px.
+- Footer links and the contents links are at least 24px tall, and the menu's links 44px.
 - Search announces how many landlords it found half a second after typing stops (or at once on Enter), through a
   hidden status line, so the list is not read out with every letter.
 - No page scrolls sideways on a phone; only the compare table scrolls, inside its own box.

@@ -118,14 +118,36 @@ def test_search_tells_screen_readers_the_number_found_not_the_whole_list():
     assert {"found_one", "found_none", "found_small"} <= set(text)
 
 
-def test_only_the_pages_whose_tab_can_start_out_of_sight_on_a_phone_load_the_tab_script():
+def test_the_header_is_the_family_kits_with_four_links_and_methodology_in_the_footer(monkeypatch):
+    """The family's one header and menu (kit 2.4.0; docs/DECISIONS.md, 21): the kit's classes, the site's four main
+    tasks, the current page marked, and no script. Methodology is not in the header; the footer links it."""
+    import re
+
+    from landlords import site
     from landlords.config import load_toml
     from landlords.site import NAV, page
 
     w = load_toml("wording.toml")
-    for i, (here, _) in enumerate(NAV):
-        assert ("tabs." in page("T", "", w, depth=1, here=here)) == (i >= 3), here
-    assert "<script" not in page("T", "", w, depth=2)                # a landlord's page has no tab, and no script
+    assert [label for _, label in NAV] == ["Find a landlord", "Areas", "Compare", "Your rights"]
+    for here, label in NAV:
+        html = page("T", "", w, depth=1, here=here)
+        header = html.split("<header>")[1].split("</header>")[0]
+        assert '<div class="wts-masthead"><div class="wrap wts-masthead__inner"><div class="wts-masthead__brand">' in header
+        assert '<span class="wts-masthead__mark"><svg class="mark"' in header
+        assert '<a class="wts-masthead__name" href="../">Where Landlords Stand</a>' in header
+        menu = re.search(r'<nav class="wts-nav" aria-label="Main">(.*?)</nav>', header)[1]
+        assert re.findall(r"<a [^>]*>([^<]+)</a>", menu) == [label for _, label in NAV]
+        assert re.findall(r'<a href="([^"]*)" aria-current="page">([^<]+)</a>', menu) == [(f"../{here}", label)]
+        assert "Methodology" not in header and "<script" not in html
+    plain = page("T", "", w, depth=2)                                # a landlord's page: no link is the current one
+    assert "aria-current" not in plain.split("</header>")[0] and "<script" not in plain
+    assert '<li><a href="../../method/">Methodology</a></li>' in plain.split('<div class="foot">')[1]
+    assert (site.STATIC / "styles.css").read_text().count("--wts-band:var(--cloth)") == 1   # the band is the site's cloth
+    # the phase banner is the kit's strip, its sentence in the site's column
+    monkeypatch.setattr(site, "_SITE", {"stage": "alpha"})
+    assert re.search(r'<div class="wts-phase"><div class="wrap"><p><span class="wts-phase__tag">Alpha</span> [^<]+'
+                     r'<a href="\.\./corrections/">Tell us about a mistake</a>\.</p></div></div></header>',
+                     page("T", "", w, depth=1))
 
 
 # Search's list of names (site_pages.names_json) and what search.js says about each

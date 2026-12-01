@@ -192,3 +192,18 @@ what it was until the owner turns it on (21 November 2026):
   thank-you page loads (the forms work without script). Nothing else: no page views, and never a search.
 - The front door on the shared server replaces this site's policy with its own, so it must change too before the
   switch is turned on: the charity's `family/front-door-measurement.patch` (docs/DEPLOY.md, "Measurement").
+
+## 21. The family's header and menu
+
+The owner asked for the family's six sites to have one header and menu: the same style, the names in line, one line
+on a 390px phone where they fit, and no Methodology in the header (1 December 2026, with family kit 2.4.0). Here:
+
+- The menu is Find a landlord, Areas, Compare, Your rights: the site's four main tasks. Methodology left it. It is
+  in the footer, as it already was, after About; the footer's six links are unchanged.
+- The header is drawn by the kit (`wts-masthead`, `wts-nav`, `wts-phase` in `src/landlords/family/family.css`), on
+  this site's cloth. The site's own header styles went, and with them the menu that scrolled sideways on a phone and
+  its script, `tabs.js`: with five links the last one, Methodology, started out of sight at 390px. The four links now
+  show on one line at 390px and at 360px, and wrap to a second line on a narrower screen.
+- The mark, the name, the endorsement, the colours and the alpha banner's words are as they were.
+
+docs/DESIGN.md, "Layout", describes the header.

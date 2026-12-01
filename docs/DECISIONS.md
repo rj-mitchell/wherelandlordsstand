@@ -233,7 +233,14 @@ the glossary disagree, the site changes. Here:
   paragraph say that the charity will run the site once it is registered; the page not found has the glossary's
   sentences, the site's three main links and a link to the report form; the footer's licence sentence comes first
   ("The code is under AGPL-3.0 and our own work under CC BY 4.0."); the status page is "Status".
-- Page text has curly quotation marks and apostrophes. Names taken from the publishers' files are left as published.
+- The charity's corrections page moved on 1 December 2026 to https://wheretheystand.uk/corrections (the old address,
+  /right-of-reply, redirects there). "Unfair descriptions" on "If you're named" now links to it, with link text that
+  says where it goes ("Where They Stand's corrections page", which summarises the impartiality policy) in place of a
+  link on the words "impartiality policy". No other page linked the old address.
+- The privacy page for when measurement is on opens "This site uses no cookies or tracking unless you agree to
+  measurement, shows no advertising, and needs no account.", as that is what is true of it.
+- Page text has curly quotation marks and apostrophes, the measures' names in `config/scoring.toml` among them. Names
+  taken from the publishers' files are left as published.
 - The site still writes as "we".
 
 Left as they were, for the owner: who is "not liable" in the terms; the home page's title and description; the

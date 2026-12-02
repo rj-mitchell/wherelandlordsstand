@@ -1,0 +1,28 @@
+{
+  "name": "Where Landlords Stand",
+  "short_name": "Where Landlords Stand",
+  "description": "Social housing: how England's councils and housing associations look after their tenants, from what the regulator and the Housing Ombudsman publish. A Where They Stand project.",
+  "lang": "en-GB",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#40484D",
+  "icons": [
+    {
+      "src": "/family/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/family/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/family/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

@@ -246,3 +246,38 @@ the glossary disagree, the site changes. Here:
 Left as they were, for the owner: who is "not liable" in the terms; the home page's title and description; the
 sentences for the sister sites on About; the Methodology page's numbered headings; the section names on "If you're
 named"; and whether the privacy page should state a legal basis, as the briefing sites' pages do.
+
+## 23. The family kit's page, type, buttons and fields (kit 2.5.0)
+
+The owner agreed on 1 December 2026 to bring the six Where They Stand sites into line where they had drifted apart.
+Family kit 2.5.0 holds the parts each site had built for itself, and where the kit's value and this site's differed,
+the kit's was taken. Here:
+
+- Links are the kit's slate for this site (`--wts-link` from `wts-cloth--landlords`: `#40484D`, `#B3BEC5` in dark
+  mode), not the site's own blue-slate (`#2F4A5E`, `#A9C6DC`), so every family site's links are its cloth. The focus
+  ring is the same slate on the page (it was the text colour), white on the band.
+- Type: body text 18px on a computer (was 17px), 17px on a phone; h2 up to 30px (was 26px), h3 1.3rem (was 1.2rem);
+  the pages that open with a lede (the home page, Terms) use the kit's, 19px to 22px. Running text is held to 46rem
+  (was 48rem).
+- The page's column and gutter are the kit's `wts-wrap` (the same 72rem and 16px to 48px as before).
+- Buttons are the kit's: 44px tall (they were at least 24px), filled with the link colour, so in dark mode a light
+  button with dark words. Compare's "Remove" buttons are the kit's secondary button.
+- Fields are the kit's: 44px tall, a 1px edge in muted ink, as wide as the form, which is held to the reading
+  measure. Each field's line of help now comes between its name and the box (it was under the box), as the kit sets
+  them out; the report form's radio buttons sit in 44px rows with their hints under their words.
+- The response times and the line about turning down an offer, outside the landlord's card, are the kit's note: the
+  same grey with a faint edge, held to the reading measure (they used the whole column).
+- The footer is the kit's `footer.html` under the shelf. Its six links and the short independence line are the same
+  words as before, now from the kit (projects.json) rather than `config/wording.toml`; the licence and source notices
+  are this site's, in the kit's slot, and "Measurement choices" is a second line of notices.
+- The head takes the kit's web manifest, font preloads and sharing tags, and the kit's structured data naming the
+  charity as the site's publisher on every page (where the site's address is known, as before); the home page's own
+  WebSite block went, as the kit's says the same.
+- Kept as the site's own: the mark (its tile still takes the other slate on the band, now written with
+  `light-dark()`), the card and its band squares (filled squares are the cloth's text colour, as they were), the A
+  to Z, statements and tables. The site's own colours left in its stylesheet use `light-dark()`, not a dark-mode
+  media query.
+- CI checks the kit's copy is the version it names (the family's `kit` job), as on the other sites.
+
+docs/DESIGN.md describes the result.
+

@@ -8,9 +8,6 @@ tagline = "What social landlords in England are like, from what the regulator an
 # The home page's title, in search results and browser tabs. Other pages' titles end " | {name}" where that keeps them
 # to 70 characters (site.titled); a longer title goes without it.
 home_title = "Where Landlords Stand: social landlords in England compared"
-# The footer's short form of the family's independence line (the family glossary). The full line is on the about
-# and terms pages (config/pages.toml).
-independence = "Independent. Not affiliated with the Regulator of Social Housing, the Housing Ombudsman Service or any landlord."
 # The phase banner under the header while [site] stage = "alpha" (config/settings.toml), in the family glossary's
 # words ("Phase banner"), which must stay as they are: the tag (the word before the colon), a space, the glossary's
 # sentence for the phase, then {report}, a link to the report form on the corrections page with alpha_report as its
@@ -19,22 +16,16 @@ alpha = "Alpha: This site is new and still being tested. {report}"
 alpha_report = "Report a problem"
 
 [footer]
-# At most six links, in the family glossary's order. Terms, Data, Press, Status, "If you're named" and the contact
-# address are linked from the About page. An address that doesn't start with https:// is a page on this site, from
-# its root. The family shelf comes before them (src/landlords/family/shelf.html).
-label = "About this site"
-links = [
-  ["About", "about/"],
-  ["Methodology", "method/"],
-  ["Corrections", "corrections/"],
-  ["Accessibility", "accessibility/"],
-  ["Privacy", "privacy/"],
-  ["Source code", "https://github.com/rj-mitchell/wherelandlordsstand"],
-]
+# The footer is the family kit's (src/landlords/family/shelf.html, then footer.html): the shelf, then the six links
+# in the family glossary's order (About, Methodology, Corrections, Accessibility, Privacy, Source code, from the
+# charity's projects.json) in a <nav> named "About this site", then the short form of the independence line. Terms,
+# Data, Press, Status, "If you're named" and the contact address are linked from the About page. The full
+# independence line is on the about and terms pages (config/pages.toml).
 # While measurement is on ([ads] in config/settings.toml), a line of its own after the notices, which opens the
 # family kit's banner again (docs/DECISIONS.md, 20)
 measure_choices = "Measurement choices"
-# One short paragraph after the independence line: the family glossary's licence sentence, then the source notice
+# After the kit's independence line, in the same paragraph: the family glossary's licence sentence, then the source
+# notice
 notices = [
   "The code is under AGPL-3.0 and our own work under CC BY 4.0. Contains public sector information from the Regulator of Social Housing, licensed under the Open Government Licence v3.0. Complaints figures © Housing Ombudsman Service.",
 ]

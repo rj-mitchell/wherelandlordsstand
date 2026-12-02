@@ -273,8 +273,8 @@ def create_app(settings: Settings, behind_proxy: bool = False, clock: Clock = SY
 
             # Their words are given back whole, to copy: what is too long is theirs to shorten, not ours to cut
             words = "</p>" if data is None else (
-                f' Here it is too, so you can copy it.</p><label for="words">Your statement</label>'
-                f'<textarea id="words" rows="8" readonly>{escape(str(data.get("text", "")))}</textarea>')
+                f' Here it is too, so you can copy it.</p><label class="wts-label" for="words">Your statement</label>'
+                f'<textarea class="wts-field" id="words" rows="8" readonly>{escape(str(data.get("text", "")))}</textarea>')
             return admin_page("Your statement wasn't sent", (
                 f"<p>{escape(str(exc))}</p><p>Go back to the form to change it: your browser should still have what "
                 f'you wrote.{words}<p><a href="/named/#send">Back to the form</a></p>'), 400)
@@ -322,12 +322,14 @@ def create_app(settings: Settings, behind_proxy: bool = False, clock: Clock = SY
     def admin_page(title: str, body: str, status: int = 200) -> HTMLResponse:
         from html import escape
 
+        from landlords.site import BODY
+
         html = (f'<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" '
                 f'content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">'
                 f'<meta name="color-scheme" content="light dark"><title>{escape(title)}</title>'
                 + "".join(f'<link rel="stylesheet" href="{href}">' for href in stylesheets(settings))
-                + '</head><body>'
-                f'<main id="main" class="wrap"><h1>{escape(title)}</h1>{body}</main></body></html>')
+                + f'</head><body class="{BODY}">'
+                f'<main id="main" class="wts-wrap"><h1>{escape(title)}</h1>{body}</main></body></html>')
         return HTMLResponse(html, status_code=status, headers={"Cache-Control": "no-store", "X-Robots-Tag": "noindex"})
 
     def approval_or_404(request: Request, token: str):
@@ -412,14 +414,14 @@ def create_app(settings: Settings, behind_proxy: bool = False, clock: Clock = SY
             if a["rolled_back_at"]:
                 body += "<p>They were taken down again, and the pages before them put back.</p>"
             elif live:
-                body += (f'<form method="post" action="/admin/rollback/{token}"><p><button type="submit">'
+                body += (f'<form method="post" action="/admin/rollback/{token}"><p><button class="wts-button" type="submit">'
                          "Undo: put back the previous pages</button></p></form>")
             return admin_page("Published", body)
         body = summary({**info, "build": a["build"]}, token) + f'<p><a href="/admin/preview/{token}/">Look at the new pages</a></p>'
         if info.get("checks_failed"):
             body += "<p>These pages can't be published until the failed checks are fixed.</p>"
         else:
-            body += ('<form method="post"><p><button type="submit">Publish these pages</button></p></form>'
+            body += ('<form method="post"><p><button class="wts-button" type="submit">Publish these pages</button></p></form>'
                      "<p class=\"hint\">If you do nothing, the site keeps its current pages.</p>")
         return admin_page("New pages to approve", body)
 

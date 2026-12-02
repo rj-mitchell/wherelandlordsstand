@@ -56,7 +56,7 @@ def test_the_status_page_says_how_up_to_date_the_pages_are(staged, tmp_path):
     assert "Landlord tables (2025-26) 2 October 2026 not yet" in text               # without "( xlsx, 0.4 MB)"
     assert "waiting" not in text                     # pages built by hand know nothing of approvals
     html = (out / "status" / "index.html").read_text()
-    assert "<script" not in html and 'href="../about/">About</a>' in html
+    assert "<script" not in re.sub(r'<script type="application/ld\+json">.*?</script>', "", html) and 'href="../about/">About</a>' in html
     # on a narrow phone each set of files is a block, each date under its heading (styles.css, stacked tables)
     assert '<table class="stack stack-2" role="table">' in html
     assert '<td role="cell" data-label="Read in">2 November 2026</td>' in html
@@ -129,7 +129,7 @@ def test_the_press_page_has_the_facts_a_citation_and_logo_files(settings, tmp_pa
     assert "a page for each of 2 councils" in text and "a page for each of 1 council areas" in text
     assert re.search(r"Abri Group\. Where Landlords Stand\. https://wherelandlordsstand\.com/landlords/abri-group/ "
                      r"\(seen on \d+ \w+ \d{4}\)\.", text)
-    assert "admin@wherelandlordsstand.com" in text and "<script" not in html
+    assert "admin@wherelandlordsstand.com" in text and "<script" not in re.sub(r'<script type="application/ld\+json">.*?</script>', "", html)
     for name in re.findall(r'href="\.\./press/([^"/]+\.(?:svg|png))"', html):
         assert (out / "press" / name).stat().st_size > 100, name
     assert len(re.findall(r'href="\.\./press/[^"]+\.(?:svg|png)"', html)) == 7

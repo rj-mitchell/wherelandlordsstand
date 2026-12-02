@@ -259,9 +259,15 @@ def test_every_answer_to_what_is_sent_is_as_before(scenario):
     assert answers.pop(case) == {"case": case, "status": 400, "location": None, "text": None,
                                  "json": {"ok": False, "error": "Please say what is wrong, in a few words."}}
     # The page that gives a sender's words back now links to the form at its folder's address (shared.old_links).
+    # And the API's own pages wear the family kit's classes since kit 2.5.0 (docs/DECISIONS.md, 23): the page, its
+    # column, and the label and box that give a sender's words back. Their words are as they were.
+    kit25 = (('<body class="wts-base wts-headings wts-cloth--landlords">', "<body>"), ('class="wts-wrap"', 'class="wrap"'),
+             ('<label class="wts-label" ', "<label "), ('<textarea class="wts-field" ', "<textarea "))
     for answer in answers.values():
         if answer.get("text"):
             answer["text"] = shared.old_links(answer["text"])
+            for new, old in kit25:
+                answer["text"] = answer["text"].replace(new, old)
     # Every other answer, word for word and byte for byte: each refusal, the page that gives a sender's words back,
     # the hidden field, the limit of ten a minute in each route's own words.
     assert answers == before

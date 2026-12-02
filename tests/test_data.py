@@ -120,15 +120,20 @@ def test_pages_are_small_self_contained_and_carry_the_warning():
 def test_every_page_carries_the_family_binding():
     """The Where They Stand family's binding (docs/DESIGN.md): the endorsement under the name, the footer shelf with
     the charity's line and every sister site, the kit's icons and link card, headings in Source Serif 4, and the
-    footer's links in the family's order."""
-    from landlords.config import load_toml
+    footer's links in the family's order (kit 2.5.0: the kit's base, column, skip link and footer, and the site's
+    cloth on <body>)."""
+    from landlords.site import FAMILY
 
-    w = load_toml("wording.toml")
+    footer = (FAMILY / "footer.html").read_text()
+    independence = re.search(r'<p class="wts-foot__notices">([^<]*?) <!-- wts:notices -->', footer)[1]
+    labels = re.findall(r'<li><a href="[^"]*">([^<]+)</a></li>', footer)
+    assert labels == ["About", "Methodology", "Corrections", "Accessibility", "Privacy", "Source code"]
     pages = sorted(SITE.rglob("*.html"))
     assert len(pages) > 600
     for path in pages:
         text = path.read_text()
-        assert '<body class="wts-headings">' in text, path
+        assert '<body class="wts-base wts-headings wts-cloth--landlords"><a class="wts-skip" href="#main">' in text, path
+        assert '<main id="main" class="wts-wrap">' in text and '<div class="wts-foot">' in text, path
         assert '<a class="wts-endorse" href="https://wheretheystand.uk/">' in text, path
         assert '<nav class="wts-shelf"' in text and "applying to register as a charity in England and Wales" in text
         for site in ("wherempsstand.com", "wherecouncilsstand.com", "wherecountriesstand.com", "wherelivesstand.com"):
@@ -136,8 +141,7 @@ def test_every_page_carries_the_family_binding():
         assert 'rel="apple-touch-icon"' in text and 'property="og:image"' in text, path
         assert 'name="theme-color" content="#40484D"' in text, path
         assert "/family/" not in text, path                         # every kit file at its address under assets/
-        assert w["site"]["independence"].replace("'", "&#x27;") in text, path
-        labels = [label.replace("'", "&#x27;") for label, _ in w["footer"]["links"]]
+        assert independence in text and "<!-- wts:notices -->" not in text, path
         found = [text.find(f">{label}</a></li>") for label in labels]
         assert all(i > 0 for i in found) and found == sorted(found), (path, found)
     assert (SITE / "favicon.ico").is_file()

@@ -146,7 +146,7 @@ def _leave_out(pages: _Pages, slug: str, note: str, w: dict) -> None:
         name = re.search(r"<h1[^>]*>(.*?)</h1>", page, re.S)
         words = esc(w["hidden"]["text"])
         body = (f"<h1>{name[1] if name else esc(slug)}</h1><p>{words}</p><p>{esc(note)}</p>")
-        page = re.sub(r'(<main id="main" class="wrap">).*?(</main>)', lambda m: m[1] + body + m[2], page, count=1,
+        page = re.sub(r'(<main id="main" class="(?:wts-)?wrap">).*?(</main>)', lambda m: m[1] + body + m[2], page, count=1,
                       flags=re.S)
         page = re.sub(r'(<meta (?:name="description"|property="og:description") content=")[^"]*(">)',
                       lambda m: m[1] + words + m[2], page)

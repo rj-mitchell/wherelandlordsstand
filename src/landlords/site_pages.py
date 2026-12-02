@@ -104,24 +104,24 @@ def index_html(profiles: list[dict], w: dict) -> str:
     text = json.dumps({"areas": s["areas_link"],
                        **{k: s[k] for k in ("none", "small", "unlisted", "unlisted_areas", "part", "group", "found_one",
                                             "found", "found_none", "found_small", "found_unlisted")}})
-    parts = [f'<div class="lead"><div class="lead-main"><h1>{esc(s["heading"])}</h1><p class="lede">{esc(s["intro"])}</p>',
-             f'<form id="search" role="search" data-root=""><label for="q">{esc(s["label"])}</label>'
-             f'<input id="q" name="q" type="search" autocomplete="off" placeholder="{esc(s["placeholder"])}" '
-             f'aria-describedby="q-hint"><p class="hint" id="q-hint">{esc(s["hint"])}</p></form><ul id="results" class="results"></ul>'
+    parts = [f'<div class="lead"><div class="lead-main"><h1>{esc(s["heading"])}</h1><p class="wts-lede">{esc(s["intro"])}</p>',
+             f'<form id="search" role="search" data-root=""><label class="wts-label" for="q">{esc(s["label"])}</label>'
+             f'<p class="wts-hint" id="q-hint">{esc(s["hint"])}</p><input class="wts-field" id="q" name="q" type="search" '
+             f'autocomplete="off" placeholder="{esc(s["placeholder"])}" aria-describedby="q-hint"></form>'
+             '<ul id="results" class="results"></ul>'
              # the number found, for screen readers, rather than the list, which changes with every letter typed
-             '<p id="results-status" class="sr-only" role="status" aria-live="polite"></p>'
+             '<p id="results-status" class="wts-visually-hidden" role="status" aria-live="polite"></p>'
              f'<script type="application/json" id="search-text">{text}</script>'
              f'<noscript><p>{esc(s["noscript"])}</p></noscript></div>',
-             f'<div class="panel lead-side"><p><a href="areas/">{esc(s["areas_link"])}</a></p>'
+             f'<div class="wts-panel lead-side"><p><a href="areas/">{esc(s["areas_link"])}</a></p>'
              f'<p>{esc(s["areas_note"])}</p><p>{esc(w["card"]["refusal"])}</p></div></div>',
              f"<h2>{esc(s['all'])}</h2><p>{fill(s['count'], count=len(profiles))}</p>"]
     for letter, ps in by_letter.items():
         items = "".join(f'<li><a href="landlords/{esc(p["slug"])}/">{esc(p["name"])}</a></li>' for p in ps)
         parts.append(f'<h3>{esc(letter)}</h3><ul class="az">{items}</ul>')
-    website = {"@type": "WebSite", "@id": f"{site_url()}/#website", "name": w["site"]["name"], "url": f"{site_url()}/",
-               "description": w["site"]["tagline"], "inLanguage": "en-GB", "publisher": charity()}
+    # the site itself and its publisher, for search engines, are the kit's block on every page (publisher.html)
     return page(w["site"]["home_title"], "".join(parts), w, depth=0, scripts=("search.js",), here="",
-                path="", description=w["site"]["tagline"], data=[website])
+                path="", description=w["site"]["tagline"])
 
 
 # Council areas
@@ -188,7 +188,7 @@ def area_html(a: dict, w: dict, sources: dict) -> str:
             + stack_table([t["landlord"], t["homes"], t["grade"], t["overall"]], rows, numeric=(1,)) + "</div>"
             + f'<p class="hint">{esc(t["notes"])}</p>'
             + (f'<p class="hint">* {esc(t["council_note"])}</p>' if any(x[2] == "council total" for x in a["landlords"]) else "")
-            + f'<p class="warn">{esc(w["card"]["refusal"])}</p>' + src.ref(*a["sources"])
+            + f'<p class="wts-note">{esc(w["card"]["refusal"])}</p>' + src.ref(*a["sources"])
             + f'<p><a href="../../named/">{esc(w["corrections"]["named_link"])}</a></p>'
             # statements from landlords about this page, in their own words (src/landlords/statements.py)
             + slot("page")
@@ -240,11 +240,11 @@ def compare_html(w: dict) -> str:
                                   "caveat", "none")},
             "bands": rules()["scoring"]["bands"]}
     body = (f"<h1 id=\"compare-heading\">{esc(t['heading'])}</h1><p>{esc(t['intro'])}</p>"
-            f'<div id="compare" data-root="../"><label for="add">{esc(t["add"])}</label>'
-            f'<input id="add" type="search" autocomplete="off"><ul id="suggest" class="results"></ul>'
+            f'<div id="compare" data-root="../"><label class="wts-label" for="add">{esc(t["add"])}</label>'
+            f'<input class="wts-field" id="add" type="search" autocomplete="off"><ul id="suggest" class="results"></ul>'
             f'<ul id="picks" class="results" aria-live="polite"></ul><div id="table"></div></div>'
             f'<script type="application/json" id="compare-text">{json.dumps(text)}</script>'
-            f'<noscript><p>{esc(t["noscript"])}</p></noscript><p class="warn">{esc(w["card"]["refusal"])}</p>')
+            f'<noscript><p>{esc(t["noscript"])}</p></noscript><p class="wts-note">{esc(w["card"]["refusal"])}</p>')
     return page(f"{t['heading']} | {w['site']['name']}", body, w, depth=1, scripts=("search.js", "compare.js"), path="compare/",
                 here="compare/", description=t["intro"])
 
@@ -357,6 +357,13 @@ def downloads_html(files: list[tuple[str, str, int]], w: dict) -> str:
 # Corrections, "If you're named" and privacy
 
 
+def field_group(fid: str, label: str, control: str, hint: str = "") -> str:
+    """One field of a form, as the family kit sets it out: its name, then a line of help (``{fid}-hint``, which the
+    field names in aria-describedby), then the field itself."""
+    help_ = f'<p class="wts-hint" id="{fid}-hint">{esc(hint)}</p>' if hint else ""
+    return f'<div class="field"><label class="wts-label" for="{fid}">{esc(label)}</label>{help_}{control}</div>'
+
+
 def corrections_html(w: dict, fixed: list[dict] | tuple = ()) -> str:
     """The corrections page: the response times, a link to "If you're named", and the report form, whose options are the
     impartiality policy's routes (7.1) by the family glossary's names. ?kind= and ?page= in a link to it choose an
@@ -366,25 +373,26 @@ def corrections_html(w: dict, fixed: list[dict] | tuple = ()) -> str:
     named = fill_html(t["named"], named=f'<a href="../named/">{esc(t["named_link"])}</a>')
     statement = fill_html(t["statement"], form=f'<a href="../named/#send">{esc(t["statement_form"])}</a>')
     kinds = "".join(
-        f'<div class="choice"><input type="radio" id="kind-{v}" aria-describedby="kind-{v}-hint" name="kind" '
-        f'value="{v}"{" checked" if i == 0 else ""}><label for="kind-{v}">{esc(label)}</label>'
-        f'<p class="hint" id="kind-{v}-hint">{esc(hint)}</p></div>' for i, (v, label, hint) in enumerate(t["kinds"]))
+        f'<div class="choice"><label class="wts-choice"><input type="radio" id="kind-{v}" aria-describedby="kind-{v}-hint" '
+        f'name="kind" value="{v}"{" checked" if i == 0 else ""}> {esc(label)}</label>'
+        f'<p class="wts-hint" id="kind-{v}-hint">{esc(hint)}</p></div>' for i, (v, label, hint) in enumerate(t["kinds"]))
     body = (f"<h1>{esc(t['heading'])}</h1>" + "".join(f"<p>{esc(x)}</p>" for x in t["intro"]) +
-            f'<p class="times">{esc(t["times"])} {esc(t["times_note"])}</p>'
+            f'<p class="wts-note">{esc(t["times"])} {esc(t["times_note"])}</p>'
             f'<p>{named}</p>'
-            f'<form id="report" method="post" action="../api/corrections"><fieldset><legend>{esc(t["kind"])}</legend>'
-            f'{kinds}</fieldset><p class="hint">{statement}</p><label for="page">{esc(t["page"])}</label>'
-            f'<input id="page" name="page" value="" type="text" maxlength="300" autocomplete="off" '
-            f'aria-describedby="page-hint"><p class="hint" id="page-hint">{esc(t["page_hint"])}</p>'
-            f'<label for="message">{esc(t["message"])}</label><textarea id="message" name="message" rows="6" '
-            f'maxlength="4000" required></textarea><label for="email">{esc(t["email"])}</label>'
-            f'<input id="email" name="email" type="email" maxlength="200" autocomplete="email" '
-            f'aria-describedby="email-hint"><p class="hint" id="email-hint">{esc(t["email_hint"])}</p>'
+            f'<form id="report" class="wts-reading" method="post" action="../api/corrections"><fieldset>'
+            f'<legend class="wts-label">{esc(t["kind"])}</legend>{kinds}</fieldset><p class="hint">{statement}</p>'
+            + field_group("page", t["page"], '<input class="wts-field" id="page" name="page" value="" type="text" '
+                          'maxlength="300" autocomplete="off" aria-describedby="page-hint">', t["page_hint"])
+            + field_group("message", t["message"], '<textarea class="wts-field" id="message" name="message" rows="6" '
+                          'maxlength="4000" required></textarea>')
+            + field_group("email", t["email"], '<input class="wts-field" id="email" name="email" type="email" '
+                          'maxlength="200" autocomplete="email" aria-describedby="email-hint">', t["email_hint"])
+            +
             # the hidden field ("Leave this empty") is for robots, as on the statement form: a report with it filled
             # in is thanked and dropped (src/landlords/api.py)
             f'<div class="hp" aria-hidden="true"><label for="website">{esc(t["honeypot"])}</label>'
             f'<input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></div>'
-            f'<p><button type="submit">{esc(t["send"])}</button></p></form>')
+            f'<p><button class="wts-button" type="submit">{esc(t["send"])}</button></p></form>')
     # The form posts to the site's small API (src/landlords/api.py), which serves every page, so it always works for
     # readers. Opened as plain files, without `landlords serve`, it can't send (docs/OPERATIONS.md).
     # Then the list of what has been put right: the rows kept by hand and the public notes on closed reports
@@ -414,27 +422,27 @@ def statement_form(w: dict) -> str:
     def field(name: str, label: str, attrs: str, hint: str = "", fid: str = "") -> str:
         fid = fid or f"st-{name}"
         described = f' aria-describedby="{fid}-hint"' if hint else ""
-        return (f'<label for="{fid}">{esc(label)}</label><input id="{fid}" name="{name}"{attrs}{described}>'
-                + (f'<p class="hint" id="{fid}-hint">{esc(hint)}</p>' if hint else ""))
+        return field_group(fid, label, f'<input class="wts-field" id="{fid}" name="{name}"{attrs}{described}>', hint)
 
     return (f'<h3 id="send">{esc(t["form_heading"])}</h3>'
-            f'<form id="statement" method="post" action="../api/statements">'
+            f'<form id="statement" class="wts-reading" method="post" action="../api/statements">'
             + field("name", t["name"], f' type="text" maxlength="{limits["name"]}" autocomplete="name" required')
             + field("role", t["role"], f' type="text" maxlength="{limits["role"]}" autocomplete="organization-title" '
                     'required', t["role_hint"])
             # id="page" with an empty value, as on the report form, so ?page= can fill it in (api.prefill)
             + field("page", t["page"], f' value="" type="text" inputmode="url" maxlength="{limits["page"]}" '
                     'autocomplete="off" required', t["page_hint"], fid="page")
-            + f'<label for="st-part">{esc(t["part"])}</label><select id="st-part" name="part">{options}</select>'
-            + f'<label for="st-text">{esc(t["text"])}</label><textarea id="st-text" name="text" rows="8" '
-              f'maxlength="{limits["text"]}" required aria-describedby="st-text-hint"></textarea>'
-              f'<p class="hint" id="st-text-hint">{esc(t["text_hint"])}</p>'
+            + field_group("st-part", t["part"], f'<select class="wts-field" id="st-part" name="part">{options}</select>')
+            + field_group("st-text", t["text"], f'<textarea class="wts-field" id="st-text" name="text" rows="8" '
+                          f'maxlength="{limits["text"]}" required aria-describedby="st-text-hint"></textarea>',
+                          t["text_hint"])
             + field("link", t["link"], f' type="url" maxlength="{limits["link"]}" autocomplete="url"', t["link_hint"])
             + field("email", t["email"], f' type="email" maxlength="{limits["email"]}" autocomplete="email" required',
                     t["email_hint"])
             + f'<div class="hp" aria-hidden="true"><label for="st-website">{esc(t["honeypot"])}</label>'
               f'<input id="st-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>'
-            + f'<p><button type="submit">{esc(t["send"])}</button></p><p class="hint">{esc(t["after"])}</p></form>')
+            + f'<p><button class="wts-button" type="submit">{esc(t["send"])}</button></p>'
+              f'<p class="hint">{esc(t["after"])}</p></form>')
 
 
 def named_html(settings: Settings, w: dict) -> str:
@@ -458,9 +466,9 @@ def named_html(settings: Settings, w: dict) -> str:
         return f"<p>{rich(_fill_site(x, settings, w), '../')}</p>"
 
     parts = [f"<h1>{esc(t['heading'])}</h1>"] + [para(x) for x in t["intro"]]
-    parts.append(f'<p class="times">{esc(w["corrections"]["times"])}</p>')
+    parts.append(f'<p class="wts-note">{esc(w["corrections"]["times"])}</p>')
     contents = "".join(f'<li><a href="#{esc(s["id"])}">{esc(s["heading"])}</a></li>' for s in t["section"])
-    parts.append(f'<nav aria-labelledby="contents"><h2 id="contents" class="sr-only">{esc(t["contents"])}</h2>'
+    parts.append(f'<nav aria-labelledby="contents"><h2 id="contents" class="wts-visually-hidden">{esc(t["contents"])}</h2>'
                  f'<ul class="contents">{contents}</ul></nav>')
     for s in t["section"]:
         parts.append(f'<h2 id="{esc(s["id"])}">{esc(s["heading"])}</h2>')
@@ -478,7 +486,7 @@ def named_thanks_html(w: dict) -> str:
     t = w["statement"]
     return page(f"{t['thanks_heading']} | {w['site']['name']}",
                 f"<h1>{esc(t['thanks_heading'])}</h1><p data-wts-conversion=\"report_sent\">{esc(t['thanks'])}</p>"
-                f'<p class="times">{esc(w["corrections"]["times"])}</p>'
+                f'<p class="wts-note">{esc(w["corrections"]["times"])}</p>'
                 f'<p><a href="./">{esc(load_toml("pages.toml")["named"]["heading"])}</a></p>', w, depth=1,
                 path="named/thanks.html", noindex=True)
 
@@ -487,7 +495,7 @@ def thanks_html(w: dict) -> str:
     t = w["corrections"]
     return page(f"{t['thanks_heading']} | {w['site']['name']}",
                 f"<h1>{esc(t['thanks_heading'])}</h1><p data-wts-conversion=\"report_sent\">{esc(t['thanks'])}</p>"
-                f'<p class="times">{esc(t["times"])} {esc(t["times_note"])}</p>', w, depth=1,
+                f'<p class="wts-note">{esc(t["times"])} {esc(t["times_note"])}</p>', w, depth=1,
                 path="corrections/thanks.html", noindex=True)
 
 
@@ -523,7 +531,7 @@ def privacy_html(w: dict) -> str:
 def rights_html(w: dict) -> str:
     r = load_toml("rights.toml")
     parts = [f"<h1>{esc(r['heading'])}</h1>"] + [f"<p>{esc(x)}</p>" for x in r["intro"]]
-    parts.append(f'<p class="warn">{esc(w["card"]["refusal"])}</p>')
+    parts.append(f'<p class="wts-note">{esc(w["card"]["refusal"])}</p>')
     for sec in r["section"]:
         parts.append(f"<h2>{esc(sec['heading'])}</h2>")
         for para in sec["text"]:
@@ -564,7 +572,7 @@ def text_page(settings: Settings, w: dict, key: str, extra: dict | None = None) 
 
     parts = [f"<h1>{esc(t['heading'])}</h1>"]
     if t.get("short"):
-        parts.append(f'<p class="lede">{esc(t["short"])}</p>')
+        parts.append(f'<p class="wts-lede">{esc(t["short"])}</p>')
     if t.get("updated"):
         parts.append(f'<p class="hint">Last updated {esc(nice_date(t["updated"]))}.</p>')
     for heading, paras in t["sections"]:
@@ -631,7 +639,7 @@ def main_text(html: str) -> str:
     page at once), or the whole page if it has none."""
     import re
 
-    main = re.search(r'<main id="main" class="wrap">(.*)</main>', html, re.S)
+    main = re.search(r'<main id="main" class="(?:wts-)?wrap">(.*)</main>', html, re.S)   # wrap: before kit 2.5.0
     return main[1] if main else html
 
 

@@ -137,9 +137,13 @@ STATIC = Path(__file__).parent / "static"
 # stylesheet and the fonts. The kit's partials name their files under /family/; the build serves those files
 # under assets/ with fingerprinted names instead, like the site's own, and changes the addresses in the partials.
 FAMILY = Path(__file__).parent / "family"
-FAMILY_FILES = ("fonts.css", "family.css", "icon.svg", "favicon.ico", "apple-touch-icon.png", "card.png")
+FAMILY_FILES = ("fonts.css", "family.css", "icon.svg", "favicon.ico", "apple-touch-icon.png", "icon-512.png", "card.png",
+                "site.webmanifest")
 _PARTS: dict[str, str] = {}
-UP = "@@UP@@"   # stands for the way up to the site's root ("../../") in the head partial, filled in per page
+UP = "@@UP@@"   # stands for the way up to the site's root ("../../") in the kit's partials, filled in per page
+# <body>'s classes: the family kit's base (the page as a column, its type, links and focus ring), its headings in
+# Source Serif 4, and this site's cloth, which gives the header band, the links and the focus ring their colour
+BODY = "wts-base wts-headings wts-cloth--landlords"
 
 
 def to(up: str, address: str) -> str:
@@ -180,7 +184,7 @@ def write_assets(out: Path, measure: bool = False) -> dict[str, str]:
     if re.search(r"url\(", CSS_FILE.read_text()):
         raise RuntimeError("styles.css names a file: fonts come from the family kit's fonts.css")
     files = {"fonts.css": fonts_css.encode()}
-    files |= {name: (FAMILY / name).read_bytes() for name in FAMILY_FILES if name != "fonts.css"}
+    files |= {name: (FAMILY / name).read_bytes() for name in FAMILY_FILES if name not in ("fonts.css", "site.webmanifest")}
     files |= {"styles.css": CSS_FILE.read_bytes()}
     files |= {name: (STATIC / name).read_bytes() for name in ("search.js", "compare.js")}
     if measure:
@@ -188,6 +192,11 @@ def write_assets(out: Path, measure: bool = False) -> dict[str, str]:
     for name, content in files.items():
         names[name] = f"{ASSETS}/{fingerprint(name, content)}"
         (out / names[name]).write_bytes(content)
+    # the kit's web manifest names its icons under /family/: here they are beside it in assets/, renamed
+    manifest = (FAMILY / "site.webmanifest").read_text()
+    manifest = re.sub(r'"/family/([^"]+)"', lambda m: f'"{names[m[1]].removeprefix(ASSETS + "/")}"', manifest)
+    names["site.webmanifest"] = f"{ASSETS}/{fingerprint('site.webmanifest', manifest.encode())}"
+    (out / names["site.webmanifest"]).write_text(manifest)
     shutil.copy(FAMILY / "favicon.ico", out / "favicon.ico")
     # the kit's VERSION at /family/VERSION, as on every site of the family: the charity's nightly family check reads
     # it to confirm the live pages carry the current kit (the kit's other files are under assets/, renamed)
@@ -199,21 +208,23 @@ def write_assets(out: Path, measure: bool = False) -> dict[str, str]:
 
 
 def family_parts(names: dict[str, str]) -> dict[str, str]:
-    """The kit's three partials for this build: the head (with each /family/ file at its address under assets/), the
-    endorsement and the footer shelf (which name no files of ours)."""
+    """The kit's partials for this build: the head (with each /family/ file at its address under assets/), the
+    publisher's structured data, the endorsement, the footer shelf and the footer under it (whose links, from the
+    site's root in the kit's copy, are written from the page's own folder: ``UP`` stands for the way up)."""
     head = (FAMILY / "head.html").read_text().strip()
-    origin = re.search(r'"(https://[^"/]+)/family/card\.png"', head)
-    for name in FAMILY_FILES:
-        if origin:
-            head = head.replace(f'"{origin[1]}/family/{name}"', f'"{origin[1]}/{names[name]}"')
-        head = head.replace(f'"/family/{name}"', f'"{UP}{names[name]}"')
+    # the link card's address is a full one, on the site's own domain; the rest are from the root
+    head = re.sub(r'"(https://[^"/]+)/family/([^"]+)"', lambda m: f'"{m[1]}/{names.get(m[2], "family/" + m[2])}"', head)
+    head = re.sub(r'"/family/([^"]+)"', lambda m: f'"{UP}{names[m[1]]}"' if m[1] in names else m[0], head)
     if "/family/" in head:
         raise RuntimeError(f"the kit's head.html names a file the build doesn't copy: {head}")
     parts = {"head": head}
-    for part in ("endorsement", "shelf"):
+    for part in ("publisher", "endorsement", "shelf", "footer"):
         parts[part] = (FAMILY / f"{part}.html").read_text().strip()
         if "/family/" in parts[part]:
             raise RuntimeError(f"the kit's {part}.html names a file the build doesn't copy")
+    parts["footer"] = re.sub(r'href="/([^"]*)"', lambda m: f'href="{UP}{m[1]}"', parts["footer"])
+    if "<!-- wts:notices -->" not in parts["footer"]:
+        raise RuntimeError("the kit's footer.html has no place for the site's notices")
     return parts
 
 
@@ -259,8 +270,7 @@ def alpha_banner(words: dict, up: str) -> str:
     rest = rest.strip()
     rest = rest[:1].upper() + rest[1:]
     text = fill_html(rest, report=f'<a href="{up}corrections/#report">{esc(words["alpha_report"])}</a>')
-    return (f'<div class="wts-phase"><div class="wrap"><p><strong class="wts-phase__tag">{esc(label)}</strong> {text}'
-            '</p></div></div>')
+    return f'<div class="wts-phase"><p class="wts-wrap"><strong class="wts-phase__tag">{esc(label)}</strong> {text}</p></div>'
 
 
 # The site's own mark, the front door swung wide towards you, the hall lit behind it, on a tile of roof slate with a
@@ -293,18 +303,18 @@ def launched() -> bool:
 
 
 def footer(w: dict, up: str) -> str:
-    """The footer: the family shelf, then the site's own links (at most six, in the family's order) and one short
-    paragraph of notices."""
-    links = "".join(f'<li><a href="{esc(href if href.startswith("https://") else to(up, href))}">{esc(label)}</a></li>'
-                    for label, href in w["footer"]["links"])
-    notices = " ".join(esc(x) for x in [w["site"]["independence"], *w["footer"]["notices"]])
+    """The footer: the family shelf, then the kit's footer under it (footer.html: the site's six links in the family's
+    order, from the charity's projects.json, in a <nav> named "About this site", then the short independence line),
+    with the site's licence and source notices in its place after the independence line."""
+    notices = " ".join(esc(x) for x in w["footer"]["notices"])
+    foot = _PARTS.get("footer", "").replace(UP, up).replace("<!-- wts:notices -->", notices)
     # While measuring, "Measurement choices" opens the kit's banner again. It is a control, not one of the six pages
-    # the footer links, so it has a line of its own after the notices (docs/DECISIONS.md, 20).
-    choices = (f'<p class="measure-choices"><a href="{to(up, "privacy/")}#measurement" data-wts-measure-open>'
-               f'{esc(w["footer"]["measure_choices"])}</a></p>') if measuring() else ""
-    return (f'<footer>{_PARTS.get("shelf", "")}\n<div class="foot"><div class="wrap">'
-            f'<nav aria-label="{esc(w["footer"]["label"])}"><ul class="foot-links">{links}</ul></nav>'
-            f'<p>{notices}</p>{choices}</div></div></footer>')
+    # the footer links, so it is a second line of notices (docs/DECISIONS.md, 20).
+    if measuring():
+        choices = (f'<p class="wts-foot__notices"><a href="{to(up, "privacy/")}#measurement" data-wts-measure-open>'
+                   f'{esc(w["footer"]["measure_choices"])}</a></p>')
+        foot = foot.replace("</p>", "</p>\n    " + choices, 1)
+    return f'<footer>{_PARTS.get("shelf", "")}\n{foot}</footer>'
 
 
 def page(title: str, body: str, w: dict, depth: int, description: str = "", scripts: tuple[str, ...] = (),
@@ -328,10 +338,11 @@ def page(title: str, body: str, w: dict, depth: int, description: str = "", scri
     site = w["site"]
     description = description or site["tagline"]
     url = (_SITE.get("url") or "").rstrip("/")
-    card = (f'<meta property="og:type" content="website"><meta property="og:site_name" content="{esc(site["name"])}">'
-            f'<meta property="og:locale" content="en_GB"><meta property="og:title" content="{esc(title)}">'
-            f'<meta property="og:description" content="{esc(description)}">'
-            '<meta name="twitter:card" content="summary_large_image">')
+    # og:site_name, og:locale, twitter:card and the link card's picture are the kit's (head.html)
+    card = (f'<meta property="og:type" content="website"><meta property="og:title" content="{esc(title)}">'
+            f'<meta property="og:description" content="{esc(description)}">')
+    # structured data (the kit's block naming the site's publisher, and the page's own) only where the site's address
+    # is known
     if url and path is not None:
         card = f'<link rel="canonical" href="{esc(url)}/{esc(path)}"><meta property="og:url" content="{esc(url)}/{esc(path)}">' + card
     return f"""<!doctype html>
@@ -339,15 +350,15 @@ def page(title: str, body: str, w: dict, depth: int, description: str = "", scri
 <meta name="color-scheme" content="light dark"><title>{esc(title)}</title><meta name="description" content="{esc(description)}">
 {'<meta name="robots" content="noindex">' if noindex or not live else ""}{card}{json_ld(data) if url else ""}
 {_PARTS.get("head", "").replace(UP, up)}
-<link rel="preload" href="{up}{asset('fonts/source-sans-3-normal-latin.woff2')}" as="font" type="font/woff2" crossorigin>
+{_PARTS.get("publisher", "") if url else ""}
 <link rel="stylesheet" href="{up}{asset('styles.css')}">{js}</head>
-<body class="wts-headings"><a class="skip" href="#main">Skip to main content</a>
-<header><div class="wts-masthead"><div class="wrap wts-masthead__inner"><div class="wts-masthead__brand">
+<body class="{BODY}"><a class="wts-skip" href="#main">Skip to main content</a>
+<header><div class="wts-masthead"><div class="wts-wrap wts-masthead__inner"><div class="wts-masthead__brand">
 <span class="wts-masthead__mark">{MARK}</span>
 <a class="wts-masthead__name" href="{to(up, "")}">{esc(site['name'])}</a>
 {_PARTS.get("endorsement", "")}</div>
 <nav class="wts-nav" aria-label="Main">{nav}</nav></div></div>{alpha_banner(site, up)}</header>
-<main id="main" class="wrap">{body}</main>
+<main id="main" class="wts-wrap">{body}</main>
 {footer(w, up)}
 </body></html>
 """
@@ -366,9 +377,10 @@ def site_url() -> str:
 
 
 def charity() -> dict:
-    """The charity that runs the site, as structured data: the same @id wherever its sites name it."""
-    return {"@type": "Organization", "@id": "https://wheretheystand.uk/#org",
-            "name": _SITE.get("parent_name") or "Where They Stand", "url": "https://wheretheystand.uk/"}
+    """The charity that publishes the site, as structured data: the kit's (publisher.json), with the same @id wherever
+    its sites name it. Every page also carries the kit's block naming it as the site's publisher (publisher.html)."""
+    graph = json.loads((FAMILY / "publisher.json").read_text())["@graph"]
+    return next(x for x in graph if x["@type"] == "Organization")
 
 
 def breadcrumbs(*steps: tuple[str, str]) -> dict:
@@ -475,7 +487,7 @@ def profile_html(p: dict, w: dict, area_slugs: dict[str, str] | None = None,
         link = f'../{esc(p["successor"]["slug"])}/' if p["successor"].get("slug") else ""
         text = fill(w["card"]["merged"], name=name, successor=p["successor"]["name"],
                     date=nice_date(p["successor"]["date"]))
-        out.append(f'<p class="note">{text} ' + (f'<a href="{link}">{esc(p["successor"]["name"])}</a>' if link else "")
+        out.append(f'<p class="wts-note">{text} ' + (f'<a href="{link}">{esc(p["successor"]["name"])}</a>' if link else "")
                    + "</p>")
 
     # The card

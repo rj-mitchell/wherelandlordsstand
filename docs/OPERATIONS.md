@@ -92,7 +92,9 @@ stylesheet), copy it again from a checkout of the charity's repository, then reb
 node <charity checkout>/family/kit/sync.mjs --site landlords --out src/landlords/family
 ```
 
-`uv run pytest` fails if the copy has been edited by hand (its `VERSION` file carries a hash of the rest). It also
+Raise the version in `.github/workflows/ci.yml` (the `kit` job) in the same change: CI checks that the copy is the
+version it names, synced for landlords. `uv run pytest` fails if the copy has been edited by hand (its `VERSION` file
+carries a hash of the rest). It also
 checks the built pages (`tests/test_data.py`): each landlord's page under 100 KB, with the line about turning down offers,
 no scripts or outside resources, and every source link pointing to a listed file; and every page carries the
 family's binding.

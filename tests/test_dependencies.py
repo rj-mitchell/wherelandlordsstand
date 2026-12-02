@@ -66,7 +66,7 @@ def test_ci_calls_the_shared_workflows_at_the_tag_of_the_package_installed():
     called at in .github/workflows/ci.yml (wts-core docs/adr/0010)."""
     version = re.search(r"/download/(v[\d.]+)/", requirement())[1]
     called = re.findall(r"uses: rj-mitchell/wts-core/\S+@(\S+)", (ROOT / ".github" / "workflows" / "ci.yml").read_text())
-    assert len(called) == 4 and set(called) == {version}
+    assert len(called) == 5 and set(called) == {version}
 
 
 def test_the_site_uses_only_what_the_shared_package_makes_public():

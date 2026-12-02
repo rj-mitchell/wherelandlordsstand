@@ -158,7 +158,7 @@ def test_the_privacy_page_follows_the_familys_skeleton(monkeypatch):
     w = load_toml("wording.toml")
     plain, measured = w["privacy"], w["privacy_measurement"]
     html = privacy_html(w)
-    main = html.split('<main id="main" class="wrap">')[1].split("</main>")[0]
+    main = html.split('<main id="main" class="wts-wrap">')[1].split("</main>")[0]
     assert main.startswith("<h1>Privacy</h1><p>This site uses no cookies, advertising or tracking, and needs no "
                            'account. This page says what we keep, and for how long.</p><p class="hint">Last updated ')
     assert "<title>Privacy | Where Landlords Stand</title>" in html

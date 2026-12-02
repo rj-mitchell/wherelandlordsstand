@@ -137,7 +137,8 @@ STATIC = Path(__file__).parent / "static"
 # stylesheet and the fonts. The kit's partials name their files under /family/; the build serves those files
 # under assets/ with fingerprinted names instead, like the site's own, and changes the addresses in the partials.
 FAMILY = Path(__file__).parent / "family"
-FAMILY_FILES = ("fonts.css", "family.css", "icon.svg", "favicon.ico", "apple-touch-icon.png", "card.png")
+FAMILY_FILES = ("fonts.css", "family.css", "icon.svg", "favicon.ico", "apple-touch-icon.png", "icon-512.png", "card.png",
+                "site.webmanifest")
 _PARTS: dict[str, str] = {}
 UP = "@@UP@@"   # stands for the way up to the site's root ("../../") in the head partial, filled in per page
 
@@ -180,7 +181,7 @@ def write_assets(out: Path, measure: bool = False) -> dict[str, str]:
     if re.search(r"url\(", CSS_FILE.read_text()):
         raise RuntimeError("styles.css names a file: fonts come from the family kit's fonts.css")
     files = {"fonts.css": fonts_css.encode()}
-    files |= {name: (FAMILY / name).read_bytes() for name in FAMILY_FILES if name != "fonts.css"}
+    files |= {name: (FAMILY / name).read_bytes() for name in FAMILY_FILES if name not in ("fonts.css", "site.webmanifest")}
     files |= {"styles.css": CSS_FILE.read_bytes()}
     files |= {name: (STATIC / name).read_bytes() for name in ("search.js", "compare.js")}
     if measure:
@@ -188,6 +189,11 @@ def write_assets(out: Path, measure: bool = False) -> dict[str, str]:
     for name, content in files.items():
         names[name] = f"{ASSETS}/{fingerprint(name, content)}"
         (out / names[name]).write_bytes(content)
+    # the kit's web manifest names its icons under /family/: here they are beside it in assets/, renamed
+    manifest = (FAMILY / "site.webmanifest").read_text()
+    manifest = re.sub(r'"/family/([^"]+)"', lambda m: f'"{names[m[1]].removeprefix(ASSETS + "/")}"', manifest)
+    names["site.webmanifest"] = f"{ASSETS}/{fingerprint('site.webmanifest', manifest.encode())}"
+    (out / names["site.webmanifest"]).write_text(manifest)
     shutil.copy(FAMILY / "favicon.ico", out / "favicon.ico")
     # the kit's VERSION at /family/VERSION, as on every site of the family: the charity's nightly family check reads
     # it to confirm the live pages carry the current kit (the kit's other files are under assets/, renamed)
@@ -202,11 +208,9 @@ def family_parts(names: dict[str, str]) -> dict[str, str]:
     """The kit's three partials for this build: the head (with each /family/ file at its address under assets/), the
     endorsement and the footer shelf (which name no files of ours)."""
     head = (FAMILY / "head.html").read_text().strip()
-    origin = re.search(r'"(https://[^"/]+)/family/card\.png"', head)
-    for name in FAMILY_FILES:
-        if origin:
-            head = head.replace(f'"{origin[1]}/family/{name}"', f'"{origin[1]}/{names[name]}"')
-        head = head.replace(f'"/family/{name}"', f'"{UP}{names[name]}"')
+    # the link card's address is a full one, on the site's own domain; the rest are from the root
+    head = re.sub(r'"(https://[^"/]+)/family/([^"]+)"', lambda m: f'"{m[1]}/{names.get(m[2], "family/" + m[2])}"', head)
+    head = re.sub(r'"/family/([^"]+)"', lambda m: f'"{UP}{names[m[1]]}"' if m[1] in names else m[0], head)
     if "/family/" in head:
         raise RuntimeError(f"the kit's head.html names a file the build doesn't copy: {head}")
     parts = {"head": head}

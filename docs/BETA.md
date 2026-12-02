@@ -22,7 +22,7 @@ Record each result as a decision in [DECISIONS.md](DECISIONS.md).
   "Open questions").
 - Display names: check the 363 names made by rule in `data_static/landlords.csv`, and decide which name to lead with
   where adverts use another (docs/DATA.md, "Open questions").
-- The Information Commissioner's pages on freedom of information complaints, quoted on the rights page: check them by
+- The Information Commission's (the ICO's) pages on freedom of information complaints, quoted on the rights page: check them by
   hand, as they refuse automated requests.
 - Confirm that admin@wherelandlordsstand.com receives mail. It is the contact address on the alpha banner and the
   about, terms and accessibility pages (`[site] contact` and `feedback_email` in `config/settings.toml`).

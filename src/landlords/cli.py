@@ -429,13 +429,14 @@ def lapsing() -> None:
 def nightly() -> None:
     """The nightly housekeeping, run after the backup (deploy/landlords-backup.service). Email addresses are deleted
     when their time is up, from the shared package's tables and then from the site's old tables beside them; the
+    words of searches that found nothing are deleted after 90 days (state.MISSED_KEPT_DAYS); the
     old tables are dropped once their day has come; the copy of the database made before the move onto the shared
     package is deleted once it is older than the backups are kept; and, last, the file is written out afresh, so
     that nothing deleted is left in it. It changes no page: a statement that lapses was never shown. It prints what
     it did as one line of JSON, then the shared package's line saying whether the file was written out afresh.
     Exits 1 if the old tables should have been dropped and could not be, or if the file could not be written out
     afresh on the second night running."""
-    from landlords.state import open_state
+    from landlords.state import State, open_state
 
     settings = load_settings()
     if not settings.state_db.exists():
@@ -444,7 +445,8 @@ def nightly() -> None:
     db = open_state(settings, CLOCK)
     desk = _replies()
     lapsed, contacts = desk.lapse_undecided()
-    out = {"emails_deleted": desk.forget_old_emails(), "statements_lapsed": lapsed, "report_emails_deleted": contacts}
+    out = {"emails_deleted": desk.forget_old_emails(), "statements_lapsed": lapsed, "report_emails_deleted": contacts,
+           "searches_deleted": State(db).forget_old_missed()}
     desk.forget_old_counts()
     # after the deletions above, so that an address deleted tonight is gone from the old row tonight too
     retired = db.retire_old()

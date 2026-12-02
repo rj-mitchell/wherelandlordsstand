@@ -72,7 +72,14 @@ def test_off_no_page_names_measure_js_or_google_and_no_script_is_copied(settings
         assert "<script" not in re.sub(r'<script type="application/ld\+json">.*?</script>', "", html)
     privacy = site_pages.privacy_html(w)
     assert "This site sets no cookies and uses no analytics or advertising." in privacy
-    assert not GOOGLE.search(privacy) and 'id="measurement"' not in privacy
+    assert 'id="measurement"' not in privacy
+    # Google is named only as the home of the charity's email (the privacy audit, docs/DECISIONS.md, 25): no Google
+    # host, tag or cookie, and every sentence that names it is about email
+    assert not re.search(r"google\.|googletagmanager|doubleclick|_gcl_|Google tag|Ad Grants", privacy, re.I)
+    text = re.sub(r"<[^>]+>", "", privacy.split('<main id="main"')[1].split("</main>")[0])
+    naming = [x for x in re.split(r"(?<=\.) ", text) if GOOGLE.search(x)]
+    assert len(naming) == 2 and all("mail" in x.lower() for x in naming), naming
+    assert not GOOGLE.search(privacy.split('<main id="main"')[0] + privacy.split("</main>")[1])
 
 
 def test_off_the_policy_is_unchanged_and_names_no_google_host(settings):

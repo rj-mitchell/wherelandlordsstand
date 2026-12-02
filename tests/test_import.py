@@ -615,7 +615,8 @@ def test_what_the_site_deletes_is_deleted_from_the_old_tables_the_file_and_the_b
     for where in (old.state_db, night):
         assert holds(where, *every, "@example") == [], where        # nor anywhere in the file, nor in a backup of it
     assert nightly(monkeypatch, clock) == {                         # and the next night there is nothing to do
-        "emails_deleted": 0, "statements_lapsed": 0, "report_emails_deleted": 0, "old_rows_cleared": 0,
+        "emails_deleted": 0, "statements_lapsed": 0, "report_emails_deleted": 0, "searches_deleted": 0,
+        "old_rows_cleared": 0,
         "old_tables_dropped": [], "old_copies_deleted": []}
 
 

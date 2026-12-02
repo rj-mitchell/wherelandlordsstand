@@ -309,3 +309,39 @@ them. They are rows in the charity's `family/GLOSSARY.md`; here, by row:
 - "Menu groups" and "The kinds of briefing": the menu has no groups and the site writes no briefings.
 - Kit 2.5.2: the link card's alt text has curly apostrophes. CI's kit job names 2.5.2.
 
+
+## 25. The privacy notices after the owner's privacy audit (the owner, 2 December 2026)
+
+The owner had the family's privacy notices audited, and asked for the changes to be made the same day. Both notices
+changed (`[privacy]` and the draft for when measurement is on, `[privacy_measurement]`, in `config/wording.toml`),
+each still "Last updated 2 December 2026":
+
+- Searches that found nothing are kept for 90 days, then deleted automatically (the owner, 2 December 2026, after
+  the privacy audit). They had been kept for ever. `landlords nightly` deletes them (`State.forget_old_missed`,
+  `state.MISSED_KEPT_DAYS`), after the night's backup and before the file is written out afresh, so the words are
+  gone from the file too; backups hold them until they age out, as for email addresses. The nightly was chosen over
+  deleting on each new search because it runs every night whether or not anyone searches. "Searches" says so, and
+  that at most 80 characters of the words are kept, as the API has always cut them. A line by the search box, after
+  its hint, asks people not to type personal details, such as their own name or address (`[search] personal`).
+- "Visits" became "Visits, hosting and email": Cloudflare sees each request, including the IP address; its analytics
+  and visitor tracking are off; it may set a short-lived security cookie to check that a visitor isn't an automated
+  program ("Cookies and tracking" points to it as the one exception). The server is rented from Hostkey, in London.
+  Mail to admin@wherelandlordsstand.com goes through Cloudflare's email routing to the charity's Gmail account.
+- "Backups": a copy of each nightly backup is kept off site by Backblaze, in Amsterdam, for up to two months (the
+  last 60 copies, `BACKUPS_KEPT_DAYS`).
+- New "Outside the UK", before "Legal basis": Cloudflare in the United States (the UK Extension to the Data Privacy
+  Framework, and its data processing addendum with the EU standard contractual clauses and the UK Addendum),
+  Backblaze in the EU, Google for email, and that a copy of the safeguards can be asked for. The site uses no AI, so
+  it names no AI company.
+- "Legal basis" names Cloudflare's handling of each visit, and keeping the site secure.
+- "Your rights" adds restriction, keeps "Because we do not know who you are, …", and gives the right to object its
+  own paragraph, as the law asks; the draft adds that withdrawing consent does not affect measurement made before.
+- New "Complaints", last: to us first, acknowledged within 30 days, kept told and given the outcome; then the
+  Information Commission (the ICO), which is now named once. The rights page's FOI route uses the new name too.
+- Links: "report a mistake" goes to the Corrections page's form, "If you're named" to its page, and the charity's
+  impartiality policy, section 7.2, to Where They Stand's corrections page, which summarises it. The policy itself is
+  a draft for the trustees and is not published, so there is nothing else to link to. The privacy page's links to
+  this site's own pages are now made relative to it (`site_pages.privacy_html`).
+
+tests/test_privacy.py checks the notices and the retention; tests/test_measure.py now allows "Google" on the live
+notice only in its two sentences about email.

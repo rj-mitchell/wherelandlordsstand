@@ -207,7 +207,10 @@ nightly check"). Until then the address `/api/check` does not exist.
 ### Privacy
 
 The privacy page (`[privacy]` in `config/wording.toml`) names Cloudflare and says visits are not logged. Keep it true:
-`landlords serve` turns uvicorn's access log off, and the front door keeps none. While measurement is on, the page is
+`landlords serve` turns uvicorn's access log off, and the front door keeps none. It also says Cloudflare's analytics
+and visitor tracking are off, that the server is Hostkey's in London, that mail to admin@ goes through Cloudflare's
+email routing to the charity's Gmail, and that off-site backups are in Backblaze's EU Central region (Amsterdam):
+change the page in the same change as any of those (docs/DECISIONS.md, 25). While measurement is on, the page is
 `[privacy_measurement]` instead ("Measurement", above).
 
 ## On the maintainer's own computer

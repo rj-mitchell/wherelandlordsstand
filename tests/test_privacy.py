@@ -133,7 +133,15 @@ def test_the_privacy_page_says_what_the_code_does():
             "declined or removed.") in sections["Statements from landlords"]
     assert RULES.email_kept_months == 3
     assert sections["Backups"] == ("Backups of the site’s database are kept for up to two months, so a deleted "
-                                   "address can remain in a backup until then.")
+                                   "address or search can remain in a backup until then. A copy of each nightly "
+                                   "backup is kept off site by Backblaze, in Amsterdam, for up to two months.")
+    # searches that found nothing: at most 80 characters of the words, kept for 90 days (MISSED_KEPT_DAYS)
+    from landlords.state import MISSED_KEPT_DAYS
+
+    assert MISSED_KEPT_DAYS == 90
+    assert ("the words you searched for (up to 80 characters) are sent to us, with the date and nothing else, so we "
+            "can add names people look for. We keep them for 90 days, then they are deleted automatically.") \
+        in sections["Searches"]
     # one backup a night, and the newest 60 kept off-site (the backups' own figure; 14 on the server): two months.
     # The copy made before the move onto the shared package is deleted at the same age.
     from landlords.state import BACKUPS
@@ -149,8 +157,10 @@ def test_the_privacy_page_says_what_the_code_does():
 
 def test_the_privacy_page_follows_the_familys_skeleton(monkeypatch):
     """The family glossary's privacy page: the heading, the first sentence, "Last updated" under it, "Data controller"
-    with the glossary's sentence, what is kept, "Your rights" and the Information Commissioner's Office. The page
-    while measuring has the same sections in the same order, with measurement's own added."""
+    with the glossary's sentence, what is kept, "Outside the UK", "Legal basis", "Your rights" and "Complaints". The
+    page while measuring has the same sections in the same order, with measurement's own added. The privacy audit of
+    2 December 2026 (docs/DECISIONS.md, 25) added Cloudflare's part, hosting, email, transfers, restriction, the right
+    to object in a paragraph of its own, and complaints to us first and then the Information Commission."""
     from landlords import site
     from landlords.config import load_toml
     from landlords.site_pages import privacy_html
@@ -163,19 +173,95 @@ def test_the_privacy_page_follows_the_familys_skeleton(monkeypatch):
                            'account. This page says what we keep, and for how long.</p><p class="hint">Last updated ')
     assert "<title>Privacy | Where Landlords Stand</title>" in html
     headings = [s[0] for s in plain["sections"]]
-    assert headings[0] == "Data controller" and headings[-1] == "Your rights"
+    assert headings[0] == "Data controller" and headings[-4:] == [
+        "Outside the UK", "Legal basis", "Your rights", "Complaints"]
     assert plain["sections"][0][1].startswith(
         "Where Landlords Stand is a Where They Stand project. Where They Stand is applying to register as a charity "
         "in England and Wales. Until it is registered, the sites are run by its founder, Rob Mitchell, who is the "
         "data controller for the personal information described here. Once it is registered, the charity will be.")
-    rights = plain["sections"][-1][1]
-    for words in ("ask for a copy of information held about you", "corrected or deleted", "object to its use",
-                  "(mailto:admin@wherelandlordsstand.com)", "(https://ico.org.uk/make-a-complaint/)"):
-        assert words in rights and words in measured["sections"][-1][1], words
-    assert '<a href="https://ico.org.uk/make-a-complaint/">Information Commissioner’s Office</a>' in main
+    for version in (plain, measured):
+        sections = {s[0]: s[1] for s in version["sections"]}
+        rights, objecting = sections["Your rights"]
+        for words in ("ask for a copy of information held about you", "corrected or deleted",
+                      "ask us to restrict how it is used", "such as the date you sent a report",
+                      "(mailto:admin@wherelandlordsstand.com)"):
+            assert words in rights, words
+        # the right to object, explicitly and separately (UK GDPR Art 21(4)): a paragraph of its own
+        assert objecting.startswith("You also have the right to object to our using information about you on the "
+                                    "basis of legitimate interests")
+        assert "object" not in rights and "ico.org.uk" not in rights + objecting
+        assert ("this does not affect measurement made before you withdrew it" in rights) is (version is measured)
+        assert sections["Complaints"].startswith("If you’re unhappy with how we have handled information about you, "
+                                                 "please tell us first at [admin@wherelandlordsstand.com]")
+        assert "We acknowledge every complaint within 30 days" in sections["Complaints"]
+        assert sections["Complaints"].endswith("[Information Commission (the ICO)]"
+                                               "(https://ico.org.uk/make-a-complaint/).")
+        assert "security cookie" in sections["Cookies and tracking"]
+    assert main.count("ico.org.uk") == 1 and "Commissioner" not in main
+    assert '<a href="https://ico.org.uk/make-a-complaint/">Information Commission (the ICO)</a>' in main
+    # Cloudflare, hosting and email; and the transfers outside the UK, with their safeguards
+    for words in ("Cloudflare sees each request as it passes, including your IP address.",
+                  "Its analytics and visitor tracking are turned off.",
+                  "it may set a short-lived security cookie for that purpose only.",
+                  "virtual server rented from Hostkey, in a London data centre",
+                  "passes through Cloudflare’s email routing to the charity’s email account at Google (Gmail).",
+                  "UK Extension to the EU–US Data Privacy Framework",
+                  '<a href="https://www.cloudflare.com/cloudflare-customer-dpa/">data processing addendum</a>',
+                  "kept by Backblaze in the EU (Amsterdam)", "You can ask us for a copy of these safeguards."):
+        assert words in main, words
+    assert "Anthropic" not in main                                  # the site has no AI
+    # links: the report form, "If you're named", and the summary of the charity's policy (it is not published itself)
+    assert '<a href="../corrections/#report">report a mistake</a>' in main
+    assert '<a href="../named/">If you’re named</a>' in main
+    assert '<a href="https://wheretheystand.uk/corrections">Where They Stand’s corrections page</a>' in main
     # the two versions: the same headings in the same order, measurement's one section apart
     assert [s[0] for s in measured["sections"] if len(s) < 3] == headings
     same = dict((s[0], s[1]) for s in measured["sections"])
-    for heading in ("Statements from landlords", "Backups", "Visits"):
+    for heading in ("Statements from landlords", "Backups", "Visits, hosting and email", "Outside the UK",
+                    "Complaints"):
         assert same[heading] == dict(plain["sections"])[heading], heading
     assert site.measuring() == ""
+
+
+def test_searches_that_found_nothing_are_kept_for_90_days(settings, site, monkeypatch):
+    """The privacy page, "Searches": at most 80 characters of the words, with the day, kept for 90 days and then
+    deleted by the nightly housekeeping (deploy/landlords-backup.service), which then writes the file out afresh."""
+    import json
+
+    from typer.testing import CliRunner
+    from wts_core.testing import FixedClock
+
+    from landlords.cli import app
+    from landlords.state import State
+
+    clock = FixedClock("2026-12-02T12:00:00+00:00")
+    client = TestClient(api.create_app(settings, clock=clock))
+    long = "x" * 75 + " homes and more words"
+    assert client.post("/api/missed", json={"q": long}).status_code == 200
+    con = sqlite3.connect(settings.state_db)
+    assert con.execute("select day, query from missed").fetchall() == [("2026-12-02", long[:80])]
+    for day in ("2026-09-03", "2026-09-04", "2026-09-05"):          # 90, 89 and 88 days before 2 December
+        con.execute("insert into missed (day, query, count) values (?, 'nobody homes', 1)", (day,))
+    con.commit()
+    db = open_state(settings, clock)
+    assert State(db).forget_old_missed() == 1                       # the 91st day: gone
+    assert [r[0] for r in con.execute("select day from missed order by day")] == [
+        "2026-09-04", "2026-09-05", "2026-12-02"]
+    monkeypatch.setattr("landlords.cli.CLOCK", FixedClock("2026-12-04T03:00:00+00:00"))
+    result = CliRunner().invoke(app, ["nightly"])                   # two nights on, the nightly housekeeping
+    assert result.exit_code == 0, result.output
+    assert json.loads(result.output.splitlines()[0])["searches_deleted"] == 2
+    assert [r[0] for r in con.execute("select day from missed")] == ["2026-12-02"]
+    con.close()
+    assert b"nobody homes" not in settings.state_db.read_bytes()   # nor left in the file
+
+
+def test_the_search_box_asks_for_no_personal_details():
+    from landlords.config import load_toml
+    from landlords.site_pages import index_html
+
+    w = load_toml("wording.toml")
+    html = index_html([{"name": "Example Housing", "slug": "example-housing"}], w)
+    assert ('<p class="wts-hint" id="q-hint">You can use the name on the advert, a short name or an old name. '
+            "Please don’t type personal details, such as your own name or address.</p>") in html
+    assert 'aria-describedby="q-hint"' in html

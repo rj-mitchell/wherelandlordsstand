@@ -96,7 +96,7 @@ recheck = "2026-12-03"
 heading = "Getting information from your landlord"
 text = [
   "Housing association tenants and shared owners: since 1 October 2026, housing associations must publish information about how they manage their homes, such as repairs, complaints and anti-social behaviour. From 1 April 2027 you can ask for information in writing. The landlord must answer within 30 days. If you are not happy, ask the landlord to look again, then you can go to the Housing Ombudsman within 3 months. This is called STAIRs.",
-  "Council tenants: STAIRs does not cover councils. Instead, you can ask a council for information under the Freedom of Information Act. It must answer within 20 working days. If you are not happy, ask the council to look again, then you can complain to the Information Commissioner’s Office.",
+  "Council tenants: STAIRs does not cover councils. Instead, you can ask a council for information under the Freedom of Information Act. It must answer within 20 working days. If you are not happy, ask the council to look again, then you can complain to the Information Commission (the ICO).",
 ]
 sources = [
   ["Social Tenant Access to Information Requirements: policy statement (GOV.UK, updated 30 September 2025)", "https://www.gov.uk/government/consultations/social-tenant-access-to-information-requirements-consultation/outcome/social-tenant-access-to-information-requirements-policy-statement"],

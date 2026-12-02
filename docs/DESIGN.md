@@ -1,6 +1,6 @@
 # Design
 
-Where Landlords Stand uses the Where They Stand family's design (family kit 2.0): white pages, light grey panels,
+Where Landlords Stand uses the Where They Stand family's design (family kit 2.5.0): white pages, light grey panels,
 Source Serif 4 for headings and Source Sans 3 for everything else. Each family site has its own cloth colour, shown
 as a solid band across the top of every page. This site's cloth is roof slate, `#40484D`, on the United Kingdom
 shelf. The family's rules are in its style guide
@@ -24,22 +24,31 @@ card) so that someone who has seen one site recognises the next. The pages thems
 The kit's files are copied into `src/landlords/family/` by the kit's own sync script and never edited here
 (docs/OPERATIONS.md, "Scoring and the pages"). To change them, change the kit and sync again.
 
-- `head.html` gives every page its favicons, `theme-color` (roof slate), the kit's stylesheets and fonts, and the
-  link-preview card for this site. Every page also has Open Graph and Twitter tags and a canonical link. Some
-  carry structured data for search engines (schema.org JSON-LD, `site.json_ld`): the home page a WebSite published
-  by the charity (`https://wheretheystand.uk/#org`), landlords' and areas' pages a BreadcrumbList, and the data page
-  a Dataset with each CSV file and its licence. It is a block of data that browsers never run and that loads
-  nothing, so content pages still load no scripts.
+- `head.html` gives every page its favicons, the web manifest (`site.webmanifest`), `theme-color` (roof slate),
+  preloads for the two typefaces' main files, the kit's stylesheets and fonts, `og:site_name`, `og:locale`,
+  `twitter:card` and the link-preview card for this site. Every page adds its own title, description, `og:type`,
+  `og:title`, `og:description` and canonical link.
+- `publisher.html` is the structured data for search engines (schema.org JSON-LD) naming the charity
+  (`https://wheretheystand.uk/#org`) as the site's publisher. Every page carries it where the site's address is
+  known, as for the site's own structured data (`site.json_ld`): landlords' and areas' pages a BreadcrumbList, and
+  the data page a Dataset with each CSV file and its licence, its publisher read from `publisher.json`. It is a
+  block of data that browsers never run and that loads nothing, so content pages still load no scripts.
 - `family.css` draws the header, the same on every site in the family since kit 2.4.0 (docs/DECISIONS.md, 21): the
-  band (`wts-masthead`, on this site's cloth through `--wts-band`), the mark, the name, the menu (`wts-nav`) and the
-  phase banner (`wts-phase`). The site's stylesheet adds only the mark's own colours.
+  band (`wts-masthead`), the mark, the name, the menu (`wts-nav`) and the phase banner (`wts-phase`). Since kit 2.5.0
+  (docs/DECISIONS.md, 23) it also draws the page: `<body class="wts-base wts-headings wts-cloth--landlords">` sets the
+  page as a column with the footer at its foot, the type scale, lists, links and the focus ring, and the cloth class
+  gives the band, the links and the ring this site's slate. `wts-wrap` is the column (on the header, the phase
+  banner's sentence and `<main>`), and the skip link, hidden text, ledes, panels, notes, buttons, fields, labels,
+  hints and radio buttons are the kit's classes. The site's stylesheet adds only what is its own.
 - `endorsement.html` (this site's spine and "A Where They Stand project", linking to wheretheystand.uk) sits under
   the site's name in the header.
 - `shelf.html` opens the footer of every page: the Where They Stand wordmark, the charity's line, links to
   wheretheystand.uk and its Donate page, and every project's spine with its name, this site's raised.
+- `footer.html` follows it: the site's six links in the family's order in a `<nav>` named "About this site", then
+  the short independence line. The build writes its links from each page's folder and puts the licence and source
+  notices (`[footer] notices` in `config/wording.toml`) in its slot.
 - `fonts.css` and `fonts/` hold Source Serif 4 and Source Sans 3 (SIL Open Font License), served from this site, so
   no request goes to Google.
-- `<body class="wts-headings">` sets headings in Source Serif 4.
 - `measure.js` and `measure-csp.json` are the family's consent banner and Google tag loader, and the hosts the
   content security policy adds for it. Both are unused while measurement is off, as it ships (docs/DECISIONS.md, 20):
   the build copies `measure.js` and the pages load it only when `[ads] measurement` is on. Its banner's styles are
@@ -80,16 +89,18 @@ Colours come from the kit's tokens (`--wts-*` in `family.css`), with a few of th
 | `--panel` (kit `--wts-paper`) | panels, the alpha banner, the card, notes, the footer | `#F2F4F4` | `#1A2023` |
 | `--ink`, `--muted` | text, and hints and source lines | `#1C2427`, `#4F5A5E` | `#E6EAEA`, `#A9B4B7` |
 | `--cloth` (kit `--wts-cloth-landlords`) | the header band, buttons, selected radio buttons | `#40484D` | `#5B666D` |
-| `--link` | links | `#2F4A5E` | `#A9C6DC` |
-| `--band-on`, `--band-off` | filled and empty band squares | `#40484D`, `#DDE2E3` | `#B3BEC5`, `#38434A` |
+| `--link` (kit `--wts-link`, from `wts-cloth--landlords`) | links, the focus ring, filled buttons | `#40484D` | `#B3BEC5` |
+| `--wts-cloth-text`, and the site's own grey | filled and empty band squares | `#40484D`, `#DDE2E3` | `#B3BEC5`, `#38434A` |
 
 There are no shadows, no coloured stripes down the side of boxes, no double rules and no gold text; gilt appears only
 in the mark and on the book spines.
 
 ## Layout
 
-The header, the main column and the footer share one 72rem column with the kit's gutter. Running text is held to
-48rem and left-aligned; panels, tables and lists use the whole column.
+The header, the main column and the footer share the kit's column (`wts-wrap`: 72rem with its gutter, 16px on a
+phone and 48px on a computer). Running text is held to the kit's reading measure, 46rem, and left-aligned; panels,
+tables and lists use the whole column. Body text is the kit's 17px on a phone to 18px on a computer, and headings
+the kit's scale (h1 32px to 44px, h2 24px to 30px).
 
 - The header is the family kit's, on the cloth band: the mark, the name and the endorsement in white, with the menu
   (Find a landlord, Areas, Compare, Your rights) on the right, the current page's link bold with a heavy underline.
@@ -116,19 +127,22 @@ The header, the main column and the footer share one 72rem column with the kit's
   broken mid-word. The column headings stay in the table for screen readers, and ARIA
   roles keep it a table whatever the stylesheet does (`stack_table` in `site.py`). The compare table scrolls inside
   its own box, which takes the keyboard focus.
-- Forms have a label over each field and a hint under it. The report form's kinds are radio buttons, each with its
-  hint under its label.
-- The footer starts with the family shelf, then a grey panel with the site's six links (About, Methodology,
+- Forms are the kit's: each field's name, then a line of help, then the field (44px tall, a 1px muted edge), held to
+  the reading measure; the report form's kinds are radio buttons, each with its hint under its words; buttons are
+  the kit's, filled with the link colour (light words on slate, or dark words on the light slate in dark mode).
+- Notes in the running text (the response times, the line about turning down an offer) are the kit's grey note.
+- The footer is the kit's: the family shelf, then on the same grey the site's six links (About, Methodology,
   Corrections, Accessibility, Privacy, Source code) and one paragraph with the independence line and the licence and
   attribution notices. Terms, Data, Press, Status, "If you're named" and the contact address are linked from the
   About page.
 
 ## Interaction and accessibility
 
-- Focus rings are 3px and always visible, in the current text colour.
-- Hover styles need a mouse; touch gets a pressed state instead. Links and buttons fade their colour over 0.12s, and
+- Focus rings are the kit's: 3px and always visible, in the link colour on the page and white on the band.
+- Hover styles need a mouse; touch gets a pressed state instead. Links fade their colour over the kit's 150ms, and
   only when the reader has not asked for reduced motion.
-- Footer links and the contents links are at least 24px tall, and the menu's links 44px.
+- Footer links and the contents links are at least 24px tall, and the menu's links, buttons, fields and radio
+  buttons' labels 44px.
 - Search announces how many landlords it found half a second after typing stops (or at once on Enter), through a
   hidden status line, so the list is not read out with every letter.
 - No page scrolls sideways on a phone; only the compare table scrolls, inside its own box.
@@ -144,5 +158,5 @@ The site's stylesheet is `src/landlords/static/styles.css`, beside the scripts. 
 `assets/`, each with a fingerprint of its content in its name (`assets/styles.3f9a2c1d.css`), and the pages name
 those files. A changed file gets a new address, so Cloudflare and browsers can keep anything in `assets/` for a year
 and never serve a page with an old stylesheet; pages themselves are checked with the server each time. The kit's
-head partial names its files under `/family/`; the build rewrites those addresses to the fingerprinted ones, so the
-copy in `src/landlords/family/` stays exactly as the kit wrote it. The favicon is also copied to the site's root.
+head partial and web manifest name their files under `/family/`; the build rewrites those addresses to the
+fingerprinted ones, so the copy in `src/landlords/family/` stays exactly as the kit wrote it. The favicon is also copied to the site's root.

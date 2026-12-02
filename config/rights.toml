@@ -9,12 +9,12 @@ description = "What social landlords in England must do, and where to go if some
 intro = [
   "Here is what landlords must do, and where to go if something goes wrong. It covers council landlords and housing associations in England.",
 ]
-not_advice = "This page gives general information. For advice about your own situation, contact Shelter, Citizens Advice or your council's housing team."
+not_advice = "This page gives general information. For advice about your own situation, contact Shelter, Citizens Advice or your council’s housing team."
 
 [[section]]
 heading = "If you are offered a home"
 text = [
-  "Your council must tell you about decisions on your housing application. You can ask for a review of those decisions. How to ask, and how long you have, is set out in your council's allocation scheme.",
+  "Your council must tell you about decisions on your housing application. You can ask for a review of those decisions. How to ask, and how long you have, is set out in your council’s allocation scheme.",
   "If the council is helping you because you are homeless, you can ask for a review of whether an offer is suitable. You can do this whether or not you accept the offer. You must ask within 21 days. The council must decide within 8 weeks.",
   "If you are homeless and turn down an offer the council says is suitable, the council may stop helping you. Before a final offer, the council must tell you this and tell you about your right to a review.",
 ]
@@ -28,7 +28,7 @@ checked = "2026-11-03"
 recheck = "2027-05-03"
 
 [[section]]
-heading = "Dangerous damp, mould and other hazards (Awaab's Law)"
+heading = "Dangerous damp, mould and other hazards (Awaab’s Law)"
 text = [
   "Since 27 October 2025, council landlords and housing associations must deal with some dangers in your home in set times. This is the law. It covers emergency hazards, and damp and mould that could seriously harm you.",
   "The government plans to add more from 30 November 2026: being too cold or too hot, falls, electrical hazards, fire and explosions, a building that could collapse, and hygiene, such as pests, drains, and places to wash and cook. Parliament has to agree to these new rules first. When we last checked, they were still a draft.",
@@ -41,14 +41,14 @@ text = [
 list = [
   "write to you within 3 working days of looking into it, to say what it found and what it will do, unless all the work is already done",
   "start any work to stop the hazard coming back within 5 working days, or as soon as it can and within 12 weeks",
-  "find you somewhere else safe to stay, and pay for it, if it can't make your home safe in time",
+  "find you somewhere else safe to stay, and pay for it, if it can’t make your home safe in time",
 ]
 sources = [
   ["The Hazards in Social Housing (Prescribed Requirements) (England) Regulations 2025", "https://www.legislation.gov.uk/uksi/2025/1042/contents"],
   ["The Hazards in Social Housing (Prescribed Requirements) (England) (Amendment) Regulations 2026, a draft laid before Parliament", "https://www.legislation.gov.uk/ukdsi/2026/9780348285611/contents"],
-  ["Awaab's Law phase 2: guidance for social landlords (GOV.UK, updated 31 July 2026)", "https://www.gov.uk/government/publications/awaabs-law-phase-2-guidance-for-social-housing-landlords/awaabs-law-phase-2-guidance-for-social-landlords"],
-  ["Awaab's Law: guidance for social landlords (GOV.UK, updated 16 July 2026)", "https://www.gov.uk/government/publications/awaabs-law-guidance-for-social-landlords/awaabs-law-guidance-for-social-landlords-timeframes-for-repairs-in-the-social-rented-sector"],
-  ["Awaab's Law: guidance for tenants (GOV.UK, updated 4 December 2025)", "https://www.gov.uk/government/publications/awaabs-law-guidance-for-tenants-in-social-housing/awaabs-law-guidance-for-tenants-in-social-housing"],
+  ["Awaab’s Law phase 2: guidance for social landlords (GOV.UK, updated 31 July 2026)", "https://www.gov.uk/government/publications/awaabs-law-phase-2-guidance-for-social-housing-landlords/awaabs-law-phase-2-guidance-for-social-landlords"],
+  ["Awaab’s Law: guidance for social landlords (GOV.UK, updated 16 July 2026)", "https://www.gov.uk/government/publications/awaabs-law-guidance-for-social-landlords/awaabs-law-guidance-for-social-landlords-timeframes-for-repairs-in-the-social-rented-sector"],
+  ["Awaab’s Law: guidance for tenants (GOV.UK, updated 4 December 2025)", "https://www.gov.uk/government/publications/awaabs-law-guidance-for-tenants-in-social-housing/awaabs-law-guidance-for-tenants-in-social-housing"],
 ]
 # 6 November 2026: phase 2 (30 November 2026) rests on the 2026 amendment regulations, which legislation.gov.uk
 # shows as a draft "not yet made". The hazards listed are those in the draft's explanatory note and the phase 2
@@ -65,13 +65,13 @@ text = [
   "Complain to your landlord first. Your landlord must tell you it has your complaint within 5 working days. It must reply within 10 working days after that.",
   "If you are not happy with the reply, ask for your complaint to go to the second stage. The landlord must tell you it has it within 5 working days, and reply within 20 working days after that.",
   "If the landlord needs longer, it must tell you why and how to contact the Housing Ombudsman. It should not take more than 10 extra working days at the first stage, or 20 at the second, without a good reason.",
-  "After the landlord's final reply, you can take your complaint to the Housing Ombudsman. It is free. You have 12 months from the final reply. If your landlord is not replying, the Ombudsman can step in sooner.",
+  "After the landlord’s final reply, you can take your complaint to the Housing Ombudsman. It is free. You have 12 months from the final reply. If your landlord is not replying, the Ombudsman can step in sooner.",
   "Contact the Housing Ombudsman on 0300 111 3000 or at info@housing-ombudsman.org.uk. Because of a security problem with its computer systems in October 2026, it asks people to raise new complaints by phone or email for now.",
 ]
 sources = [
-  ["The Housing Ombudsman's Complaint Handling Code", "https://www.housing-ombudsman.org.uk/landlords-info/complaint-handling-code/the-code-2024/"],
+  ["The Housing Ombudsman’s Complaint Handling Code", "https://www.housing-ombudsman.org.uk/landlords-info/complaint-handling-code/the-code-2024/"],
   ["When to get help from the Housing Ombudsman", "https://www.housing-ombudsman.org.uk/residents/when-to-get-help-from-the-housing-ombudsman/"],
-  ["The Ombudsman's update on its IT security incident, 11 November 2026", "https://www.housing-ombudsman.org.uk/2026/11/11/security-incident-update/"],
+  ["The Ombudsman’s update on its IT security incident, 11 November 2026", "https://www.housing-ombudsman.org.uk/2026/11/11/security-incident-update/"],
 ]
 # 18 November 2026: the newest update is 11 November; the notice on every page of its site still asks for new
 # complaints by email or phone.
@@ -87,7 +87,7 @@ text = [
 ]
 sources = [
   ["How to make a referral to the Regulator of Social Housing (updated 3 November 2026)", "https://www.gov.uk/guidance/how-to-make-a-referral-to-us"],
-  ["The regulator's consumer standards", "https://www.gov.uk/government/news/rsh-sets-new-standards-to-drive-improvements-in-social-housing"],
+  ["The regulator’s consumer standards", "https://www.gov.uk/government/news/rsh-sets-new-standards-to-drive-improvements-in-social-housing"],
 ]
 checked = "2026-11-03"
 recheck = "2026-12-03"
@@ -96,7 +96,7 @@ recheck = "2026-12-03"
 heading = "Getting information from your landlord"
 text = [
   "Housing association tenants and shared owners: since 1 October 2026, housing associations must publish information about how they manage their homes, such as repairs, complaints and anti-social behaviour. From 1 April 2027 you can ask for information in writing. The landlord must answer within 30 days. If you are not happy, ask the landlord to look again, then you can go to the Housing Ombudsman within 3 months. This is called STAIRs.",
-  "Council tenants: STAIRs does not cover councils. Instead, you can ask a council for information under the Freedom of Information Act. It must answer within 20 working days. If you are not happy, ask the council to look again, then you can complain to the Information Commissioner's Office.",
+  "Council tenants: STAIRs does not cover councils. Instead, you can ask a council for information under the Freedom of Information Act. It must answer within 20 working days. If you are not happy, ask the council to look again, then you can complain to the Information Commissioner’s Office.",
 ]
 sources = [
   ["Social Tenant Access to Information Requirements: policy statement (GOV.UK, updated 30 September 2025)", "https://www.gov.uk/government/consultations/social-tenant-access-to-information-requirements-consultation/outcome/social-tenant-access-to-information-requirements-policy-statement"],

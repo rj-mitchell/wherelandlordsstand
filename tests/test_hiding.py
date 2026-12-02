@@ -164,13 +164,13 @@ def test_a_hidden_landlord_is_left_out_of_every_list_and_its_page_shows_the_note
     assert leeds.count("2 landlords we cover own homes in this area.") == 1 and "3 landlords" not in leeds
     # and its description and title: the landlord with the most homes now, and no council among them
     described = ("2 social landlords we cover own rented homes in Leeds. Example Housing owns the most here: 1,200 "
-                 "homes. See each one&#x27;s grade and tenant satisfaction.")
+                 "homes. See each one’s grade and tenant satisfaction.")
     assert leeds.count(f'content="{described}"') == 2 and "Example Council" in before["areas/leeds/index.html"].decode()
     assert "<title>Housing associations in Leeds | Where Landlords Stand</title>" in leeds
     assert '<meta property="og:title" content="Housing associations in Leeds | Where Landlords Stand">' in leeds
     assert "<title>Housing associations and council landlords in Leeds</title>" in before["areas/leeds/index.html"].decode()
-    assert "A council&#x27;s homes are counted in its own area." not in leeds
-    assert "A council&#x27;s homes are counted in its own area." in before["areas/leeds/index.html"].decode()
+    assert "A council’s homes are counted in its own area." not in leeds
+    assert "A council’s homes are counted in its own area." in before["areas/leeds/index.html"].decode()
     assert now["areas/york/index.html"] == before["areas/york/index.html"].decode()       # it has no homes there
     assert re.findall(r'<a href="(\w+)/">[^<]*</a> <span class="hint">\((\d+)\)', now["areas/index.html"]) \
         == [("scilly", "0"), ("leeds", "2"), ("york", "2")]

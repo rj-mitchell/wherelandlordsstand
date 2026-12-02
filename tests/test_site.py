@@ -143,11 +143,11 @@ def test_the_header_is_the_family_kits_with_four_links_and_methodology_in_the_fo
     assert "aria-current" not in plain.split("</header>")[0] and "<script" not in plain
     assert '<li><a href="../../method/">Methodology</a></li>' in plain.split('<div class="foot">')[1]
     assert (site.STATIC / "styles.css").read_text().count("--wts-band:var(--cloth)") == 1   # the band is the site's cloth
-    # the phase banner is the kit's strip, its sentence in the site's column
+    # the phase banner is the kit's strip, in the family glossary's words: the tag, a space, the sentence, the link
     monkeypatch.setattr(site, "_SITE", {"stage": "alpha"})
-    assert re.search(r'<div class="wts-phase"><div class="wrap"><p><span class="wts-phase__tag">Alpha</span> [^<]+'
-                     r'<a href="\.\./corrections/">Tell us about a mistake</a>\.</p></div></div></header>',
-                     page("T", "", w, depth=1))
+    assert re.search(r'<div class="wts-phase"><div class="wrap"><p><strong class="wts-phase__tag">Alpha</strong> '
+                     r'This site is new and still being tested\. <a href="\.\./corrections/#report">Report a problem</a>'
+                     r'</p></div></div></header>', page("T", "", w, depth=1))
 
 
 # Search's list of names (site_pages.names_json) and what search.js says about each
@@ -342,7 +342,7 @@ def test_a_landlords_description_is_made_from_the_figures_its_page_shows():
     group = _profile(grade={"grade": "C2", "date": "2025-07-01", "by": "G1", "by_name": "Example Group"},
                      bands={"period": "2025/26", "peer": None, "headline": {"band": None}, "pillars": []},
                      ombudsman={"period": "2025-26", "reports": []})
-    assert profile_description(group, w) == ("Its group's grade: C2 (July 2025). No tenant survey results for 2025/26. "
+    assert profile_description(group, w) == ("Its group’s grade: C2 (July 2025). No tenant survey results for 2025/26. "
                                              "No Ombudsman report for 2025-26.")
     nothing = _profile(grade={}, bands={}, ombudsman={"period": "", "reports": []})
     assert profile_description(nothing, w).startswith("Example Housing: grade, tenant satisfaction")
@@ -381,7 +381,7 @@ def test_an_areas_description_counts_its_landlords_and_names_the_one_with_most_h
     w = load_toml("wording.toml")
     assert area_description("Adur", [("Adur District Council", "2,523"), ("Clarion", "120")], w) == (
         "2 social landlords we cover own rented homes in Adur. Adur District Council owns the most here: 2,523 homes. "
-        "See each one's grade and tenant satisfaction.")
+        "See each one’s grade and tenant satisfaction.")
     assert area_description("Rutland", [("Longhurst Group", "1,001")], w) == (
         "1 social landlord we cover owns rented homes in Rutland: Longhurst Group, with 1,001 homes. "
         "See its grade and tenant satisfaction.")
@@ -455,3 +455,18 @@ def test_the_data_pages_dataset_names_a_licence_for_the_whole_and_one_for_each_f
     assert d["license"] == "https://example.org/terms/"
     assert {f["name"]: f.get("license") for f in d["distribution"]} == {
         "landlords.csv": OGL, "bands.csv": CC_BY, "ombudsman.csv": None}
+
+
+def test_the_not_found_and_thank_you_pages_use_the_familys_words():
+    """The family glossary's 404 page (its sentence, the site's main links from the root, then the link to the report
+    form) and its thank-you for a report."""
+    from landlords.config import load_toml
+    from landlords.site_pages import not_found_html, thanks_html
+
+    w = load_toml("wording.toml")
+    main = not_found_html(w).split('<main id="main" class="wrap">')[1].split("</main>")[0]
+    assert main == ("<h1>Page not found</h1><p>There is no page at this address. It may have been mistyped, or the "
+                    'page may have moved.</p><ul class="list"><li><a href="/">Find a landlord</a></li>'
+                    '<li><a href="/areas/">Council areas</a></li><li><a href="/rights/">Your rights</a></li></ul>'
+                    '<p>If a link on this site brought you here, please <a href="/corrections/#report">tell us</a>.</p>')
+    assert '<p data-wts-conversion="report_sent">Thank you. We have your report.</p>' in thanks_html(w)

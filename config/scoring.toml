@@ -50,7 +50,7 @@ measures = ["TP10", "TP11", "TP12"]
 # it easy to complain or report, so they are never scored. TP05 (feeling safe in the home) is shown but is not in
 # a pillar in the plan; for review.
 [measures]
-TP01 = { label = "Satisfied with the landlord's service overall", better = "higher", unit = "%" }
+TP01 = { label = "Satisfied with the landlord’s service overall", better = "higher", unit = "%" }
 TP02 = { label = "Satisfied with repairs", better = "higher", unit = "%" }
 TP03 = { label = "Satisfied with how long the last repair took", better = "higher", unit = "%" }
 TP04 = { label = "Satisfied the home is well maintained", better = "higher", unit = "%" }
@@ -62,9 +62,9 @@ TP09 = { label = "Satisfied with how complaints are handled", better = "higher",
 TP10 = { label = "Satisfied communal areas are clean and well kept", better = "higher", unit = "%" }
 TP11 = { label = "Satisfied the landlord helps the neighbourhood", better = "higher", unit = "%" }
 TP12 = { label = "Satisfied with how anti-social behaviour is handled", better = "higher", unit = "%" }
-RP01 = { label = "Homes that don't meet the Decent Homes Standard", better = "lower", unit = "%" }
-RP02_1 = { label = "Non-emergency repairs done within the landlord's target time", better = "higher", unit = "%" }
-RP02_2 = { label = "Emergency repairs done within the landlord's target time", better = "higher", unit = "%" }
+RP01 = { label = "Homes that don’t meet the Decent Homes Standard", better = "lower", unit = "%" }
+RP02_1 = { label = "Non-emergency repairs done within the landlord’s target time", better = "higher", unit = "%" }
+RP02_2 = { label = "Emergency repairs done within the landlord’s target time", better = "higher", unit = "%" }
 CH02_1 = { label = "First-stage complaints answered in time", better = "higher", unit = "%" }
 CH02_2 = { label = "Second-stage complaints answered in time", better = "higher", unit = "%" }
 CH01_1 = { label = "First-stage complaints per 1,000 homes", better = "volume", unit = "" }

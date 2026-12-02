@@ -132,7 +132,7 @@ def test_the_privacy_page_says_what_the_code_does():
     assert ("is kept while the statement is waiting or shown, and deleted three months after it is withdrawn, "
             "declined or removed.") in sections["Statements from landlords"]
     assert RULES.email_kept_months == 3
-    assert sections["Backups"] == ("Backups of the site's database are kept for up to two months, so a deleted "
+    assert sections["Backups"] == ("Backups of the site’s database are kept for up to two months, so a deleted "
                                    "address can remain in a backup until then.")
     # one backup a night, and the newest 60 kept off-site (the backups' own figure; 14 on the server): two months.
     # The copy made before the move onto the shared package is deleted at the same age.
@@ -145,3 +145,37 @@ def test_the_privacy_page_says_what_the_code_does():
     assert ("We keep it while the statement is waiting or shown, and delete it three months after the statement is "
             "withdrawn, declined or removed.") in named
     assert load_toml("wording.toml")["statement"]["email_hint"].endswith("withdrawn, declined or removed.")
+
+
+def test_the_privacy_page_follows_the_familys_skeleton(monkeypatch):
+    """The family glossary's privacy page: the heading, the first sentence, "Last updated" under it, "Data controller"
+    with the glossary's sentence, what is kept, "Your rights" and the Information Commissioner's Office. The page
+    while measuring has the same sections in the same order, with measurement's own added."""
+    from landlords import site
+    from landlords.config import load_toml
+    from landlords.site_pages import privacy_html
+
+    w = load_toml("wording.toml")
+    plain, measured = w["privacy"], w["privacy_measurement"]
+    html = privacy_html(w)
+    main = html.split('<main id="main" class="wrap">')[1].split("</main>")[0]
+    assert main.startswith("<h1>Privacy</h1><p>This site uses no cookies, advertising or tracking, and needs no "
+                           'account. This page says what we keep, and for how long.</p><p class="hint">Last updated ')
+    assert "<title>Privacy | Where Landlords Stand</title>" in html
+    headings = [s[0] for s in plain["sections"]]
+    assert headings[0] == "Data controller" and headings[-1] == "Your rights"
+    assert plain["sections"][0][1].startswith(
+        "Where Landlords Stand is a Where They Stand project. Where They Stand is applying to register as a charity "
+        "in England and Wales. Until it is registered, the sites are run by its founder, Rob Mitchell, who is the "
+        "data controller for the personal information described here. Once it is registered, the charity will be.")
+    rights = plain["sections"][-1][1]
+    for words in ("ask for a copy of information held about you", "corrected or deleted", "object to its use",
+                  "(mailto:admin@wherelandlordsstand.com)", "(https://ico.org.uk/make-a-complaint/)"):
+        assert words in rights and words in measured["sections"][-1][1], words
+    assert '<a href="https://ico.org.uk/make-a-complaint/">Information Commissioner’s Office</a>' in main
+    # the two versions: the same headings in the same order, measurement's one section apart
+    assert [s[0] for s in measured["sections"] if len(s) < 3] == headings
+    same = dict((s[0], s[1]) for s in measured["sections"])
+    for heading in ("Statements from landlords", "Backups", "Visits"):
+        assert same[heading] == dict(plain["sections"])[heading], heading
+    assert site.measuring() == ""

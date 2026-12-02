@@ -180,18 +180,18 @@ show the newest first.
 
 The "report a mistake" form posts to the site's small API, so it works wherever the pages are served by `landlords
 serve` (on the server and on a developer's computer), but not when the built files are opened on their own. Each report has
-a `kind`: `wrong` ("Something is wrong"), `unfair` ("You've been characterised unfairly"), `takedown` (a person's
+a `kind`: `wrong` ("An error"), `unfair` ("An unfair description"), `takedown` (a private person's
 details to remove: deal with these first) or `other` (docs/DECISIONS.md, 15). A link to
 `/corrections/?kind=unfair&page=landlords/abri-group/` opens the form with that kind chosen and the page filled in.
 The report form and the statement form each have a hidden field that people never see or reach, labelled "Leave this
 empty": a post with it filled in comes from a robot, so it is thanked like any other and nothing is kept.
 
-If a report shows a mistake of ours, fix it and say so in the corrections page's list, "Mistakes we have fixed". The
+If a report shows a mistake of ours, fix it and say so in the corrections page's list, the "Corrections log". The
 list is drawn from two places, newest first (`src/landlords/corrections.py`):
 
 - a public note given when the report is closed: `landlords reports close 3 --outcome resolved --note "fixed the
   alias" --public-note "Example Housing's grade was shown as C3. It is C2."`. It is on the live pages at once, with
-  the date the report was closed and its kind in the form's own words ("Something is wrong"). Nothing the reporter
+  the date the report was closed and its kind in the form's own words ("An error"). Nothing the reporter
   typed is ever shown, not even the page they named, so say in the note which page was put right; and name no one who
   reported. The private `--note` is never shown.
 - a row in `data_static/corrections.csv` (date as `2026-11-14`, page, what was wrong, what we did), for a mistake

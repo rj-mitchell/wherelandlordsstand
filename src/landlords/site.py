@@ -249,16 +249,18 @@ def rich(text: str, up: str = "") -> str:
 
 
 def alpha_banner(words: dict, up: str) -> str:
-    """The phase banner under the header band while [site] stage = "alpha": its label (the words before the colon) as
-    a tag, then one sentence and a link to the report form. It is inside the page's banner landmark, drawn by the
-    family kit (wts-phase), its sentence in the site's column."""
+    """The phase banner under the header band while [site] stage = "alpha", as the family glossary sets it: its label
+    (the word before the colon) as a tag, a space, one sentence, then a link to the report form on the corrections
+    page. It is inside the page's banner landmark, drawn by the family kit (wts-phase), its sentence in the site's
+    column."""
     if _SITE.get("stage") != "alpha" or not words.get("alpha"):
         return ""
     label, _, rest = words["alpha"].partition(":")
     rest = rest.strip()
     rest = rest[:1].upper() + rest[1:]
-    text = fill_html(rest, report=f'<a href="{up}corrections/">{esc(words["alpha_report"])}</a>')
-    return f'<div class="wts-phase"><div class="wrap"><p><span class="wts-phase__tag">{esc(label)}</span> {text}</p></div></div>'
+    text = fill_html(rest, report=f'<a href="{up}corrections/#report">{esc(words["alpha_report"])}</a>')
+    return (f'<div class="wts-phase"><div class="wrap"><p><strong class="wts-phase__tag">{esc(label)}</strong> {text}'
+            '</p></div></div>')
 
 
 # The site's own mark, the front door swung wide towards you, the hall lit behind it, on a tile of roof slate with a
@@ -661,7 +663,7 @@ method yet.</p>
 <h2>1. Similar landlords</h2>
 <p>We compare each landlord only with landlords of the same type (councils, or housing associations) and a similar
 size: {esc(", ".join(f"{e:,}" for e in r["peer_groups"]["size_bands"]))} homes are where the sizes change. Size is the number
-of tenants in the landlord's own tenant survey that year. A group with fewer than {r["peer_groups"]["min_group"]}
+of tenants in the landlord’s own tenant survey that year. A group with fewer than {r["peer_groups"]["min_group"]}
 landlords is joined to the next size down. For-profit landlords are too few to compare on their own, so they are
 compared with housing associations of the same size.</p>
 <p>The groups for {esc(latest)}, with the number of landlords in each:</p><ul class="list">{groups_html}</ul>
@@ -671,15 +673,15 @@ gives a number from 0 to 100, where 100 is best, whether a high or a low figure 
 {sc["min_peers"]} similar landlords have a figure. We use results for rented homes. We never change a published
 figure.</p>
 <h2>3. Scores for each area, and overall satisfaction</h2>
-<p>The measures are grouped into areas of a landlord's work.</p>
+<p>The measures are grouped into areas of a landlord’s work.</p>
 <ul class="list">{pillars}</ul>
-<p>An area's score is the middle (median) of its measures' numbers. A landlord needs figures for at least half of
+<p>An area’s score is the middle (median) of its measures’ numbers. A landlord needs figures for at least half of
 the measures in an area. Overall satisfaction ({esc(r["measures"][r["headline"]["measure"]]["label"].lower())}) is
 shown on its own.</p>
 <h2>4. Bands</h2>
 <p>We only show where a landlord comes among similar landlords, in four bands: {esc(", ".join(reversed(sc["bands"])))}.
-Each band holds about a quarter of the group. We never add the bands up into one ranking. The regulator's grade
-and the Ombudsman's figures are shown beside the bands and are never mixed in.</p>
+Each band holds about a quarter of the group. We never add the bands up into one ranking. The regulator’s grade
+and the Ombudsman’s figures are shown beside the bands and are never mixed in.</p>
 <h2>5. Changes since last year</h2>
 <p>An arrow shows when a landlord has moved to a different band since the year before.</p>
 <h2>6. Survey method</h2>
@@ -687,11 +689,11 @@ and the Ombudsman's figures are shown beside the bands and are never mixed in.</
 most similar landlords, we say so.</p>
 <h2>Figures shown but not compared</h2>
 <p>{esc("; ".join(r["measures"][m]["label"] for m in shown))}. Complaints and anti-social behaviour cases are counts:
-a high number can mean tenants find it easy to complain or report. Safety checks are shown as "all done" or the
+a high number can mean tenants find it easy to complain or report. Safety checks are shown as “all done” or the
 share of homes that had each check.</p>
 <h2>Data sources</h2>
-<p>The Regulator of Social Housing's Tenant Satisfaction Measures, regulatory judgements and statistical returns,
-and the Housing Ombudsman's tables of landlords with performance reports. Every figure on a landlord's page links to
+<p>The Regulator of Social Housing’s Tenant Satisfaction Measures, regulatory judgements and statistical returns,
+and the Housing Ombudsman’s tables of landlords with performance reports. Every figure on a landlord’s page links to
 its file.</p>
 <h2>{esc(w["method"]["sister_heading"])}</h2>
 <p>{rich(w["method"]["sister"])}</p>

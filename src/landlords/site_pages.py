@@ -106,7 +106,7 @@ def index_html(profiles: list[dict], w: dict) -> str:
                                             "found", "found_none", "found_small", "found_unlisted")}})
     parts = [f'<div class="lead"><div class="lead-main"><h1>{esc(s["heading"])}</h1><p class="wts-lede">{esc(s["intro"])}</p>',
              f'<form id="search" role="search" data-root=""><label class="wts-label" for="q">{esc(s["label"])}</label>'
-             f'<p class="wts-hint" id="q-hint">{esc(s["hint"])}</p><input class="wts-field" id="q" name="q" type="search" '
+             f'<p class="wts-hint" id="q-hint">{esc(s["hint"])} {esc(s["personal"])}</p><input class="wts-field" id="q" name="q" type="search" '
              f'autocomplete="off" placeholder="{esc(s["placeholder"])}" aria-describedby="q-hint"></form>'
              '<ul id="results" class="results"></ul>'
              # the number found, for screen readers, rather than the list, which changes with every letter typed
@@ -515,7 +515,7 @@ def privacy_html(w: dict) -> str:
         heading, text = sec[0], sec[1]
         anchor = f' id="{esc(sec[2])}"' if len(sec) > 2 else ""
         paras = text if isinstance(text, list) else [text]
-        return f"<h2{anchor}>{esc(heading)}</h2>" + "".join(f"<p>{rich(x)}</p>" for x in paras)
+        return f"<h2{anchor}>{esc(heading)}</h2>" + "".join(f"<p>{rich(x, '../')}</p>" for x in paras)
 
     body = f"<h1>{esc(t['heading'])}</h1><p>{esc(t['intro'])}</p>"
     if t.get("updated"):

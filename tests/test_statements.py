@@ -403,7 +403,8 @@ def test_the_nightly_housekeeping_deletes_what_is_due(client, settings, site):
     # `cli.write_afresh` in place of the site's own VACUUM)
     said, afresh = result.output.splitlines()
     assert result.exit_code == 0 and json.loads(said) == {
-        "emails_deleted": 1, "statements_lapsed": 0, "report_emails_deleted": 1, "old_rows_cleared": 0,
+        "emails_deleted": 1, "statements_lapsed": 0, "report_emails_deleted": 1, "searches_deleted": 0,
+        "old_rows_cleared": 0,
         "old_tables_dropped": [], "old_copies_deleted": ["state.pre-wts-core.2026-08-01.db"]}
     assert afresh == "Wrote the database out afresh: nothing deleted is left in the file."
     assert state.statement(1)["email"] is None and not old_copy.exists()

@@ -6,7 +6,8 @@ its docs/adr/0005). Two kinds of table live in it:
 * The shared package's own, each named ``wts_…``: readers' reports and statements from landlords
   (``wts_reports``, ``wts_statements``, ``wts_statement_log`` and the two beside them; src/landlords/replies.py).
   The package makes them, and only it reads or writes them.
-* This site's own, made here: ``missed`` (searches that found nothing: the words and the day, as a count) and
+* This site's own, made here: ``missed`` (searches that found nothing: the words and the day, as a count, kept for
+  90 days, ``MISSED_KEPT_DAYS``) and
   ``approvals`` (the links in the weekly email; only a hash of each token is kept, so the database can't approve).
 
 Before wts-core the site kept reports and statements in tables of its own (``reports``, ``statements``,
@@ -53,6 +54,10 @@ BACKUPS = BackupSpec(prefix="landlords-state-", stamp="%Y%m%d-%H%M%S", keep=14, 
                      required_tables=("missed", "approvals"))
 
 OLD_TABLES = ("reports", "statements", "statement_log")
+
+# The words of a search that found nothing are kept for 90 days, then deleted by `landlords nightly`, as the privacy
+# page says ("Searches"; docs/DECISIONS.md, 25). The day a search was made counts as the first of the 90.
+MISSED_KEPT_DAYS = 90
 
 
 def _reports(con: sqlite3.Connection) -> list[str]:
@@ -171,6 +176,12 @@ class State:
         with self.db.connect() as con:
             con.execute("insert into missed (day, query, count) values (?, ?, 1) on conflict (day, query) "
                         "do update set count = count + 1", (self.db.clock.now().date().isoformat(), query))
+
+    def forget_old_missed(self) -> int:
+        """Delete the searches that found nothing made more than ``MISSED_KEPT_DAYS`` days ago; how many rows went."""
+        since = (self.db.clock.now().date() - timedelta(days=MISSED_KEPT_DAYS - 1)).isoformat()
+        with self.db.connect() as con:
+            return con.execute("delete from missed where day < ?", (since,)).rowcount
 
     def top_missed(self, days: int = 28, limit: int = 50) -> list[tuple]:
         since = (self.db.clock.now().date() - timedelta(days=days)).isoformat()

@@ -428,7 +428,9 @@ in this order:
 3. otherwise a neutral line that the site has no page for it, with no claim about its size (64, among them 3 the SDR
    calls Large but that published no TSMs, and landlords registered too recently to be in the SDR).
 
-A search that finds only landlords without a page is counted as a missed search, as is one that finds nothing.
+A search that finds only landlords without a page is counted as a missed search, as is one that finds nothing. The
+words (at most 80 characters) are kept with the day for 90 days, then deleted by `landlords nightly`
+(docs/OPERATIONS.md, "Nightly housekeeping"), as the privacy page says.
 
 Names on adverts that weren't given an alias: names that already match a legal name (Golding Homes, Town & Country
 Housing, Southern Housing, West Kent Housing Association, Places for People, Park Properties Housing Association,

@@ -7,6 +7,9 @@
 [about]
 heading = "About"
 description = "Where Landlords Stand shows what social landlords in England are like. Who runs it, its limits, its sister sites and how to get in touch."
+# The opening paragraph (wts-lede), before the first heading: the family's line for the site (family/projects.json,
+# `short`) as a sentence, the site's name in place of its "Social housing:" label.
+short = "Where Landlords Stand shows how England’s councils and housing associations look after their tenants, from what the regulator and the Housing Ombudsman publish."
 sections = [
   ["Purpose", [
     "Where Landlords Stand helps people decide about a social home. If you see a landlord named on a home you could bid for, or you are offered a home, you can look the landlord up and see what the regulator and the Ombudsman have published about it.",

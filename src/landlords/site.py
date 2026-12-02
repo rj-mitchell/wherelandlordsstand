@@ -354,7 +354,7 @@ def page(title: str, body: str, w: dict, depth: int, description: str = "", scri
 <link rel="stylesheet" href="{up}{asset('styles.css')}">{js}</head>
 <body class="{BODY}"><a class="wts-skip" href="#main">Skip to main content</a>
 <header><div class="wts-masthead"><div class="wts-wrap wts-masthead__inner"><div class="wts-masthead__brand">
-<span class="wts-masthead__mark">{MARK}</span>
+<a href="{to(up, "")}" class="wts-masthead__mark" tabindex="-1" aria-hidden="true">{MARK}</a>
 <a class="wts-masthead__name" href="{to(up, "")}">{esc(site['name'])}</a>
 {_PARTS.get("endorsement", "")}</div>
 <nav class="wts-nav" aria-label="Main">{nav}</nav></div></div>{alpha_banner(site, up)}</header>

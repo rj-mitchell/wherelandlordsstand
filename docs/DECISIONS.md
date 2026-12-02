@@ -204,7 +204,8 @@ on a 390px phone where they fit, and no Methodology in the header (1 December 20
   this site's cloth. The site's own header styles went, and with them the menu that scrolled sideways on a phone and
   its script, `tabs.js`: with five links the last one, Methodology, started out of sight at 390px. The four links now
   show on one line at 390px and at 360px, and wrap to a second line on a narrower screen.
-- The mark, the name, the endorsement, the colours and the alpha banner's words are as they were.
+- The mark, the name, the endorsement, the colours and the alpha banner's words are as they were. (The mark became
+  a link to the home page in 24.)
 
 docs/DESIGN.md, "Layout", describes the header.
 
@@ -282,4 +283,29 @@ the kit's was taken. Here:
   with a class went; its `.list` lists keep the same space with a rule of their own. Nothing else on its pages moved.
 
 docs/DESIGN.md describes the result.
+
+## 24. The owner's decisions on the family's open points (kit 2.5.2)
+
+The owner settled the points the family glossary had left open (the owner, 2 December 2026), and kit 2.5.2 came with
+them. They are rows in the charity's `family/GLOSSARY.md`; here, by row:
+
+- "Home page title": the home page's `<title>` and link card's title were already the glossary's line for this site,
+  "Where Landlords Stand: social landlords in England compared". Unchanged; a test now checks both.
+- "The mark in the header": the mark is a link to the home page, as the name beside it is, kept out of the keyboard's
+  path and hidden from screen readers (`tabindex="-1" aria-hidden="true"`), since the name is the link they meet. It
+  was a `<span>`.
+- "The About page's opening": About opens with one paragraph (`wts-lede`) before "Purpose": the family's line for
+  the site in `projects.json` as a sentence, the site's name in place of its "Social housing:" label.
+- "Liability, in the Terms": "To the extent the law allows, Where They Stand is not liable for any loss arising from
+  use of, or reliance on, the site." (the glossary's sentence for a site that writes no briefings). It already named
+  Where They Stand; unchanged.
+- "The legal basis, on the privacy page": both privacy pages have "Legal basis" before "Your rights": legitimate
+  interests for what the site keeps to run itself (searches that find nothing, reports, statements, the email
+  addresses sent with them, and backups; it keeps no logs of visits), and on the page for when measurement is on,
+  consent for measurement, as its measurement section already said. Both say "Last updated 2 December 2026".
+- "The press page": it was already "Press" as its link (on About), title and heading. Unchanged; a test checks it.
+- "Impartiality": no page has a section on how the site stays fair to every party (About's "Running the site" says it
+  is independent), so no heading changed.
+- "Menu groups" and "The kinds of briefing": the menu has no groups and the site writes no briefings.
+- Kit 2.5.2: the link card's alt text has curly apostrophes. CI's kit job names 2.5.2.
 

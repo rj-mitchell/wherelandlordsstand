@@ -147,7 +147,8 @@ def test_the_header_is_the_family_kits_with_four_links_and_methodology_in_the_fo
         html = page("T", "", w, depth=1, here=here)
         header = html.split("<header>")[1].split("</header>")[0]
         assert '<div class="wts-masthead"><div class="wts-wrap wts-masthead__inner"><div class="wts-masthead__brand">' in header
-        assert '<span class="wts-masthead__mark"><svg class="mark"' in header
+        # the mark links home, as the name beside it does; the name is the link a keyboard and screen reader meet
+        assert '<a href="../" class="wts-masthead__mark" tabindex="-1" aria-hidden="true"><svg class="mark"' in header
         assert '<a class="wts-masthead__name" href="../">Where Landlords Stand</a>' in header
         menu = re.search(r'<nav class="wts-nav" aria-label="Main">(.*?)</nav>', header)[1]
         assert re.findall(r"<a [^>]*>([^<]+)</a>", menu) == [label for _, label in NAV]
@@ -376,7 +377,10 @@ def test_titles_say_what_the_page_is_and_keep_the_sites_name_where_it_fits():
     from landlords.site_pages import area_title, index_html
 
     w = load_toml("wording.toml")
-    assert "<title>Where Landlords Stand: social landlords in England compared</title>" in index_html([], w)
+    home = index_html([], w)
+    # the family glossary's "Home page title" for the site (the owner, 2 December 2026), and its link card's title
+    assert "<title>Where Landlords Stand: social landlords in England compared</title>" in home
+    assert '<meta property="og:title" content="Where Landlords Stand: social landlords in England compared">' in home
     assert area_title("Adur", False, w) == "Housing associations in Adur | Where Landlords Stand"
     assert area_title("Leeds", True, w) == "Housing associations and council landlords in Leeds"     # 75 with the name
     p = _profile(also_known_as=[], sources=[], homes=None, regulator_notes=[], survey_note=None, safety=None,
@@ -486,3 +490,30 @@ def test_the_not_found_and_thank_you_pages_use_the_familys_words():
                     '<li><a href="/areas/">Council areas</a></li><li><a href="/rights/">Your rights</a></li></ul>'
                     '<p>If a link on this site brought you here, please <a href="/corrections/#report">tell us</a>.</p>')
     assert '<p data-wts-conversion="report_sent">Thank you. We have your report.</p>' in thanks_html(w)
+
+
+def test_the_about_terms_press_and_privacy_pages_say_what_the_owner_decided(settings, monkeypatch, tmp_path):
+    """The family glossary's rows settled by the owner on 2 December 2026 (docs/DECISIONS.md, 24): About opens with one
+    paragraph before its first heading; the Terms' liability sentence is the family's, naming Where They Stand; the
+    press page is "Press"; and both privacy pages give the legal basis, legitimate interests for what is kept."""
+    from landlords import site
+    from landlords.config import load_toml
+    from landlords.site_pages import privacy_html, text_page
+
+    monkeypatch.setattr(site, "_PARTS", site.family_parts(site.write_assets(tmp_path / "out")))
+    w = load_toml("wording.toml")
+    main = text_page(settings, w, "about").split('<main id="main" class="wts-wrap">')[1]
+    assert main.startswith('<h1>About</h1><p class="wts-lede">Where Landlords Stand shows how England’s councils and '
+                           "housing associations look after their tenants, from what the regulator and the Housing "
+                           "Ombudsman publish.</p><h2>Purpose</h2>")
+    assert ("To the extent the law allows, Where They Stand is not liable for any loss arising from use of, or "
+            "reliance on, the site or its briefings.") in text_page(settings, w, "terms")
+    press = text_page(settings, w, "press", {"profiles": "1", "areas": "1", "today": "2 December 2026",
+                                             "example_name": "Abri Group", "example_url": "/landlords/abri-group/"})
+    assert "<title>Press | Where Landlords Stand</title>" in press and "<h1>Press</h1>" in press
+    assert load_toml("pages.toml")["press"]["heading"] == "Press"
+    for t in (w["privacy"], w["privacy_measurement"]):
+        basis = dict((s[0], s[1]) for s in t["sections"])["Legal basis"]
+        assert "legitimate interests" in basis and t["updated"].startswith("Last updated 2 December 2026")
+    assert "your consent" in dict((s[0], s[1]) for s in w["privacy_measurement"]["sections"])["Legal basis"]
+    assert "<h2>Legal basis</h2>" in privacy_html(w)

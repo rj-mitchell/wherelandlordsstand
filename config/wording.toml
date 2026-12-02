@@ -286,7 +286,7 @@ thanks = "Thank you. We have your report."
 heading = "Privacy"
 description = "What Where Landlords Stand keeps about you: no cookies or tracking, searches that find nothing, reports and statements."
 intro = "This site uses no cookies, advertising or tracking, and needs no account. This page says what we keep, and for how long."
-updated = "Last updated 1 December 2026."
+updated = "Last updated 2 December 2026."
 sections = [
   ["Data controller", "Where Landlords Stand is a Where They Stand project. Where They Stand is applying to register as a charity in England and Wales. Until it is registered, the sites are run by its founder, Rob Mitchell, who is the data controller for the personal information described here. Once it is registered, the charity will be. Contact: [admin@wherelandlordsstand.com](mailto:admin@wherelandlordsstand.com)."],
   ["Cookies and tracking", "This site sets no cookies and uses no analytics or advertising. It loads nothing from other websites."],
@@ -295,6 +295,7 @@ sections = [
   ["Statements from landlords", "A landlord, or someone acting for it, can add a short statement beside what this site says about it (the charity’s impartiality policy, section 7.2). The statement is published with their name and role, as they wrote it. The email address used to confirm who they are, and to let them update or withdraw it, is kept while the statement is waiting or shown, and deleted three months after it is withdrawn, declined or removed. It is never shown on the site."],
   ["Backups", "Backups of the site’s database are kept for up to two months, so a deleted address can remain in a backup until then."],
   ["Visits", "Visits pass through Cloudflare, which protects the site. We do not keep logs of visits."],
+  ["Legal basis", "We keep the words of searches that find nothing, reports of mistakes, statements from landlords, the email addresses sent with them, and backups of the site’s database, to run the site and put its mistakes right. The legal basis for this is legitimate interests: running a free public service, correcting it, and letting landlords answer what it says about them."],
   ["Your rights", "Under UK data protection law you can ask for a copy of information held about you, ask for it to be corrected or deleted, or object to its use. Because we do not know who you are, we may need your help to find it, such as the date you sent a report. Email [admin@wherelandlordsstand.com](mailto:admin@wherelandlordsstand.com). If you’re unhappy with the answer, you can complain to the [Information Commissioner’s Office](https://ico.org.uk/make-a-complaint/)."],
 ]
 
@@ -307,7 +308,7 @@ sections = [
 heading = "Privacy"
 description = "What Where Landlords Stand keeps about you: nothing is measured unless you agree, searches that find nothing, reports and statements."
 intro = "This site uses no cookies or tracking unless you agree to measurement, shows no advertising, and needs no account. This page says what we keep, and for how long."
-updated = "Last updated 21 November 2026 (draft, for when measurement is turned on)."
+updated = "Last updated 2 December 2026 (draft, for when measurement is turned on)."
 sections = [
   ["Data controller", "Where They Stand, a charitable incorporated organisation registered in England and Wales (charity number NNNNNNN), is the data controller. Contact: [admin@wherelandlordsstand.com](mailto:admin@wherelandlordsstand.com)."],
   ["Cookies and tracking", "This site sets no cookies and loads nothing from other websites unless you agree to measurement (below). It never shows advertising."],
@@ -324,6 +325,7 @@ sections = [
   ["Statements from landlords", "A landlord, or someone acting for it, can add a short statement beside what this site says about it (the charity’s impartiality policy, section 7.2). The statement is published with their name and role, as they wrote it. The email address used to confirm who they are, and to let them update or withdraw it, is kept while the statement is waiting or shown, and deleted three months after it is withdrawn, declined or removed. It is never shown on the site."],
   ["Backups", "Backups of the site’s database are kept for up to two months, so a deleted address can remain in a backup until then."],
   ["Visits", "Visits pass through Cloudflare, which protects the site. We do not keep logs of visits."],
+  ["Legal basis", "We keep the words of searches that find nothing, reports of mistakes, statements from landlords, the email addresses sent with them, and backups of the site’s database, to run the site and put its mistakes right. The legal basis for this is legitimate interests: running a free public service, correcting it, and letting landlords answer what it says about them. Measurement is different: its legal basis is your consent, as above."],
   ["Your rights", "Under UK data protection law you can ask for a copy of information held about you, ask for it to be corrected or deleted, or object to its use, and you can withdraw your consent to measurement at any time, as above. Because we do not know who you are, we may need your help to find it, such as the date you sent a report. Email [admin@wherelandlordsstand.com](mailto:admin@wherelandlordsstand.com). If you’re unhappy with the answer, you can complain to the [Information Commissioner’s Office](https://ico.org.uk/make-a-complaint/)."],
 ]
 

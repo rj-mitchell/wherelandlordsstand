@@ -507,7 +507,7 @@ def test_the_about_terms_press_and_privacy_pages_say_what_the_owner_decided(sett
                            "housing associations look after their tenants, from what the regulator and the Housing "
                            "Ombudsman publish.</p><h2>Purpose</h2>")
     assert ("To the extent the law allows, Where They Stand is not liable for any loss arising from use of, or "
-            "reliance on, the site or its briefings.") in text_page(settings, w, "terms")
+            "reliance on, the site.") in text_page(settings, w, "terms")
     press = text_page(settings, w, "press", {"profiles": "1", "areas": "1", "today": "2 December 2026",
                                              "example_name": "Abri Group", "example_url": "/landlords/abri-group/"})
     assert "<title>Press | Where Landlords Stand</title>" in press and "<h1>Press</h1>" in press

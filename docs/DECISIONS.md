@@ -297,8 +297,8 @@ them. They are rows in the charity's `family/GLOSSARY.md`; here, by row:
 - "The About page's opening": About opens with one paragraph (`wts-lede`) before "Purpose": the family's line for
   the site in `projects.json` as a sentence, the site's name in place of its "Social housing:" label.
 - "Liability, in the Terms": "To the extent the law allows, Where They Stand is not liable for any loss arising from
-  use of, or reliance on, the site or its briefings.", the same on every site (it ended "the site."). The terms'
-  date is 2 December 2026.
+  use of, or reliance on, the site." (the glossary's sentence for a site that writes no briefings). It already named
+  Where They Stand; unchanged.
 - "The legal basis, on the privacy page": both privacy pages have "Legal basis" before "Your rights": legitimate
   interests for what the site keeps to run itself (searches that find nothing, reports, statements, the email
   addresses sent with them, and backups; it keeps no logs of visits), and on the page for when measurement is on,

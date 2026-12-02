@@ -52,7 +52,7 @@ sections = [
 heading = "Terms of use"
 description = "The terms for using Where Landlords Stand and reusing its work."
 short = "You may use the site and reuse its work, as long as you credit it. Check a figure against its source before you rely on it."
-updated = "2026-12-02"
+updated = "2026-12-01"
 sections = [
   ["About these terms", [
     "{site} is a Where They Stand project. Where They Stand is applying to register as a charity in England and Wales. Until it is registered, the site is run by its founder, {operator}; once it is registered, the charity will run it. By using the site you agree to these terms. Contact: [{contact}](mailto:{contact}).",
@@ -71,7 +71,7 @@ sections = [
     "Please don’t send automated requests in bulk: everything is in the data downloads. Please don’t try to break, overload or gain unauthorised access to the site, or present its figures as saying something they do not. Access may be limited or blocked to protect the service.",
   ]],
   ["Responsibility", [
-    "We check the site against its sources, and correct our mistakes when we find them; each correction is listed on the [Corrections](corrections/) page. To the extent the law allows, {parent} is not liable for any loss arising from use of, or reliance on, the site or its briefings. Nothing in these terms limits liability that cannot be limited by law.",
+    "We check the site against its sources, and correct our mistakes when we find them; each correction is listed on the [Corrections](corrections/) page. To the extent the law allows, {parent} is not liable for any loss arising from use of, or reliance on, the site. Nothing in these terms limits liability that cannot be limited by law.",
   ]],
   ["Changes and law", [
     "These terms may be updated; the date above shows when. They are governed by the law of England and Wales, and the courts of England and Wales have jurisdiction, without affecting any rights you have where you live.",

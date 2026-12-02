@@ -660,7 +660,7 @@ def test_the_named_page(settings, client):
     for name in ("name", "role", "page", "part", "text", "link", "email", "website"):
         assert f'name="{name}"' in html, name
     assert '<div class="hp" aria-hidden="true">' in html and 'tabindex="-1"' in html
-    assert "<script" not in html
+    assert "<script" not in re.sub(r'<script type="application/ld\+json">.*?</script>', "", html)   # data, never run
     (settings.data_dir / "site" / "named").mkdir()
     (settings.data_dir / "site" / "named" / "index.html").write_text(html)
     page = client.get("/named/?page=https://wherelandlordsstand.com/landlords/example-housing/&part=bands").text

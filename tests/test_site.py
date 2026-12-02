@@ -141,6 +141,7 @@ def test_the_header_is_the_family_kits_with_four_links_and_methodology_in_the_fo
 
     w = load_toml("wording.toml")
     monkeypatch.setattr(site, "_PARTS", site.family_parts(site.write_assets(tmp_path)))
+    monkeypatch.setattr(site, "_SITE", {})            # no address: no structured data, so no script of any kind
     assert [label for _, label in NAV] == ["Find a landlord", "Areas", "Compare", "Your rights"]
     for here, label in NAV:
         html = page("T", "", w, depth=1, here=here)

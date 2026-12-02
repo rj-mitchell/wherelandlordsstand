@@ -114,10 +114,12 @@ def test_on_every_page_loads_measure_js_with_the_tag_and_the_footer_has_measurem
         head = html.split("</head>")[0]
         assert (f'<script src="{up}{names["measure.js"]}" data-tag="{TAG}" data-privacy="{up}privacy/" '
                 f'data-measures="source_opened download donate_click report_sent" defer></script>') in head
-        assert (f'<p class="measure-choices"><a href="{up}privacy/#measurement" data-wts-measure-open>'
-                "Measurement choices</a></p>") in html.split("<footer>")[1]
+        # a second line of notices, after the independence line and the licence
+        assert re.search(r'Housing Ombudsman Service\.</p>\s*<p class="wts-foot__notices"><a href="'
+                         + re.escape(up) + r'privacy/#measurement" data-wts-measure-open>Measurement choices</a></p>',
+                         html.split("<footer>")[1])
         # still six footer links, in the family's order: "Measurement choices" is a line of its own
-        assert len(re.findall(r'<li><a href="[^"]*">[^<]*</a></li>', html.split('<ul class="foot-links">')[1].split("</ul>")[0])) == 6
+        assert len(re.findall(r'<li><a href="[^"]*">[^<]*</a></li>', html.split('<ul class="wts-foot__links">')[1].split("</ul>")[0])) == 6
         assert "googletagmanager" not in html     # only measure.js loads it, and only after Accept
 
 

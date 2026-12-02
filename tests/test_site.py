@@ -33,6 +33,8 @@ def test_the_family_kit_is_copied_in_unedited():
 
 
 def test_the_kit_partials_name_their_files_at_their_fingerprinted_addresses(tmp_path):
+    import json
+
     from landlords import site
 
     names = site.write_assets(tmp_path)
@@ -40,8 +42,18 @@ def test_the_kit_partials_name_their_files_at_their_fingerprinted_addresses(tmp_
     head = parts["head"].replace(site.UP, "../")
     assert f'href="../{names["fonts.css"]}"' in head and f'href="../{names["family.css"]}"' in head
     assert f'content="https://wherelandlordsstand.com/{names["card.png"]}"' in head
-    assert "/family/" not in head and "<script" not in "".join(parts.values())
+    assert "/family/" not in head and "<script" not in "".join(v for k, v in parts.items() if k != "publisher")
     assert 'class="wts-endorse"' in parts["endorsement"] and 'class="wts-shelf"' in parts["shelf"]
+    # kit 2.5.0: the web manifest and the two main font files, each at its own address under assets/
+    assert f'<link rel="manifest" href="../{names["site.webmanifest"]}">' in head
+    for font in ("source-sans-3-normal-latin.woff2", "source-serif-4-normal-latin.woff2"):
+        assert f'<link rel="preload" href="../{names["fonts/" + font]}" as="font"' in head
+    manifest = json.loads((tmp_path / names["site.webmanifest"]).read_text())
+    assert all((tmp_path / site.ASSETS / icon["src"]).is_file() for icon in manifest["icons"])
+    # the publisher, for search engines: the only script, a block of data that browsers never run
+    assert parts["publisher"].count("<script") == 1 and '<script type="application/ld+json">' in parts["publisher"]
+    # the footer under the shelf, its links from the page's folder and a place for the site's notices
+    assert f'<li><a href="{site.UP}about/">About</a></li>' in parts["footer"] and "<!-- wts:notices -->" in parts["footer"]
     # the kit's VERSION is at /family/VERSION, for the charity's nightly family check
     version = (tmp_path / "family" / "VERSION").read_text()
     assert version.startswith("Where They Stand family kit") and "\nsite landlords\n" in version
@@ -112,15 +124,15 @@ def test_search_tells_screen_readers_the_number_found_not_the_whole_list():
     w = load_toml("wording.toml")
     html = index_html([], w)
     assert '<ul id="results" class="results"></ul>' in html
-    assert '<p id="results-status" class="sr-only" role="status" aria-live="polite"></p>' in html
+    assert '<p id="results-status" class="wts-visually-hidden" role="status" aria-live="polite"></p>' in html
     text = json.loads(re.search(r'<script type="application/json" id="search-text">(.*?)</script>', html).group(1))
     assert text["found"] == w["search"]["found"] and "{count}" in text["found"]
     assert {"found_one", "found_none", "found_small"} <= set(text)
 
 
-def test_the_header_is_the_family_kits_with_four_links_and_methodology_in_the_footer(monkeypatch):
+def test_the_header_is_the_family_kits_with_four_links_and_methodology_in_the_footer(monkeypatch, tmp_path):
     """The family's one header and menu (kit 2.4.0; docs/DECISIONS.md, 21): the kit's classes, the site's four main
-    tasks, the current page marked, and no script. Methodology is not in the header; the footer links it."""
+    tasks, the current page marked, and no script. Methodology is not in the header; the kit's footer links it."""
     import re
 
     from landlords import site
@@ -128,11 +140,12 @@ def test_the_header_is_the_family_kits_with_four_links_and_methodology_in_the_fo
     from landlords.site import NAV, page
 
     w = load_toml("wording.toml")
+    monkeypatch.setattr(site, "_PARTS", site.family_parts(site.write_assets(tmp_path)))
     assert [label for _, label in NAV] == ["Find a landlord", "Areas", "Compare", "Your rights"]
     for here, label in NAV:
         html = page("T", "", w, depth=1, here=here)
         header = html.split("<header>")[1].split("</header>")[0]
-        assert '<div class="wts-masthead"><div class="wrap wts-masthead__inner"><div class="wts-masthead__brand">' in header
+        assert '<div class="wts-masthead"><div class="wts-wrap wts-masthead__inner"><div class="wts-masthead__brand">' in header
         assert '<span class="wts-masthead__mark"><svg class="mark"' in header
         assert '<a class="wts-masthead__name" href="../">Where Landlords Stand</a>' in header
         menu = re.search(r'<nav class="wts-nav" aria-label="Main">(.*?)</nav>', header)[1]
@@ -141,13 +154,15 @@ def test_the_header_is_the_family_kits_with_four_links_and_methodology_in_the_fo
         assert "Methodology" not in header and "<script" not in html
     plain = page("T", "", w, depth=2)                                # a landlord's page: no link is the current one
     assert "aria-current" not in plain.split("</header>")[0] and "<script" not in plain
-    assert '<li><a href="../../method/">Methodology</a></li>' in plain.split('<div class="foot">')[1]
-    assert (site.STATIC / "styles.css").read_text().count("--wts-band:var(--cloth)") == 1   # the band is the site's cloth
+    assert '<li><a href="../../method/">Methodology</a></li>' in plain.split('<div class="wts-foot">')[1]
+    # the band, the links and the focus ring are the site's cloth, from the kit's class on <body>
+    assert '<body class="wts-base wts-headings wts-cloth--landlords">' in plain
+    assert "--wts-band" not in (site.STATIC / "styles.css").read_text()
     # the phase banner is the kit's strip, in the family glossary's words: the tag, a space, the sentence, the link
     monkeypatch.setattr(site, "_SITE", {"stage": "alpha"})
-    assert re.search(r'<div class="wts-phase"><div class="wrap"><p><strong class="wts-phase__tag">Alpha</strong> '
+    assert re.search(r'<div class="wts-phase"><p class="wts-wrap"><strong class="wts-phase__tag">Alpha</strong> '
                      r'This site is new and still being tested\. <a href="\.\./corrections/#report">Report a problem</a>'
-                     r'</p></div></div></header>', page("T", "", w, depth=1))
+                     r'</p></div></header>', page("T", "", w, depth=1))
 
 
 # Search's list of names (site_pages.names_json) and what search.js says about each
@@ -464,7 +479,7 @@ def test_the_not_found_and_thank_you_pages_use_the_familys_words():
     from landlords.site_pages import not_found_html, thanks_html
 
     w = load_toml("wording.toml")
-    main = not_found_html(w).split('<main id="main" class="wrap">')[1].split("</main>")[0]
+    main = not_found_html(w).split('<main id="main" class="wts-wrap">')[1].split("</main>")[0]
     assert main == ("<h1>Page not found</h1><p>There is no page at this address. It may have been mistyped, or the "
                     'page may have moved.</p><ul class="list"><li><a href="/">Find a landlord</a></li>'
                     '<li><a href="/areas/">Council areas</a></li><li><a href="/rights/">Your rights</a></li></ul>'

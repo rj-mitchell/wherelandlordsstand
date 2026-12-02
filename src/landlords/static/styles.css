@@ -1,66 +1,38 @@
-/* Where Landlords Stand. Fonts, colours, the header and its menu, the phase banner, the endorsement and the footer
-   shelf come from the family kit (fonts.css, family.css), loaded before this file (docs/DESIGN.md). */
-:root{color-scheme:light dark;--ink:var(--wts-ink);--muted:var(--wts-ink-muted);--page:var(--wts-paper-light);
---panel:var(--wts-paper);--rule:var(--wts-rule);--rule-faint:var(--wts-rule-faint);--cloth:var(--wts-cloth-landlords);
---on-cloth:var(--wts-on-cloth);--link:#2f4a5e;--band-off:#dde2e3;--band-on:#40484d;--mark-tile:#5b666d;
---serif:var(--wts-serif);--sans:var(--wts-sans);--wrap:72rem;--measure:48rem;--gutter:clamp(16px,4vw,48px);
---wts-focus:currentColor;--wts-gutter:var(--gutter);--wts-band:var(--cloth);--wts-shelf-width:calc(var(--wrap) - 2 * var(--gutter))}
-@media (prefers-color-scheme:dark){:root{--link:#a9c6dc;--band-off:#38434a;--band-on:#b3bec5;--mark-tile:#40484d}}
-*,*::before,*::after{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scrollbar-gutter:stable;overflow-wrap:break-word}
-body{margin:0;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;background:var(--page);
-color:var(--ink);font:400 1.0625rem/1.55 var(--sans);text-wrap:pretty}
-body>footer{margin-block-start:auto}
-h1,h2,h3,h4{font-family:var(--serif);font-weight:600;line-height:1.2;text-wrap:balance}
-h1{font-size:clamp(2rem,1.5rem + 2vw,2.75rem);margin:0 0 .5rem}
-h2{font-size:clamp(1.375rem,1.2rem + .6vw,1.625rem);margin:2.25rem 0 .6rem}
-h3{font-size:1.2rem;margin:1.5rem 0 .4rem}
-a{color:var(--link);text-decoration-thickness:1px;text-underline-offset:.15em}
-a,button{touch-action:manipulation}
-a:active{text-decoration-thickness:2px}
-@media (hover:hover) and (pointer:fine){a:hover{text-decoration-thickness:2px}}
-:focus-visible{outline:var(--wts-focus-width,3px) solid currentColor;outline-offset:var(--wts-focus-offset,3px)}
+/* Where Landlords Stand. The page, its type, links, focus ring, buttons, fields, notes, the header and its menu, the
+   phase banner, the endorsement and the footer come from the family kit (fonts.css, family.css; <body class="wts-base
+   wts-headings wts-cloth--landlords">), loaded before this file (docs/DESIGN.md). Here only what is this site's own. */
+:root{--ink:var(--wts-ink);--muted:var(--wts-ink-muted);--page:var(--wts-paper-light);--panel:var(--wts-paper);
+--rule-faint:var(--wts-rule-faint);--link:var(--wts-link)}
+html{overflow-wrap:break-word}
 code{font-size:.95em}
-.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);
-white-space:nowrap}
-.skip{position:absolute;inset-inline-start:8px;inset-block-start:8px;z-index:10;padding:8px 12px;background:var(--page);
-color:var(--ink);border:2px solid var(--ink);transform:translateY(calc(-100% - 16px))}
-.skip:focus{transform:none}
-.wrap{width:100%;max-width:var(--wrap);margin-inline:auto;padding-inline:var(--gutter)}
+/* The family's lists have a little space between items; this site's own lists (with a class) set their own */
+:where(ul[class]:not(.list),ol[class]) > :where(li + li){margin-block-start:0}
 
-/* Header: the family kit's (family.css: wts-masthead, wts-nav, wts-phase), on this site's cloth (--wts-band above).
-   Here only what is this site's own: the mark's slate, and the spine in the mark's slate so it shows on the band */
-.mk-tile{fill:var(--mark-tile)}.mk-door,.mk-line,.mk-knob{stroke:var(--mark-tile)}
-.wts-masthead .wts-spine__cloth{fill:var(--mark-tile)}
+/* The mark: on the header band its tile takes the other of the two slates, so it stands clear of the band */
+.mk-tile{fill:light-dark(#5B666D,#40484D)}.mk-door,.mk-line,.mk-knob{stroke:light-dark(#5B666D,#40484D)}
 .wts-masthead__name:active{text-decoration:underline}
 
 /* Text */
-main{padding-block:clamp(1.5rem,4vw,2.5rem) 1rem}
-main p,main li,main dl{max-width:var(--measure)}
-.lede{font-size:clamp(1.15rem,1.05rem + .4vw,1.3rem);line-height:1.45}
+main{padding-block-start:clamp(1.5rem,4vw,2.5rem)}
+main :where(p,li,dl){max-inline-size:var(--wts-reading)}
 .sub{color:var(--muted);margin:0 0 1rem}
 .hint,.src{color:var(--muted);font-size:.9rem}
 .src{margin:.3rem 0 0}.src a{color:var(--muted)}
 @media (pointer:coarse){.src a{padding-block:.55em;padding-inline:.2em;margin-inline:-.2em}}
-.panel,.note,.warn,.times{background:var(--panel);padding:1rem 1.25rem}
-.panel>:first-child{margin-block-start:0}.panel>:last-child{margin-block-end:0}
-.note,.warn,.times{margin:1rem 0}main .note,main .warn,main .times{max-width:none}
-ul.list{padding-inline-start:1.2rem}ul.list>li+li{margin-block-start:.3rem}
-ul.list.cols{columns:3 14rem;column-gap:2rem;max-width:none}ul.list.cols li{break-inside:avoid}
+ul.list.cols{columns:3 14rem;column-gap:2rem;max-inline-size:none}ul.list.cols li{break-inside:avoid}
 ul.links{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.25rem 2rem}
-ul.links a{display:inline-flex;align-items:center;min-block-size:var(--wts-target-min,24px)}
+ul.links a{display:inline-flex;align-items:center;min-block-size:var(--wts-target-min)}
 dl.src{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.15rem 1rem;margin:1rem 0 0}
 dl.src dt{grid-column:1;font-weight:600;color:var(--ink)}dl.src dd{grid-column:2;margin:0}
-dl.src dd a{display:inline-block;min-block-size:var(--wts-target-min,24px);padding-block:.1rem}
+dl.src dd a{display:inline-block;min-block-size:var(--wts-target-min);padding-block:.1rem}
 @media (max-width:30rem){dl.src{display:block}dl.src dt:not(:first-child){margin-block-start:.4rem}}
 
 /* Home page: the search beside a panel, then every landlord */
 .lead{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:1.5rem 3rem;align-items:start}
 @media (max-width:56rem){.lead{grid-template-columns:minmax(0,1fr)}.lead .lead-side{margin-block-start:0}}
 .lead-side{margin-block-start:.5rem}
-ul.az{list-style:none;padding:0;columns:4 13rem;column-gap:2rem;max-width:none}
+ul.az{list-style:none;padding:0;columns:4 13rem;column-gap:2rem;max-inline-size:none}
 ul.az li{padding-block:.15rem;break-inside:avoid}
-main>h3{font-size:1.2rem;margin:1.5rem 0 .4rem;max-width:none}
 /* A to Z: each letter in a narrow column beside its landlords, like an index, not a heading over them */
 main>h3:has(+ul.az){float:left;clear:left;inline-size:2.25rem;margin:0;padding-block-start:.15rem;line-height:1.65rem}
 h3+ul.az{margin-block:0 1.5rem}
@@ -68,40 +40,33 @@ h3+ul.az{margin-block:0 1.5rem}
 .prose+ul.az{columns:4 9.5rem}
 @media (max-width:40rem){.prose+ul.az{columns:2;column-gap:1.25rem}}
 
-/* Forms */
-label{display:block;font-weight:600;margin:1rem 0 .35rem}
-input,textarea,select,button{font:inherit;color:inherit}
-input[type=search],input[type=text],input[type=email],input[type=url],textarea,select{width:100%;max-width:var(--measure);
-padding:.65rem .75rem;border:1px solid var(--muted);border-radius:3px;background:var(--page);font-size:max(16px,1.0625rem)}
-.lead input[type=search],#compare input[type=search]{max-width:none}
-input::placeholder{color:var(--muted);opacity:1}input[type=search]{text-overflow:ellipsis}
-textarea{resize:vertical}
+/* Forms: the kit's fields (wts-label, wts-hint, wts-field), one under another, and its radio buttons, each with its
+   hint under its words */
+.field{margin-block-start:1.25rem}
+input[type=search]{text-overflow:ellipsis}
 fieldset{border:0;margin:1rem 0 0;padding:0;min-inline-size:0}
-legend{font-weight:600;padding:0;margin-block-end:.2rem}
-.choice{display:grid;grid-template-columns:auto 1fr;column-gap:.6rem;align-items:start;max-width:var(--measure);margin:.55rem 0}
-.choice input{inline-size:1.25rem;block-size:1.25rem;margin:.15rem 0 0;accent-color:var(--cloth)}
-.choice label{margin:0}.choice .hint{grid-column:2;margin:.1rem 0 0}
+legend{padding:0}
+.choice .wts-hint{margin:-.35rem 0 .35rem;padding-inline-start:1.525rem}
+fieldset+.hint{margin-block-start:.75rem}
+form p:has(>[type=submit]){margin-block-start:1.5rem}
 .hp{position:absolute;inset-inline-start:-9999px;inline-size:1px;block-size:1px;overflow:hidden}
 .go a{font-weight:600}
-ul.contents{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.2rem 1.5rem;max-width:none}
-ul.contents a{display:inline-flex;align-items:center;min-block-size:var(--wts-target-min,24px)}
-button{font-weight:600;padding:.65rem 1.2rem;min-block-size:var(--wts-target-min,24px);border:1px solid transparent;
-border-radius:3px;background:var(--cloth);color:var(--on-cloth);cursor:pointer;user-select:none}
-button:focus-visible{outline-color:var(--ink)}
-button:active{background:var(--ink);color:var(--page)}
-@media (hover:hover) and (pointer:fine){button:hover{background:var(--ink);color:var(--page)}}
-ul.results{list-style:none;padding:0;max-width:none}
+ul.contents{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.2rem 1.5rem;max-inline-size:none}
+ul.contents a{display:inline-flex;align-items:center;min-block-size:var(--wts-target-min)}
+ul.results{list-style:none;padding:0;max-inline-size:none}
 ul.results li{padding:.6rem 0;border-block-end:1px solid var(--rule-faint)}
-#picks li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1rem;max-width:none}
-#suggest:empty{display:none}#suggest li{padding:0;max-width:none}
-#suggest button{inline-size:100%;text-align:start;background:none;color:var(--link);font:inherit;padding:.6rem .25rem;
-min-block-size:var(--wts-target,44px);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.15em}
+#picks li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1rem;max-inline-size:none}
+/* Compare's suggestions: a list of names to add, each a button that reads as a link */
+#suggest:empty{display:none}#suggest li{padding:0;max-inline-size:none}
+#suggest button{display:block;inline-size:100%;min-block-size:var(--wts-target);margin:0;padding:.6rem .25rem;border:0;
+background:none;color:var(--link);font:inherit;text-align:start;cursor:pointer;touch-action:manipulation;
+text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.15em}
 #suggest button:active{background:var(--panel);text-decoration-thickness:2px}
 @media (hover:hover) and (pointer:fine){#suggest button:hover{background:var(--panel);color:var(--ink)}}
 
 /* A statement in a landlord's own words (src/landlords/statements.py): set apart by a dashed rule */
-.statement{border:1px dashed var(--muted);background:var(--page);padding:.6rem 1rem;margin:1rem 0;max-width:var(--measure)}
-.wts-headings .statement :is(h2,h4){font:600 1.05rem/1.35 var(--sans);color:var(--ink);margin:.1rem 0}
+.statement{border:1px dashed var(--muted);background:var(--page);padding:.6rem 1rem;margin:1rem 0;max-inline-size:var(--wts-reading)}
+.wts-headings .statement :is(h2,h4){font:600 1.05rem/1.35 var(--wts-sans);color:var(--ink);margin:.1rem 0}
 .statement p{margin:.35rem 0}.st-role,.st-about{color:var(--muted)}
 .st-words{margin:.5rem 0 .5rem 1rem}.st-words p{margin:.4rem 0}
 .st-note{font-size:.9rem;color:var(--muted)}
@@ -113,16 +78,16 @@ min-block-size:var(--wts-target,44px);text-decoration:underline;text-decoration-
 .card>section>h3:first-child,.card>.homes>:first-child{margin-block-start:0}
 /* no two margins meet here, so the spaces are the same whether or not they would collapse */
 .card>h2{margin:0}
-.card .warn,.card .note{background:none;padding:0;margin:.75rem 0}
-.card>.warn{margin:1.35rem 0 1rem;font-size:1.0625rem;font-weight:600}
-.card p,.card li{max-width:none}.card>.homes p{max-width:var(--measure)}
+.card .warn,.card .note{margin:.75rem 0}
+.card>.warn{margin:1.35rem 0 1rem;font-weight:600}
+.card p,.card li{max-inline-size:none}.card>.homes p{max-inline-size:var(--wts-reading)}
 @media (max-width:48rem){.card{columns:auto}}
-.grade{display:inline-block;font:700 2rem/1 var(--serif);font-variant-numeric:lining-nums;border:2px solid var(--ink);
+.grade{display:inline-block;font:700 2rem/1 var(--wts-serif);font-variant-numeric:lining-nums;border:2px solid var(--ink);
 background:var(--page);padding:.35rem .6rem;margin:.2rem 0 .4rem}
 .band{display:flex;align-items:flex-start;gap:.75rem;margin:.4rem 0}
 .meter{display:inline-flex;gap:3px;flex:none;margin-block-start:.35rem}
-.meter i{width:15px;height:15px;display:block;background:var(--band-off)}
-.meter i.on{background:var(--band-on)}
+.meter i{width:15px;height:15px;display:block;background:#DDE2E3;background:light-dark(#DDE2E3,#38434A)}
+.meter i.on{background:var(--wts-cloth-text)}
 .trend{color:var(--muted);font-size:.95rem}
 
 /* Tables and sources */
@@ -130,20 +95,11 @@ table{border-collapse:collapse;width:100%;font-size:.975rem;margin:.4rem 0}
 th,td{text-align:start;padding:.5rem .6rem;border-block-end:1px solid var(--rule-faint);vertical-align:top}
 :is(th,td):first-child{padding-inline-start:0}:is(th,td):last-child{padding-inline-end:0}
 thead th{font-weight:600;border-block-end:1px solid var(--ink)}
-th[scope=colgroup]{font-family:var(--serif);font-size:1.05rem;padding-block-start:1rem}
+th[scope=colgroup]{font-family:var(--wts-serif);font-size:1.05rem;padding-block-start:1rem}
 td.n,th.n{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
 .scroll{overflow-x:auto;overscroll-behavior-x:contain}.scroll:focus-visible{outline-offset:4px}.cmp th{min-width:8rem}
 ol.sources{font-size:.95rem;padding-inline-start:1.3rem}ol.sources li{margin:.45rem 0;overflow-wrap:anywhere}
 .sister a{display:inline-flex;align-items:center;gap:.6rem}.sister .wts-spine{height:1.9em;width:auto}
-
-/* Footer: the family shelf, then the site's own links and notices */
-footer{margin-block-start:3rem}
-footer .wts-shelf{margin-block-start:0}
-.foot{background:var(--panel);color:var(--muted);font-size:.9375rem}
-.foot .wrap{padding-block:0 1.75rem}
-.foot-links{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.25rem 1.25rem}
-.foot-links a{display:inline-flex;align-items:center;min-block-size:var(--wts-target-min,24px);color:inherit}
-.foot p{margin:.5rem 0 0;max-width:var(--measure)}
 
 /* Phones: tables that fit */
 @media (max-width:40rem){
@@ -166,12 +122,10 @@ border-block-end:1px solid var(--rule-faint)}
 font-size:.85rem;font-weight:600;color:var(--muted)}
 }
 @media (prefers-reduced-motion:no-preference){
-a{transition:color .12s var(--wts-ease-out,ease-out),text-decoration-color .12s var(--wts-ease-out,ease-out)}
-button{transition:background-color .12s var(--wts-ease-out,ease-out)}}
+a{transition:color var(--wts-duration) var(--wts-ease-out),text-decoration-color var(--wts-duration) var(--wts-ease-out)}}
 @media (forced-colors:active){
 .meter i{border:1px solid CanvasText}.meter i.on{background:CanvasText}
-.panel,.note,.warn,.times,.card{border:1px solid CanvasText}
+.card{border:1px solid CanvasText}
 .mark{forced-color-adjust:none}.mk-tile,.mk-hall{fill:Canvas}.mk-edge{stroke:CanvasText}.mk-fall{fill:none}
 .mk-frame{fill:CanvasText}.mk-door{fill:CanvasText;stroke:Canvas}.mk-line{stroke:Canvas}
 .mk-knob{fill:Canvas;stroke:Canvas}}
-@media print{.skip,.wts-nav{display:none}.wts-masthead{background:none;color:inherit}}

@@ -141,7 +141,7 @@ def test_a_hidden_landlord_is_left_out_of_every_list_and_its_page_shows_the_note
 
     # its own page: its name, the sentence and the note, in place of its figures; nothing else of the page changes
     own = now["landlords/example-council/index.html"]
-    assert f"<main id=\"main\" class=\"wrap\"><h1>Example Council</h1><p>{HIDDEN}</p><p>{NOTE}</p></main>" in own
+    assert f"<main id=\"main\" class=\"wts-wrap\"><h1>Example Council</h1><p>{HIDDEN}</p><p>{NOTE}</p></main>" in own
     assert "Grade C3" not in own and "87.5%" not in own and "<!--statements:" not in own
     assert own.count(HIDDEN) == 3 and "grade, tenant satisfaction and complaints" not in own   # nor its description
     was = before["landlords/example-council/index.html"].decode()

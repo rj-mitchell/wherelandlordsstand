@@ -489,7 +489,7 @@ def test_beside_its_item_and_on_the_landlords_own_page(site):
     # the council's page has no safety checks: its statement goes after the card
     assert re.search(r'<!--statements:page--><div class="statement" role="note" id="statement-2"', council)
     # a statement about an area's page: on that page, and on the landlord's own page with a link to the area
-    assert 'id="statement-3"' in area and area.index('class="warn"') < area.index('id="statement-3"')
+    assert 'id="statement-3"' in area and area.index('class="wts-note"') < area.index('id="statement-3"')
     assert ('<p class="st-about">This statement is about <a href="../../areas/leeds/">what we say on the '
             'page for Leeds</a>.</p>') in council
     assert st.write_into(site, items) == 0                              # nothing new: nothing written
@@ -594,14 +594,15 @@ def test_report_kinds_and_links_that_choose_one(client, settings):
     (settings.data_dir / "site" / "corrections").mkdir()
     html = corrections_html(W)
     (settings.data_dir / "site" / "corrections" / "index.html").write_text(html)
-    labels = re.findall(r'<label for="kind-\w+">([^<]+)</label>', html)
+    labels = re.findall(r'<label class="wts-choice"><input type="radio" id="kind-\w+"[^>]*> ([^<]+)</label>', html)
     # the family glossary's words for the report form; a statement in your own words has its own form
     assert labels == ["An error", "An unfair description", "Remove a private person’s details", "Something else"]
-    assert "<legend>What is wrong?</legend>" in html and '<button type="submit">Send report</button>' in html
+    assert '<legend class="wts-label">What is wrong?</legend>' in html
+    assert '<button class="wts-button" type="submit">Send report</button>' in html
     assert ('</fieldset><p class="hint">For a statement in your own words, use the <a href="../named/#send">statement '
             "form</a>.</p>") in html
     assert 'name="kind" value="wrong" checked>' in html
-    assert '<p class="times">We reply within 5 working days, and decide within 20 working days.' in html
+    assert '<p class="wts-note">We reply within 5 working days, and decide within 20 working days.' in html
     assert '<a href="../named/">If you’re named on this site</a>' in html
     for kind, chosen in (("unfair", "unfair"), ("takedown", "takedown"), ("complaint", "unfair"),
                          ("correction", "wrong"), ("nonsense", "wrong")):
@@ -626,7 +627,7 @@ def test_the_hidden_field_robots_fill_in_keeps_no_report(client, settings):
     html = corrections_html(W)
     assert ('<div class="hp" aria-hidden="true"><label for="website">Leave this empty</label>'
             '<input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></div>') in html
-    assert html.index('name="email"') < html.index('name="website"') < html.index('<button type="submit">')
+    assert html.index('name="email"') < html.index('name="website"') < html.index('<button class="wts-button" type="submit">')
     assert "<script" not in html.split("<main", 1)[1].split("</main>", 1)[0]
     (settings.data_dir / "site" / "corrections").mkdir()
     (settings.data_dir / "site" / "corrections" / "thanks.html").write_text("thanks")
@@ -667,10 +668,14 @@ def test_the_named_page(settings, client):
     assert '<option value="bands" selected>' in page
 
 
-def test_the_named_page_is_linked_from_corrections_about_and_pages_that_name_landlords(settings):
+def test_the_named_page_is_linked_from_corrections_about_and_pages_that_name_landlords(settings, monkeypatch,
+                                                                                         tmp_path):
     """The family glossary: "If you're named" is linked from the Corrections and About pages and beside anything that
-    names a landlord, and not from the footer, whose six links end with Corrections' neighbours."""
+    names a landlord, and not from the footer (the kit's), whose six links end with Corrections' neighbours."""
+    from landlords import site
     from landlords.site import page
+
+    monkeypatch.setattr(site, "_PARTS", site.family_parts(site.write_assets(tmp_path / "out")))
     from landlords.site_pages import area_html, corrections_html, text_page
 
     link = '<a href="../named/">If you’re named on this site</a>'
@@ -680,7 +685,7 @@ def test_the_named_page_is_linked_from_corrections_about_and_pages_that_name_lan
     assert '<a href="../../named/">If you’re named on this site</a>' in area
     footer = page("T", "", W, depth=1).split("<footer>")[1]
     assert "named/" not in footer
-    assert re.findall(r'<li><a href="[^"]+">([^<]+)</a></li>', footer.split('<div class="foot">')[1]) == [
+    assert re.findall(r'<li><a href="[^"]+">([^<]+)</a></li>', footer.split('<div class="wts-foot">')[1]) == [
         "About", "Methodology", "Corrections", "Accessibility", "Privacy", "Source code"]
 
 

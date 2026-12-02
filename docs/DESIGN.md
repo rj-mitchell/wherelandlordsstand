@@ -1,6 +1,6 @@
 # Design
 
-Where Landlords Stand uses the Where They Stand family's design (family kit 2.5.0): white pages, light grey panels,
+Where Landlords Stand uses the Where They Stand family's design (family kit 2.5.1): white pages, light grey panels,
 Source Serif 4 for headings and Source Sans 3 for everything else. Each family site has its own cloth colour, shown
 as a solid band across the top of every page. This site's cloth is roof slate, `#40484D`, on the United Kingdom
 shelf. The family's rules are in its style guide

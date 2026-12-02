@@ -278,6 +278,8 @@ the kit's was taken. Here:
   to Z, statements and tables. The site's own colours left in its stylesheet use `light-dark()`, not a dark-mode
   media query.
 - CI checks the kit's copy is the version it names (the family's `kit` job), as on the other sites.
+- Kit 2.5.1 (2 December 2026) spaces only plain lists' items, so the site's own rule taking that space off its lists
+  with a class went; its `.list` lists keep the same space with a rule of their own. Nothing else on its pages moved.
 
 docs/DESIGN.md describes the result.
 

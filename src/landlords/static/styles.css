@@ -5,8 +5,9 @@
 --rule-faint:var(--wts-rule-faint);--link:var(--wts-link)}
 html{overflow-wrap:break-word}
 code{font-size:.95em}
-/* The family's lists have a little space between items; this site's own lists (with a class) set their own */
-:where(ul[class]:not(.list),ol[class]) > :where(li + li){margin-block-start:0}
+/* The site's .list lists keep the little space the family gives a plain list's items (the kit spaces only lists
+   without a class since 2.5.1) */
+:where(ul.list) > :where(li + li){margin-block-start:.35em}
 
 /* The mark: on the header band its tile takes the other of the two slates, so it stands clear of the band */
 .mk-tile{fill:light-dark(#5B666D,#40484D)}.mk-door,.mk-line,.mk-knob{stroke:light-dark(#5B666D,#40484D)}

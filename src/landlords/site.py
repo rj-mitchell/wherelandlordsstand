@@ -42,6 +42,23 @@ def nice_date(d) -> str:
     return f"{d.day} {d:%B %Y}" if d else ""
 
 
+def year(period) -> str:
+    """A financial year as the site writes it, "2025/26", as the regulator does. The Ombudsman's files and our
+    record of them say "2025-26", which is kept as published in the downloads."""
+    return re.sub(r"^(\d{4})-(\d{2})$", r"\1/\2", str(period or ""))
+
+
+def file_title(text: str) -> str:
+    """A file's title as its publisher's page gives it, without the file type and size some add in brackets
+    ("Landlords performance data tables ( xlsx ) ( xlsx, 0.4 MB)"): a page gives those once, itself (``file_size``)."""
+    return re.sub(r"\s*\(\s*(xlsx|xls|ods|csv|pdf|zip|json)\b[^)]*\)", "", text, flags=re.I).strip()
+
+
+def file_size(n: int) -> str:
+    """A file's size for readers: "390 KB" under a megabyte, else "12.2 MB"."""
+    return f"{-(-n // 1024):,} KB" if n < 1024 * 1024 else f"{n / (1024 * 1024):,.1f} MB"
+
+
 def month(d) -> str:
     """A date as a month and year ("October 2026"), for the short descriptions search results show."""
     if isinstance(d, str):
@@ -87,11 +104,15 @@ class Sources:
             return ""
         lis = []
         for i, s in enumerate(self.items, 1):
-            title = esc(s.get("title") or s.get("file", ""))
+            title = esc(file_title(s.get("title") or s.get("file", "")))
+            # the file's type and size, so a reader on a phone knows what the link downloads
+            kind = s.get("file", "").rpartition(".")[2].upper() if "." in s.get("file", "") else ""
+            about = ", ".join(x for x in (kind, file_size(s["bytes"]) if s.get("bytes") else "") if x)
             lis.append(
                 f'<li id="source-{i}">{esc(s.get("publisher", ""))}, <a href="{esc(s.get("page", ""))}"'
-                f' data-wts-conversion="source_opened">{title}</a> ({esc(s.get("period", ""))}).'
-                f' <a href="{esc(s.get("url", ""))}" data-wts-conversion="source_opened">The file</a>, downloaded '
+                f' data-wts-conversion="source_opened">{title}</a> ({esc(year(s.get("period", "")))}).'
+                f' <a href="{esc(s.get("url", ""))}" data-wts-conversion="source_opened">The file</a>'
+                f'{f" ({esc(about)})" if about else ""}, downloaded '
                 f'{esc(nice_date(s["fetched_at"][:10]) if s.get("fetched_at") else "")}. {esc(s.get("licence", ""))}.</li>')
         return (f'<section aria-labelledby="sources"><h2 id="sources">{esc(w["sources"]["heading"])}</h2>'
                 f'<p>{esc(w["sources"]["intro"])}</p><ol class="sources">{"".join(lis)}</ol></section>')
@@ -440,16 +461,24 @@ def profile_description(p: dict, w: dict) -> str:
         satisfaction = t["no_survey"].format(period=b["period"])
     om, om_short = "", ""
     if not p["ombudsman"]["reports"] and p["ombudsman"]["period"]:
-        om = om_short = t["no_ombudsman"].format(period=p["ombudsman"]["period"])
+        om = om_short = t["no_ombudsman"].format(period=year(p["ombudsman"]["period"]))
     if p["ombudsman"]["reports"]:
         r = p["ombudsman"]["reports"][0]
         figures = {"rate": f'{100 * r.get("maladministration_rate", 0):.0f}%',
-                   "findings": f'{r.get("findings_in_jurisdiction", 0):,.0f}', "period": r["period"]}
+                   "findings": f'{r.get("findings_in_jurisdiction", 0):,.0f}', "period": year(r["period"])}
         om, om_short = t["ombudsman"].format(**figures), t["ombudsman_short"].format(**figures)
     if not (g.get("grade") or bands_shown(p) or p["ombudsman"]["reports"]):
         return t["fallback"].format(name=p["name"])
     out = first_fit(merged, grade, satisfaction, om)
     return out if om in out else first_fit(merged, grade, satisfaction, om_short)
+
+
+def regulator_note(note: str, w: dict) -> str:
+    """The regulator's note on a landlord's results, quoted as it wrote it, so its own slips read as its own, then
+    what each short name in it means ([bands] regulator_terms in config/wording.toml)."""
+    note = note.strip()
+    terms = [text for short, text in w["bands"]["regulator_terms"] if re.search(rf"\b{re.escape(short)}", note)]
+    return " ".join([fill(w["bands"]["regulator_note"], note=note), *(esc(t) for t in terms)])
 
 
 def similar_landlords(profiles: list[dict], most: int = 6) -> dict[str, list[dict]]:
@@ -545,7 +574,7 @@ def profile_html(p: dict, w: dict, area_slugs: dict[str, str] | None = None,
             key = "in_group" if why["reason"] == "group" else "in_other"
             bs.append(f'<p class="note">{fill(w["bands"][key], name=name, period=why["from_period"], other="@@OTHER@@").replace("@@OTHER@@", link)}</p>')
     for n in p["regulator_notes"]:
-        bs.append(f'<p class="note">{fill(w["bands"]["regulator_note"], note=n["note"])}</p>')
+        bs.append(f'<p class="note">{regulator_note(n["note"], w)}</p>')
     if p["survey_note"]:
         labels = rules()["survey_method"]["labels"]
         bs.append(f'<p class="note">{fill(w["method_note"]["text"], name=name, method=labels.get(p["survey_note"]["method"], p["survey_note"]["method"]), peer_method=labels.get(p["survey_note"]["peer_method"], p["survey_note"]["peer_method"]))}</p>')
@@ -554,18 +583,26 @@ def profile_html(p: dict, w: dict, area_slugs: dict[str, str] | None = None,
     om = p["ombudsman"]
     os_ = [f'<h3 id="ombudsman">{esc(w["ombudsman"]["heading"])}</h3>']
     if om["reports"]:
+        t = w["ombudsman"]
         for r in om["reports"]:
-            os_.append("<p>" + fill(w["ombudsman"]["report"], period=r["period"], published_name=r["name"],
-                                    findings=f'{r.get("findings_in_jurisdiction", 0):,.0f}',
-                                    rate=f'{100 * r.get("maladministration_rate", 0):.0f}%'))
+            os_.append("<p>")
+            # a report on a company in the landlord's group, not the landlord itself: say why it is on this page
+            if r.get("_landlord") and r["_landlord"] != p["id"]:
+                os_.append(fill(t["part"], published_name=r["name"], name=name) + " ")
+            findings = r.get("findings_in_jurisdiction", 0)
+            os_.append(fill(t["report"], period=year(r["period"]), published_name=r["name"],
+                            findings=f'{findings:,.0f}', rate=f'{100 * r.get("maladministration_rate", 0):.0f}%'))
             if r.get("compensation"):
-                os_.append(" " + fill(w["ombudsman"]["compensation"], amount=f'£{r["compensation"]:,.0f}'))
+                os_.append(" " + fill(t["compensation"], amount=f'£{r["compensation"]:,.0f}'))
             if r.get("severe_maladministration"):
-                os_.append(" " + fill(w["ombudsman"]["severe"], severe=f'{r["severe_maladministration"]:,.0f}'))
+                severe = r["severe_maladministration"]
+                os_.append(" " + fill(t["severe_one" if severe == 1 else "severe"], severe=f'{severe:,.0f}'))
+            if findings < t["small_under"]:
+                os_.append(" " + esc(t["small"]))
             os_.append("</p>")
-        os_.append(f'<p class="src">{esc(w["ombudsman"]["change"])}</p>')
+        os_.append(f'<p class="src">{esc(t["change"])}</p>')
     elif om["period"]:
-        os_.append(f'<p>{fill(w["ombudsman"]["no_report"], name=name, period=om["period"])}</p>')
+        os_.append(f'<p>{fill(w["ombudsman"]["no_report"], name=name, period=year(om["period"]))}</p>')
     card.append("<section>" + "".join(os_) + src.ref(*[r["_source"] for r in om["reports"]]) + slot("ombudsman")
                 + "</section>")
 
@@ -610,7 +647,7 @@ def profile_html(p: dict, w: dict, area_slugs: dict[str, str] | None = None,
                    f'<tbody>{"".join(rows)}</tbody></table></div>{src.ref(b.get("source", ""))}')
 
     if om["earlier"]:
-        rows = "".join(f'<tr><td>{esc(r["period"])}</td><td>{esc(r["name"])}</td><td class="n">{r.get("findings_in_jurisdiction", 0):,.0f}</td>'
+        rows = "".join(f'<tr><td>{esc(year(r["period"]))}</td><td>{esc(r["name"])}</td><td class="n">{r.get("findings_in_jurisdiction", 0):,.0f}</td>'
                        f'<td class="n">{100 * r.get("maladministration_rate", 0):.0f}%</td></tr>' for r in om["earlier"])
         out.append(f'<h2 id="earlier">Earlier Ombudsman figures</h2><p>{esc(w["ombudsman"]["change"])}</p>'
                    f'<div class="scroll" tabindex="0" role="region" aria-labelledby="earlier"><table><thead><tr>'

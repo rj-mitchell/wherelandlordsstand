@@ -355,12 +355,12 @@ def test_a_landlords_description_is_made_from_the_figures_its_page_shows():
     w = load_toml("wording.toml")
     assert profile_description(_profile(), w) == (
         "Grade C1 (March 2026). Tenant survey 2025/26: 65.5% satisfied, bottom quarter of similar landlords. "
-        "Ombudsman found fault in 59% of 316 findings (2025-26).")
+        "Ombudsman found fault in 59% of 316 findings (2025/26).")
     group = _profile(grade={"grade": "C2", "date": "2025-07-01", "by": "G1", "by_name": "Example Group"},
                      bands={"period": "2025/26", "peer": None, "headline": {"band": None}, "pillars": []},
                      ombudsman={"period": "2025-26", "reports": []})
     assert profile_description(group, w) == ("Its group’s grade: C2 (July 2025). No tenant survey results for 2025/26. "
-                                             "No Ombudsman report for 2025-26.")
+                                             "No Ombudsman report for 2025/26.")
     nothing = _profile(grade={}, bands={}, ombudsman={"period": "", "reports": []})
     assert profile_description(nothing, w).startswith("Example Housing: grade, tenant satisfaction")
     merged = _profile(status="merged", successor={"name": "A Much Longer Named Housing Group", "date": "2025-04-01"})
@@ -390,7 +390,7 @@ def test_titles_say_what_the_page_is_and_keep_the_sites_name_where_it_fits():
     html = profile_html(p, w)
     assert "<title>Example Housing: tenant satisfaction and complaints</title>" in html             # 74 with the name
     assert ('<meta name="description" content="Grade C1 (March 2026). Tenant survey 2025/26: 65.5% satisfied, bottom '
-            'quarter of similar landlords. Ombudsman found fault in 59% of 316 findings (2025-26).">') in html
+            'quarter of similar landlords. Ombudsman found fault in 59% of 316 findings (2025/26).">') in html
     assert titled("Abri Group: tenant satisfaction and complaints", w).endswith(" | Where Landlords Stand")
 
 
@@ -534,3 +534,62 @@ def test_the_rights_page_shows_when_each_section_was_checked_but_not_when_it_is_
         assert f"<dd>{nice_date(sec['checked'])}</dd>" in html
         if sec["recheck"] != sec["checked"]:
             assert nice_date(sec["recheck"]) not in html
+
+
+def _page_profile(**over):
+    """A whole landlord's page's worth of fields, for profile_html."""
+    p = _profile(also_known_as=[], sources=[], homes=None, regulator_notes=[], survey_note=None, safety=None,
+                 areas=[], formerly=[], reporting=None, **over)
+    p["bands"] |= {"other": [], "source": ""}
+    p["ombudsman"].setdefault("earlier", [])
+    return p
+
+
+def test_the_ombudsman_section_counts_in_good_english_and_says_why_a_groups_company_is_there():
+    """One severe failing is "was a severe failing"; a report on a company in the landlord's group says the company is
+    part of the landlord; a small number of findings is called small; years are written 2025/26, as the regulator's
+    are, though the Ombudsman's files say 2025-26 (the UX audit, 3 December 2026)."""
+    from landlords.config import load_toml
+    from landlords.site import profile_html
+
+    w = load_toml("wording.toml")
+    reports = [{"period": "2025-26", "name": "Example Housing", "_landlord": "L1", "_source": "",
+                "findings_in_jurisdiction": 690, "maladministration_rate": 0.56, "severe_maladministration": 18},
+               {"period": "2025-26", "name": "Little Homes", "_landlord": "L2", "_source": "",
+                "findings_in_jurisdiction": 20, "maladministration_rate": 0.95, "severe_maladministration": 1}]
+    html = profile_html(_page_profile(ombudsman={"period": "2025-26", "reports": reports,
+                                                 "earlier": [{**reports[0], "period": "2024-25"}]}), w)
+    assert "18 of the findings were severe failings." in html and "1 of the findings was a severe failing." in html
+    assert "1 of the findings were" not in html
+    assert "Little Homes is part of Example Housing. In 2025/26, the Housing Ombudsman looked at complaints about Little Homes." in html
+    assert html.count("is part of") == 1                                     # not for the landlord's own report
+    assert html.count(w["ombudsman"]["small"]) == 1                          # 20 findings, not 690
+    assert "2025-26" not in html and "2024-25" not in html and "<td>2024/25</td>" in html
+    none = profile_html(_page_profile(ombudsman={"period": "2025-26", "reports": []}), w)
+    assert "did not publish figures for Example Housing for 2025/26." in none
+
+
+def test_the_regulators_notes_are_quoted_as_written_and_its_short_names_explained():
+    from landlords.config import load_toml
+    from landlords.site import regulator_note
+
+    w = load_toml("wording.toml")
+    text = regulator_note("Landlord has included repairs for units that are not LCRA or LCHO. Will will use this.", w)
+    assert text.startswith("The regulator says: “Landlord has included repairs for units that are not LCRA or LCHO. "
+                           "Will will use this.” LCRA means ")
+    assert "LCHO means low-cost home ownership" in text and "RP01" not in text
+    assert regulator_note("Metric RP01 has been removed.", w).endswith("Decent Homes Standard.")
+    assert regulator_note("Nothing to explain.", w) == "The regulator says: “Nothing to explain.”"
+
+
+def test_a_sources_title_loses_the_publishers_file_type_and_the_list_gives_it_once_with_the_size():
+    from landlords.config import load_toml
+    from landlords.site import Sources, file_size, file_title
+
+    assert file_title("Landlords performance data tables ( xlsx ) ( xlsx, 0.4 MB)") == "Landlords performance data tables"
+    assert file_title("List of registered providers – 18 November 2026") == "List of registered providers – 18 November 2026"
+    assert (file_size(1), file_size(416678), file_size(12517 * 1024)) == ("1 KB", "407 KB", "12.2 MB")
+    html = Sources([{"sha": "a", "publisher": "Housing Ombudsman Service", "title": "Tables ( xlsx ) ( xlsx, 0.4 MB)",
+                     "period": "2025-26", "file": "a.xlsx", "bytes": 416678, "fetched_at": "2026-12-03T10:00:00"}]
+                   ).html(load_toml("wording.toml"))
+    assert ">Tables</a> (2025/26). <a " in html and "</a> (XLSX, 407 KB), downloaded 3 December 2026." in html

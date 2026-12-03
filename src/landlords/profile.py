@@ -170,6 +170,8 @@ def ombudsman_for(data: Data, lid: str) -> dict:
     for r in rows:
         reports[(r["period"], r["name_published"])][r["measure"]] = r["value"]
         reports[(r["period"], r["name_published"])]["_source"] = r["source_file"]
+        # the company the report is about: this landlord, or a company in its group (then the page says so)
+        reports[(r["period"], r["name_published"])]["_landlord"] = r["landlord_id"]
     out = {"period": latest, "reports": [], "earlier": []}
     for (period, name), m in sorted(reports.items()):
         entry = {"period": period, "name": name, **m}

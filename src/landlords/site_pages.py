@@ -21,6 +21,8 @@ from landlords.site import (
     breadcrumbs,
     charity,
     esc,
+    file_size,
+    file_title,
     fill,
     fill_html,
     first_fit,
@@ -31,6 +33,7 @@ from landlords.site import (
     site_url,
     stack_table,
     titled,
+    year,
 )
 from landlords.statements import slot
 
@@ -220,7 +223,7 @@ def landlord_json(p: dict, w: dict) -> dict:
     om_latest = None
     if om:
         r = om[0]
-        om_latest = {"period": r["period"], "findings": f'{r.get("findings_in_jurisdiction", 0):,.0f}',
+        om_latest = {"period": year(r["period"]), "findings": f'{r.get("findings_in_jurisdiction", 0):,.0f}',
                      "at_fault": f'{100 * r.get("maladministration_rate", 0):.0f}%'}
     return {
         "name": p["name"], "slug": p["slug"], "type": w["types"].get(p["type"], p["type"]),
@@ -269,7 +272,7 @@ def downloads(settings: Settings, profiles: list[dict], out: Path, w: dict) -> l
 
     def attr(sha: str) -> dict:
         s = sources.get(sha, {})
-        return {"source_publisher": s.get("publisher", ""), "source_title": s.get("title", ""),
+        return {"source_publisher": s.get("publisher", ""), "source_title": file_title(s.get("title", "")),
                 "source_url": s.get("url", ""), "licence": s.get("licence", "")}
 
     files = []
@@ -346,7 +349,7 @@ def dataset(files: list[tuple[str, str, int]], w: dict) -> dict:
 def downloads_html(files: list[tuple[str, str, int]], w: dict) -> str:
     t = w["downloads"]
     items = "".join(f'<li><a href="{esc(n)}" data-wts-conversion="download">{esc(n)}</a> <span class="hint">({c:,} rows, '
-                    f'{len(text.encode()) // 1024 + 1} KB)</span>: {esc(t["files"].get(n, ""))}</li>'
+                    f'{file_size(len(text.encode()))})</span>: {esc(t["files"].get(n, ""))}</li>'
                     for n, text, c in files)
     body = (f"<h1>{esc(t['heading'])}</h1><p>{esc(t['intro'])}</p><ul class=\"list\">{items}</ul>"
             f"<h2>{esc(t['attribution_heading'])}</h2>" + "".join(f"<p>{esc(x)}</p>" for x in t["attribution"]))

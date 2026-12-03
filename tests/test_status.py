@@ -53,7 +53,7 @@ def test_the_status_page_says_how_up_to_date_the_pages_are(staged, tmp_path):
     assert "The site last looked for new files on 5 November 2026." in text
     assert "could not look for new files from: Homes each landlord owns" in text
     assert "TSM 2025/26 full data (2025/26) 1 October 2026 2 November 2026" in text   # the latest year's file
-    assert "Landlord tables (2025-26) 2 October 2026 not yet" in text               # without "( xlsx, 0.4 MB)"
+    assert "Landlord tables (2025/26) 2 October 2026 not yet" in text               # without "( xlsx, 0.4 MB)"
     assert "waiting" not in text                     # pages built by hand know nothing of approvals
     html = (out / "status" / "index.html").read_text()
     assert "<script" not in re.sub(r'<script type="application/ld\+json">.*?</script>', "", html) and 'href="../about/">About</a>' in html

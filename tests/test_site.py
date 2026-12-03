@@ -517,3 +517,20 @@ def test_the_about_terms_press_and_privacy_pages_say_what_the_owner_decided(sett
         assert "legitimate interests" in basis and t["updated"].startswith("Last updated 2 December 2026")
     assert "your consent" in dict((s[0], s[1]) for s in w["privacy_measurement"]["sections"])["Legal basis"]
     assert "<h2>Legal basis</h2>" in privacy_html(w)
+
+
+def test_the_rights_page_shows_when_each_section_was_checked_but_not_when_it_is_due_again():
+    """The date to check a section again is for the owner (`landlords check`, the weekly email): once it has passed,
+    it would make the advice look neglected (docs/DECISIONS.md, 26)."""
+    from landlords.config import load_toml
+    from landlords.site import nice_date
+    from landlords.site_pages import rights_html
+
+    html = rights_html(load_toml("wording.toml"))
+    sections = load_toml("rights.toml")["section"]
+    assert html.count("<dt>Checked</dt>") == len(sections)
+    assert "checked again" not in html.lower()
+    for sec in sections:
+        assert f"<dd>{nice_date(sec['checked'])}</dd>" in html
+        if sec["recheck"] != sec["checked"]:
+            assert nice_date(sec["recheck"]) not in html

@@ -398,7 +398,9 @@ nightly check reports this site as not set up.
 
 ## The rights page
 
-Every section of `config/rights.toml` has a `recheck` date; `landlords check` warns once one has passed. The
-Ombudsman's complaints section is due weekly while its IT incident lasts (reported October 2026). Awaab's Law is due
-on 1 December 2026, to confirm that the regulations for its second phase were made and are in force (on 6 November
-2026 they were still a draft). The section on STAIRs (the social tenant access to information requirements) is due by 1 March 2027.
+Every section of `config/rights.toml` has a `recheck` date; `landlords check` warns once one has passed, and the
+weekly email lists it. The page shows only the day each section was checked, never the `recheck` date
+(docs/DECISIONS.md, 26). The Ombudsman's complaints section is due by the end of 2026 while its IT incident lasts
+(reported October 2026). Awaab's Law was checked on 3 December 2026: its second phase came into force on 30 November
+2026 (S.I. 2026/1195), and it is due on 1 March 2027 for news of the third. The section on STAIRs (the social tenant
+access to information requirements) is due by 1 March 2027.

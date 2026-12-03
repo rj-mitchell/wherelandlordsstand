@@ -529,6 +529,9 @@ def privacy_html(w: dict) -> str:
 
 
 def rights_html(w: dict) -> str:
+    """The rights page (config/rights.toml). Each section shows its sources and the day it was checked. Its date to be
+    checked again is for the owner alone (`landlords check` and the weekly email), never shown: once passed, it would
+    make the advice look neglected (docs/DECISIONS.md, 26)."""
     r = load_toml("rights.toml")
     parts = [f"<h1>{esc(r['heading'])}</h1>"] + [f"<p>{esc(x)}</p>" for x in r["intro"]]
     parts.append(f'<p class="wts-note">{esc(w["card"]["refusal"])}</p>')
@@ -541,8 +544,7 @@ def rights_html(w: dict) -> str:
         if sec.get("note"):
             parts.append(f"<p>{esc(sec['note'])}</p>")
         links = "".join(f'<dd><a href="{esc(u)}">{esc(label)}</a></dd>' for label, u in sec["sources"])
-        parts.append(f'<dl class="src"><dt>Sources</dt>{links}<dt>Checked</dt><dd>{esc(nice_date(sec["checked"]))}</dd>'
-                     f'<dt>To be checked again by</dt><dd>{esc(nice_date(sec["recheck"]))}</dd></dl>')
+        parts.append(f'<dl class="src"><dt>Sources</dt>{links}<dt>Checked</dt><dd>{esc(nice_date(sec["checked"]))}</dd></dl>')
     parts.append(f'<p class="hint">{esc(r["not_advice"])}</p>')
     return page(f"{r['heading']} | {w['site']['name']}", "".join(parts), w, depth=1, here="rights/",
                 path="rights/", description=r["description"])

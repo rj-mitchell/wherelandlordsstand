@@ -1,13 +1,16 @@
 gss,name
+E06000001,Hartlepool Borough Council
 E06000002,Middlesbrough Borough Council
 E06000003,Redcar and Cleveland Borough Council
 E06000004,Stockton-on-Tees Borough Council
 E06000005,Darlington Borough Council
 E06000006,Halton Borough Council
+E06000007,Warrington Borough Council
 E06000008,Blackburn with Darwen Borough Council
 E06000009,Blackpool Borough Council
 E06000013,North Lincolnshire Council
 E06000014,City of York Council
+E06000015,Derby City Council
 E06000016,Leicester City Council
 E06000017,Rutland County Council
 E06000018,Nottingham City Council
@@ -55,6 +58,7 @@ E06000064,Westmorland and Furness Council
 E06000065,North Yorkshire Council
 E06000066,Somerset Council
 E07000008,Cambridge City Council
+E07000009,East Cambridgeshire District Council
 E07000011,Huntingdonshire District Council
 E07000012,South Cambridgeshire District Council
 E07000033,Bolsover District Council
@@ -63,6 +67,7 @@ E07000035,Derbyshire Dales District Council
 E07000036,Erewash Borough Council
 E07000037,High Peak Borough Council
 E07000038,North East Derbyshire District Council
+E07000039,South Derbyshire District Council
 E07000040,East Devon District Council
 E07000041,Exeter City Council
 E07000042,Mid Devon District Council
@@ -74,9 +79,13 @@ E07000047,West Devon Borough Council
 E07000061,Eastbourne Borough Council
 E07000062,Hastings Borough Council
 E07000063,Lewes District Council
+E07000064,Rother District Council
 E07000065,Wealden District Council
 E07000066,Basildon Borough Council
+E07000067,Braintree District Council
 E07000068,Brentwood Borough Council
+E07000069,Castle Point Borough Council
+E07000071,Colchester City Council
 E07000072,Epping Forest District Council
 E07000073,Harlow District Council
 E07000074,Maldon District Council
@@ -106,6 +115,7 @@ E07000099,North Hertfordshire District Council
 E07000102,Three Rivers District Council
 E07000103,Watford Borough Council
 E07000105,Ashford Borough Council
+E07000106,Canterbury City Council
 E07000107,Dartford Borough Council
 E07000108,Dover District Council
 E07000109,Gravesham Borough Council
@@ -118,13 +128,19 @@ E07000115,Tonbridge and Malling Borough Council
 E07000116,Tunbridge Wells Borough Council
 E07000117,Burnley Borough Council
 E07000118,Chorley Borough Council
+E07000119,Fylde Borough Council
 E07000120,Hyndburn Borough Council
 E07000121,Lancaster City Council
+E07000122,Pendle Borough Council
+E07000123,Preston City Council
 E07000124,Ribble Valley Borough Council
+E07000125,Rossendale Borough Council
+E07000126,South Ribble Borough Council
 E07000127,West Lancashire Borough Council
 E07000128,Wyre Borough Council
 E07000129,Blaby District Council
 E07000130,Charnwood Borough Council
+E07000131,Harborough District Council
 E07000132,Hinckley and Bosworth Borough Council
 E07000133,Melton Borough Council
 E07000134,North West Leicestershire District Council
@@ -138,6 +154,7 @@ E07000141,South Kesteven District Council
 E07000142,West Lindsey District Council
 E07000143,Breckland District Council
 E07000144,Broadland District Council
+E07000145,Great Yarmouth Borough Council
 E07000146,Borough Council of King's Lynn and West Norfolk
 E07000147,North Norfolk District Council
 E07000148,Norwich City Council
@@ -154,6 +171,7 @@ E07000179,South Oxfordshire District Council
 E07000180,Vale of White Horse District Council
 E07000181,West Oxfordshire District Council
 E07000194,Lichfield District Council
+E07000196,South Staffordshire Council
 E07000198,Staffordshire Moorlands District Council
 E07000199,Tamworth Borough Council
 E07000200,Babergh District Council
@@ -162,6 +180,7 @@ E07000203,Mid Suffolk District Council
 E07000207,Elmbridge Borough Council
 E07000208,Epsom and Ewell Borough Council
 E07000209,Guildford Borough Council
+E07000211,Reigate and Banstead Borough Council
 E07000212,Runnymede Borough Council
 E07000213,Spelthorne Borough Council
 E07000214,Surrey Heath Borough Council
@@ -169,6 +188,7 @@ E07000215,Tandridge District Council
 E07000216,Waverley Borough Council
 E07000217,Woking Borough Council
 E07000218,North Warwickshire Borough Council
+E07000219,Nuneaton and Bedworth Borough Council
 E07000221,Stratford-on-Avon District Council
 E07000222,Warwick District Council
 E07000223,Adur District Council
@@ -176,15 +196,18 @@ E07000224,Arun District Council
 E07000225,Chichester District Council
 E07000226,Crawley Borough Council
 E07000227,Horsham District Council
+E07000228,Mid Sussex District Council
 E07000229,Worthing Borough Council
 E07000234,Bromsgrove District Council
 E07000235,Malvern Hills District Council
 E07000236,Redditch Borough Council
 E07000237,Worcester City Council
 E07000238,Wychavon District Council
+E07000240,St Albans City and District Council
 E07000241,Welwyn Hatfield Borough Council
 E07000242,East Hertfordshire District Council
 E07000243,Stevenage Borough Council
+E07000244,East Suffolk Council
 E07000245,West Suffolk Council
 E08000001,Bolton Metropolitan Borough Council
 E08000002,Bury Metropolitan Borough Council
@@ -205,8 +228,11 @@ E08000018,Rotherham Metropolitan Borough Council
 E08000021,Newcastle City Council
 E08000022,North Tyneside Council
 E08000024,Sunderland City Council
+E08000025,Birmingham City Council
 E08000026,Coventry City Council
+E08000027,Dudley Metropolitan Borough Council
 E08000028,Sandwell Metropolitan Borough Council
+E08000030,Walsall Metropolitan Borough Council
 E08000031,City of Wolverhampton Council
 E08000032,City of Bradford Metropolitan District Council
 E08000033,Calderdale Metropolitan Borough Council
@@ -246,9 +272,11 @@ E09000029,London Borough of Sutton
 E09000030,London Borough of Tower Hamlets
 E09000031,London Borough of Waltham Forest
 E09000033,City of Westminster
+E10000003,Cambridgeshire County Council
 E10000007,Derbyshire County Council
 E10000008,Devon County Council
 E10000011,East Sussex County Council
+E10000012,Essex County Council
 E10000013,Gloucestershire County Council
 E10000014,Hampshire County Council
 E10000015,Hertfordshire County Council
@@ -256,24 +284,65 @@ E10000016,Kent County Council
 E10000017,Lancashire County Council
 E10000018,Leicestershire County Council
 E10000019,Lincolnshire County Council
+E10000020,Norfolk County Council
 E10000024,Nottinghamshire County Council
 E10000028,Staffordshire County Council
+E10000029,Suffolk County Council
 E10000031,Warwickshire County Council
 E10000032,West Sussex County Council
 E10000034,Worcestershire County Council
+E12000007,Greater London Authority
+E47000001,Greater Manchester Combined Authority
+E47000002,South Yorkshire Mayoral Combined Authority
+E47000003,West Yorkshire Combined Authority
+E47000004,Liverpool City Region Combined Authority
+E47000006,Tees Valley Combined Authority
+E47000007,West Midlands Combined Authority
+E47000008,Cambridgeshire and Peterborough Combined Authority
+E47000009,West of England Combined Authority
+E47000012,York and North Yorkshire Combined Authority
+E47000013,East Midlands Combined County Authority
+E47000014,North East Combined Authority
+E47000015,Devon and Torbay Combined County Authority
+E47000016,Hull and East Yorkshire Combined Authority
+E47000017,Greater Lincolnshire Combined County Authority
+E47000018,Lancashire Combined County Authority
 N09000003,Belfast City Council
+N09000004,Causeway Coast and Glens Borough Council
 N09000005,Derry City and Strabane District Council
+N09000009,Mid Ulster District Council
+N09000010,"Newry, Mourne and Down District Council"
+N09000011,Ards and North Down Borough Council
+NEW-WEST-SURREY,West Surrey Council
 S12000006,Dumfries and Galloway Council
 S12000014,Falkirk Council
+S12000017,The Highland Council
+S12000019,Midlothian Council
+S12000020,The Moray Council
+S12000021,North Ayrshire Council
 S12000026,Scottish Borders Council
 S12000027,Shetland Islands Council
+S12000029,South Lanarkshire Council
 S12000033,Aberdeen City Council
 S12000034,Aberdeenshire Council
 S12000035,Argyll and Bute Council
 S12000036,City of Edinburgh Council
+S12000038,Renfrewshire Council
+S12000039,West Dunbartonshire Council
 S12000040,West Lothian Council
+S12000042,Dundee City Council
 S12000045,East Dunbartonshire Council
+S12000048,Perth and Kinross Council
 S12000049,Glasgow City Council
+S12000050,North Lanarkshire Council
+SA-CHESHIRE-WARRINGTON,Cheshire and Warrington Combined Authority
+SA-CJC-MID-WALES,Mid Wales Corporate Joint Committee
+SA-CJC-NORTH-WALES,North Wales Corporate Joint Committee
+SA-CJC-SOUTH-EAST-WALES,South East Wales Corporate Joint Committee
+SA-CJC-SOUTH-WEST-WALES,South West Wales Corporate Joint Committee
+SA-CUMBRIA,Cumbria Combined Authority
+SA-HAMPSHIRE-SOLENT,Hampshire and the Solent Combined County Authority
+SA-SUSSEX-BRIGHTON,Sussex and Brighton Combined County Authority
 W06000002,Gwynedd Council
 W06000003,Conwy Council
 W06000004,Denbighshire Council

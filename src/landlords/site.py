@@ -712,9 +712,8 @@ def method_html(settings: Settings, w: dict) -> str:
     groups_html = "".join(f"<li>{esc(k)}: {v}</li>" for k, v in sorted(groups.items()))
     body = f"""<h1>Methodology</h1>
 <div class="prose">
-<p>This page sets out every step. The rules are in one file, <code>config/scoring.toml</code>, and this page is made
-from it. This site is in alpha, which means it is still being tested. A housing data expert has not checked the
-method yet.</p>
+<p>This page sets out every step. This site is in alpha, which means it is still being tested. A housing data expert
+has not checked the method yet.</p>
 <h2>1. Similar landlords</h2>
 <p>We compare each landlord only with landlords of the same type (councils, or housing associations) and a similar
 size: {esc(", ".join(f"{e:,}" for e in r["peer_groups"]["size_bands"]))} homes are where the sizes change. Size is the number
@@ -750,6 +749,8 @@ share of homes that had each check.</p>
 <p>The Regulator of Social Housing’s Tenant Satisfaction Measures, regulatory judgements and statistical returns,
 and the Housing Ombudsman’s tables of landlords with performance reports. Every figure on a landlord’s page links to
 its file.</p>
+<p>The rules on this page are in one file of the site’s published code, <code>config/scoring.toml</code>, and this page
+is made from it.</p>
 <h2>{esc(w["method"]["sister_heading"])}</h2>
 <p>{rich(w["method"]["sister"])}</p>
 </div>"""

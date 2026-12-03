@@ -647,3 +647,19 @@ def test_a_landlords_page_offers_to_compare_it_at_the_top_and_lists_every_area()
     assert "<details class=\"more\"><summary>Show 3 more areas</summary>" in html
     assert all(f"Area {i}" in html for i in range(15))
 
+
+def test_the_pages_say_what_they_hold_first_and_keep_the_familys_words():
+    """The UX audit of 3 December 2026: Accessibility and Press open with a lede; Methodology's lede no longer names a
+    file of code; "If you're named" uses the family's words for the unfair route."""
+    from landlords.config import load_toml
+
+    pages = load_toml("pages.toml")
+    assert pages["accessibility"]["short"] and pages["press"]["short"]
+    routes = next(s for s in pages["named"]["section"] if s["id"] == "routes")["routes"]
+    assert [r[2] for r in routes] == ["Tell us what is wrong", "Tell us what’s unfair", "Write a statement"]
+    import inspect
+
+    from landlords.site import method_html
+
+    lede = inspect.getsource(method_html).split("<h1>Methodology</h1>")[1].split("</p>")[0]
+    assert "This page sets out every step." in lede and "scoring.toml" not in lede

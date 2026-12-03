@@ -345,3 +345,43 @@ each still "Last updated 2 December 2026":
 
 tests/test_privacy.py checks the notices and the retention; tests/test_measure.py now allows "Google" on the live
 notice only in its two sentences about email.
+
+## 26. The UX audit of 3 December 2026
+
+The owner had the family's sites audited for ease of use, and asked for the audit's points to be taken unless there
+was a compelling reason not to (3 December 2026). Taken here:
+
+- The rights page shows the day each section was checked, but no longer the date it is due to be checked again: once
+  passed, that date made the advice look neglected. The date stays in `config/rights.toml` for `landlords check` and
+  the weekly email. Awaab's Law now says phase 2 is in force (since 30 November 2026, S.I. 2026/1195).
+- The Ombudsman's figures: "1 of the findings was a severe failing"; a report on a company in the landlord's group
+  says first that the company is part of the landlord; fewer than 30 findings are called a small number whose share
+  found at fault can change a lot from year to year (`small_under` in `config/wording.toml`, a threshold set here that
+  the owner may change); years are written 2025/26 throughout, as the regulator writes them.
+- The regulator's notes are quoted as it wrote them, and the short names in them (LCRA, LCHO, TSM, RP01, RP02)
+  explained. A source's title loses the doubled file type the Ombudsman's page adds, and its file link gives the
+  type and size once; the data page gives sizes over a megabyte in MB.
+- Where Councils Stand's list of councils was refreshed, so Birmingham's area page links there again.
+- Links to each letter above the list of landlords and the list of areas (now under their letters); the search hint
+  says the site covers social landlords in England with 1,000 or more homes; an area's landlords with fewer than 10
+  homes there in a second table that opens from a line; a line explaining the dash; "across England" in the note on
+  the 1,000 homes.
+- A landlord's page: "Compare with another landlord" under its name, and every area, the rest opening from "Show N
+  more areas". The compare page suggests where to start when nobody is picked.
+- Accessibility and Press open with a lede; Methodology's opening no longer names a file of code; "Tell us what’s
+  unfair" on "If you're named"; four display names with "of", "and" and "upon" in small letters.
+
+Not taken, and why:
+
+- An England-wide share of findings at fault beside each landlord's: the Ombudsman's tables publish no national
+  figure, and adding up their rows would give a figure of our own, for the landlords with 5 or more findings only
+  (10: only the Ombudsman's own published figures are shown).
+- "| Where Landlords Stand" at the end of every landlord's and area's title: 19 keeps the site's name only where the
+  title stays within 70 characters.
+- Tidier names from the publishers' files ("Bristol, City of", "St. Helens", straight apostrophes in landlords'
+  names): 22 leaves them as published. Only the site's own display names were changed.
+- The spam trap on the report and statement forms was already hidden: off screen, `aria-hidden="true"`,
+  `tabindex="-1"` and `autocomplete="off"`. A text capture of the page includes it; a screen reader doesn't.
+- A live filter on the list of areas, and a councils and housing associations filter on the home page: each needs a
+  script on a page that otherwise loads none (README, "Content pages load no scripts"). The links to each letter do
+  the same job without one. For the owner.

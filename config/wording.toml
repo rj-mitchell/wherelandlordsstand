@@ -38,6 +38,8 @@ homes = "Rents out about {homes} homes in England."
 homes_note = "This is the number of tenants in rented homes it counted for its {period} tenant survey."
 merged = "{name} joined {successor} on {date}. These figures are from before then."
 compare = "Compare with other landlords"
+# After the landlord's type, under its name: the compare page with this landlord already picked
+compare_top = "Compare with another landlord"
 
 [profile]
 # A landlord's page in search results: its title, and a description made from the figures the page shows, as many of
@@ -143,7 +145,8 @@ not_published = "{label}: no figure published"
 [areas]
 heading = "Homes by council area"
 intro = "Homes it owns in each council area, 31 March 2026. We added up the figures for each company in the group."
-more = "and {count} more areas"
+# opens the list of the other areas, under the 12 with most homes
+more = "Show {count} more areas"
 council = "{name} is a council. Its homes are in its own area."
 # {area} becomes a link to the area's page
 council_area = "See every landlord we cover that owns homes in {area}."
@@ -157,7 +160,7 @@ heading = "Find a landlord"
 intro = "Look up a social landlord named on a home you could bid for, and see what the Regulator of Social Housing and the Housing Ombudsman publish about it."
 label = "Landlord’s name"
 placeholder = "For example, Clarion or Leeds City Council"
-hint = "You can use the name on the advert, a short name or an old name."
+hint = "We cover social landlords in England with 1,000 or more homes. You can use the name on the advert, a short name or an old name."
 # After the hint, in the same line: a search that finds nothing is kept for 90 days ([privacy], "Searches")
 personal = "Please don’t type personal details, such as your own name or address."
 noscript = "Search needs JavaScript. Without it, use the list of all landlords below."
@@ -180,6 +183,8 @@ found_none = "No landlord has that name"
 found_small = "That landlord is too small for this site to cover"
 found_unlisted = "This site doesn’t have a page for that landlord"
 all = "All landlords"
+# The name of the row of links to each letter of the list of all landlords, for screen readers
+letters = "All landlords from A to Z"
 count = "{count} social landlords in England with 1,000 or more homes."
 
 [area]
@@ -193,14 +198,22 @@ description_one = "1 social landlord we cover owns rented homes in {area}: {top}
 description_none = "No social landlord we cover owns rented homes in {area}."
 description_more = "See each one’s grade and tenant satisfaction."
 description_more_one = "See its grade and tenant satisfaction."
+# The name of the row of links to each letter of the list of areas, for screen readers
+letters = "Council areas from A to Z"
 index_intro = "Pick the council area where the home is. Each page lists the landlords we cover that own homes there, with the number of homes they own there."
 intro = "{count} landlords we cover own homes in this area."
 landlord = "Landlord"
 homes = "Homes here"
 grade = "Grade"
 overall = "Satisfaction"
-notes = "Homes here: rented homes each landlord owns in this area on 31 March 2026, from the regulator’s stock data. For a group, we added up the figures for its companies. Landlords with fewer than 1,000 homes are not listed. Each landlord’s overall satisfaction is compared with its own group of similar landlords, which may differ from the groups of the others on this page."
+notes = "Homes here: rented homes each landlord owns in this area on 31 March 2026, from the regulator’s stock data. For a group, we added up the figures for its companies. Landlords with fewer than 1,000 homes across England are not listed, so some landlords here own only a few homes in this area. Each landlord’s overall satisfaction is compared with its own group of similar landlords, which may differ from the groups of the others on this page."
 council_note = "A council’s homes are counted in its own area."
+# Under the table, when a grade or a satisfaction band is missing
+dash = "A dash (–) means the regulator has not graded that landlord yet, or there are no tenant survey results to compare."
+# Landlords with fewer than `few_under` homes in the area are listed in a second table that opens from this line
+few_under = 10
+few = "{count} more landlords own fewer than {few} homes in {area}"
+few_one = "1 more landlord owns fewer than {few} homes in {area}"
 # A link to the council's page on Where Councils Stand, where that site covers it (src/landlords/sisters.py).
 council_link = "See what {council} has discussed and decided in its meetings, on Where Councils Stand."
 
@@ -210,7 +223,7 @@ intro = "Pick up to three landlords to see side by side."
 add = "Add a landlord"
 remove = "Remove"
 measure = "What is compared"
-empty = "No landlords picked yet."
+empty = "No landlords picked yet. Start with the landlord you are looking at, then add one or two others with homes in the same area. Each landlord’s page also has a link to compare it."
 type = "Type"
 homes = "Rented homes"
 grade = "Regulator’s grade"

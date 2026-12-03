@@ -98,12 +98,28 @@ def search_facts(settings: Settings) -> tuple[dict[str, str], set[str]]:
     return parents, small
 
 
+def by_letter(items: list, name) -> dict[str, list]:
+    """Items under the first letter of their name (``name(item)``), leaving out a leading "The", in A to Z order."""
+    out: dict[str, list] = {}
+    for x in sorted(items, key=lambda x: name(x).lower().removeprefix("the ")):
+        letter = name(x).lower().removeprefix("the ")[:1].upper()
+        out.setdefault(letter if letter.isalpha() else "#", []).append(x)
+    return out
+
+
+def letter_id(letter: str) -> str:
+    return "letter-" + ("0" if letter == "#" else letter.lower())
+
+
+def letters_nav(letters, label: str) -> str:
+    """Links to each letter's list, A to Z, at the top of a long list."""
+    items = "".join(f'<li><a href="#{letter_id(x)}">{esc(x)}</a></li>' for x in letters)
+    return f'<nav class="letters" aria-label="{esc(label)}"><ul class="contents">{items}</ul></nav>'
+
+
 def index_html(profiles: list[dict], w: dict) -> str:
     s = w["search"]
-    by_letter: dict[str, list] = {}
-    for p in sorted(profiles, key=lambda p: p["name"].lower().removeprefix("the ")):
-        letter = p["name"].lower().removeprefix("the ")[:1].upper()
-        by_letter.setdefault(letter if letter.isalpha() else "#", []).append(p)
+    letters = by_letter(profiles, lambda p: p["name"])
     text = json.dumps({"areas": s["areas_link"],
                        **{k: s[k] for k in ("none", "small", "unlisted", "unlisted_areas", "part", "group", "found_one",
                                             "found", "found_none", "found_small", "found_unlisted")}})
@@ -118,10 +134,11 @@ def index_html(profiles: list[dict], w: dict) -> str:
              f'<noscript><p>{esc(s["noscript"])}</p></noscript></div>',
              f'<div class="wts-panel lead-side"><p><a href="areas/">{esc(s["areas_link"])}</a></p>'
              f'<p>{esc(s["areas_note"])}</p><p>{esc(w["card"]["refusal"])}</p></div></div>',
-             f"<h2>{esc(s['all'])}</h2><p>{fill(s['count'], count=len(profiles))}</p>"]
-    for letter, ps in by_letter.items():
+             f"<h2>{esc(s['all'])}</h2><p>{fill(s['count'], count=len(profiles))}</p>",
+             letters_nav(letters, s["letters"]) if letters else ""]
+    for letter, ps in letters.items():
         items = "".join(f'<li><a href="landlords/{esc(p["slug"])}/">{esc(p["name"])}</a></li>' for p in ps)
-        parts.append(f'<h3>{esc(letter)}</h3><ul class="az">{items}</ul>')
+        parts.append(f'<h3 id="{letter_id(letter)}">{esc(letter)}</h3><ul class="az">{items}</ul>')
     # the site itself and its publisher, for search engines, are the kit's block on every page (publisher.html)
     return page(w["site"]["home_title"], "".join(parts), w, depth=0, scripts=("search.js",), here="",
                 path="", description=w["site"]["tagline"])
@@ -176,22 +193,41 @@ def area_html(a: dict, w: dict, sources: dict) -> str:
 
     t = w["area"]
     src = Sources([{"sha": s, **sources.get(s, {})} for s in sorted(a["sources"])])
-    rows = []
-    for p, homes, basis in a["landlords"]:
+    dash = False
+
+    def row(p: dict, homes: float, basis: str) -> str:
+        nonlocal dash
         g = p["grade"].get("grade") or "–"
         b = p["bands"].get("headline", {}) if p["bands"] else {}
-        rows.append(f'<tr role="row"><td role="cell"><a href="../../landlords/{esc(p["slug"])}/">{esc(p["name"])}</a>'
-                    f'{" *" if basis == "council total" else ""}</td>'
-                    f'<td role="cell" class="n" data-label="{esc(t["homes"])}">{homes:,.0f}</td>'
-                    f'<td role="cell" data-label="{esc(t["grade"])}">{esc(g)}</td>'
-                    f'<td role="cell" data-label="{esc(t["overall"])}">{esc(band_name(b.get("band")) or "–")}</td></tr>')
+        band = band_name(b.get("band")) or "–"
+        dash = dash or "–" in (g, band)
+        return (f'<tr role="row"><td role="cell"><a href="../../landlords/{esc(p["slug"])}/">{esc(p["name"])}</a>'
+                f'{" *" if basis == "council total" else ""}</td>'
+                f'<td role="cell" class="n" data-label="{esc(t["homes"])}">{homes:,.0f}</td>'
+                f'<td role="cell" data-label="{esc(t["grade"])}">{esc(g)}</td>'
+                f'<td role="cell" data-label="{esc(t["overall"])}">{esc(band)}</td></tr>')
+
+    heads = [t["landlord"], t["homes"], t["grade"], t["overall"]]
+    # Landlords with only a few homes here are in a second table, closed until opened, under the main one (where there
+    # is a main one): they are listed, but don't fill the page
+    few = [x for x in a["landlords"] if x[1] < t["few_under"]]
+    many = [x for x in a["landlords"] if x[1] >= t["few_under"]]
+    if not many:
+        many, few = few, []
+    rows = [row(*x) for x in many]
     # On a phone each row is drawn as a block, each figure under its heading (stack_table)
     body = (f"<h1 id=\"area\">{esc(a['name'])}</h1><p>{fill(t['intro'], count=len(a['landlords']))}</p>"
             f'<div class="scroll" tabindex="0" role="region" aria-labelledby="area">'
-            + stack_table([t["landlord"], t["homes"], t["grade"], t["overall"]], rows, numeric=(1,)) + "</div>"
-            + f'<p class="hint">{esc(t["notes"])}</p>'
-            + (f'<p class="hint">* {esc(t["council_note"])}</p>' if any(x[2] == "council total" for x in a["landlords"]) else "")
-            + f'<p class="wts-note">{esc(w["card"]["refusal"])}</p>' + src.ref(*a["sources"])
+            + stack_table(heads, rows, numeric=(1,)) + "</div>")
+    if few:
+        summary = fill(t["few_one"] if len(few) == 1 else t["few"], count=len(few), few=t["few_under"], area=a["name"])
+        body += (f'<details class="few"><summary id="few">{summary}</summary>'
+                 f'<div class="scroll" tabindex="0" role="region" aria-labelledby="few">'
+                 + stack_table(heads, [row(*x) for x in few], numeric=(1,)) + "</div></details>")
+    body += (f'<p class="hint">{esc(t["notes"])}</p>'
+             + (f'<p class="hint">{esc(t["dash"])}</p>' if dash else "")
+             + (f'<p class="hint">* {esc(t["council_note"])}</p>' if any(x[2] == "council total" for x in a["landlords"]) else "")
+             + f'<p class="wts-note">{esc(w["card"]["refusal"])}</p>' + src.ref(*a["sources"])
             + f'<p><a href="../../named/">{esc(w["corrections"]["named_link"])}</a></p>'
             # statements from landlords about this page, in their own words (src/landlords/statements.py)
             + slot("page")
@@ -204,11 +240,16 @@ def area_html(a: dict, w: dict, sources: dict) -> str:
 
 
 def areas_index_html(areas: dict[str, dict], w: dict) -> str:
+    """Every council area, under its first letter, with links to each letter at the top."""
     t = w["area"]
-    items = "".join(f'<li><a href="{esc(a["slug"])}/">{esc(a["name"])}</a> '
-                    f'<span class="hint">({len(a["landlords"])})</span></li>'
-                    for a in sorted(areas.values(), key=lambda a: a["name"]))
-    body = f"<h1>{esc(t['heading'])}</h1><p class=\"prose\">{esc(t['index_intro'])}</p><ul class=\"az\">{items}</ul>"
+    letters = by_letter(list(areas.values()), lambda a: a["name"])
+    body = [f"<h1>{esc(t['heading'])}</h1><p class=\"prose\">{esc(t['index_intro'])}</p>",
+            letters_nav(letters, t["letters"]) if letters else ""]
+    for letter, xs in letters.items():
+        items = "".join(f'<li><a href="{esc(a["slug"])}/">{esc(a["name"])}</a> '
+                        f'<span class="hint">({len(a["landlords"])})</span></li>' for a in xs)
+        body.append(f'<h2 id="{letter_id(letter)}">{esc(letter)}</h2><ul class="az short">{items}</ul>')
+    body = "".join(body)
     return page(f"{t['heading']} | {w['site']['name']}", body, w, depth=1, here="areas/", path="areas/",
                 description=t["index_intro"])
 

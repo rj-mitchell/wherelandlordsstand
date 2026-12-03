@@ -262,6 +262,7 @@ def test_the_search_box_asks_for_no_personal_details():
 
     w = load_toml("wording.toml")
     html = index_html([{"name": "Example Housing", "slug": "example-housing"}], w)
-    assert ('<p class="wts-hint" id="q-hint">You can use the name on the advert, a short name or an old name. '
+    assert ('<p class="wts-hint" id="q-hint">We cover social landlords in England with 1,000 or more homes. You can use '
+            "the name on the advert, a short name or an old name. "
             "Please don’t type personal details, such as your own name or address.</p>") in html
     assert 'aria-describedby="q-hint"' in html

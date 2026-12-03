@@ -35,11 +35,15 @@ dl.src dd a{display:inline-block;min-block-size:var(--wts-target-min);padding-bl
 ul.az{list-style:none;padding:0;columns:4 13rem;column-gap:2rem;max-inline-size:none}
 ul.az li{padding-block:.15rem;break-inside:avoid}
 /* A to Z: each letter in a narrow column beside its landlords, like an index, not a heading over them */
-main>h3:has(+ul.az){float:left;clear:left;inline-size:2.25rem;margin:0;padding-block-start:.15rem;line-height:1.65rem}
-h3+ul.az{margin-block:0 1.5rem}
+main>:is(h2,h3):has(+ul.az){float:left;clear:left;inline-size:2.25rem;margin:0;padding-block-start:.15rem;
+line-height:1.65rem;font-size:var(--wts-h3)}
+:is(h2,h3)+ul.az{margin-block:0 1.5rem}
+/* the links to each letter above a long list */
+nav.letters ul.contents{gap:0 1.1rem;margin-block-end:1.25rem}
+nav.letters a{min-inline-size:1.5rem;justify-content:center}
 /* council areas: short names, so two columns even on a phone */
-.prose+ul.az{columns:4 9.5rem}
-@media (max-width:40rem){.prose+ul.az{columns:2;column-gap:1.25rem}}
+ul.az.short{columns:4 9.5rem}
+@media (max-width:40rem){ul.az.short{columns:2;column-gap:1.25rem}}
 
 /* Forms: the kit's fields (wts-label, wts-hint, wts-field), one under another, and its radio buttons, each with its
    hint under its words */
@@ -100,6 +104,17 @@ th[scope=colgroup]{font-family:var(--wts-serif);font-size:1.05rem;padding-block-
 td.n,th.n{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
 .scroll{overflow-x:auto;overscroll-behavior-x:contain}.scroll:focus-visible{outline-offset:4px}.cmp th{min-width:8rem}
 ol.sources{font-size:.95rem;padding-inline-start:1.3rem}ol.sources li{margin:.45rem 0;overflow-wrap:anywhere}
+/* lists and tables that open from a line under the main one: the rest of a landlord's areas, an area's landlords
+   with only a few homes there */
+details.more,details.few{margin-block:.5rem 1rem}
+:is(details.more,details.few)>summary{cursor:pointer;color:var(--link);text-decoration:underline;
+text-underline-offset:.15em;min-block-size:var(--wts-target-min);display:list-item;padding-block:.6rem}
+/* an area's two tables of landlords keep the same columns, one under the other */
+@media (width > 30rem){
+main:has(>#area) .stack :is(th,td):nth-child(2){inline-size:7.5rem}
+main:has(>#area) .stack :is(th,td):nth-child(3){inline-size:5rem}
+main:has(>#area) .stack :is(th,td):nth-child(4){inline-size:10rem}
+}
 .sister a{display:inline-flex;align-items:center;gap:.6rem}.sister .wts-spine{height:1.9em;width:auto}
 
 /* Phones: tables that fit */

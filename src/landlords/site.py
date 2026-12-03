@@ -511,7 +511,8 @@ def profile_html(p: dict, w: dict, area_slugs: dict[str, str] | None = None,
     sub = [w["types"].get(p["type"], p["type"].capitalize())]
     if p["also_known_as"]:
         sub.append("also known as " + ", ".join(p["also_known_as"]))
-    out.append(f'<p class="sub">{esc("; ".join(sub))}.</p>')
+    out.append(f'<p class="sub">{esc("; ".join(sub))}. <a href="../../compare/?l={esc(p["slug"])}">'
+               f'{esc(w["card"]["compare_top"])}</a></p>')
     if p["status"] == "merged" and p["successor"]:
         link = f'../{esc(p["successor"]["slug"])}/' if p["successor"].get("slug") else ""
         text = fill(w["card"]["merged"], name=name, successor=p["successor"]["name"],
@@ -663,9 +664,14 @@ def profile_html(p: dict, w: dict, area_slugs: dict[str, str] | None = None,
         if p.get("council_link"):
             out.append(sister_link(p["council_link"], fill(w["council_link"]["text"], name=name)))
     elif p["areas"]:
-        top = p["areas"][:12]
+        # the 12 areas with most homes, then the rest in a list that opens from a line under them
+        top, rest = p["areas"][:12], p["areas"][12:]
         items = "".join(f'<li>{_area_link(a, area_slugs)}: {a["rented_homes"]:,.0f}</li>' for a in top)
-        more = f'<p>{fill(w["areas"]["more"], count=len(p["areas"]) - len(top))}</p>' if len(p["areas"]) > len(top) else ""
+        more = ""
+        if rest:
+            others = "".join(f'<li>{_area_link(a, area_slugs)}: {a["rented_homes"]:,.0f}</li>' for a in rest)
+            more = (f'<details class="more"><summary>{fill(w["areas"]["more"], count=len(rest))}</summary>'
+                    f'<ul class="list cols">{others}</ul></details>')
         out.append(f'<h2>{esc(w["areas"]["heading"])}</h2><p>{esc(w["areas"]["intro"])}</p><ul class="list cols">{items}</ul>'
                    f'{more}{src.ref(*{s for a in p["areas"] for s in a["source_files"].split(",")})}')
     if similar and bands_shown(p):

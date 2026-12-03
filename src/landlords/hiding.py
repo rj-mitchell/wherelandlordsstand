@@ -129,6 +129,25 @@ def _area_head(area: str, no_council: bool, w: dict) -> str:
     return area
 
 
+def _few_again(area: str, w: dict) -> str:
+    """An area's page after a row has gone: the second table, of landlords with only a few homes there, counted again
+    in the line that opens it, or gone with that line if no landlord is left in it."""
+    from html import unescape
+
+    from landlords.site import fill
+
+    few = re.search(r'<details class="few"><summary id="few">.*?</summary>(.*?)</details>', area, re.S)
+    if not few:
+        return area
+    left = len(re.findall(r'<tr role="row"><td role="cell">', few[1]))
+    if not left:
+        return area.replace(few[0], "", 1)
+    t = w["area"]
+    name = unescape(re.search(r'<h1 id="area">(.*?)</h1>', area)[1])
+    summary = fill(t["few_one"] if left == 1 else t["few"], count=left, few=t["few_under"], area=name)
+    return re.sub(r'(<summary id="few">).*?(</summary>)', lambda m: m[1] + summary + m[2], area, count=1)
+
+
 def _csv(rows: list[list[str]]) -> str:
     buf = io.StringIO()
     csv.writer(buf, lineterminator="\n").writerows(rows)
@@ -164,7 +183,10 @@ def _leave_out(pages: _Pages, slug: str, note: str, w: dict) -> None:
     if index is not None and item.search(index):
         listed = len(re.findall(rf'<li><a href="landlords/[a-z0-9-]+/{INDEX}">', index))
         index = item.sub("", index, count=1)
-        index = re.sub(r'<h3>[^<]*</h3><ul class="az"></ul>', "", index)        # a letter with nobody left under it
+        empty = re.search(r'<h3 id="([^"]+)">[^<]*</h3><ul class="az"></ul>', index)
+        if empty:                                                       # a letter with nobody left under it
+            index = index.replace(empty[0], "", 1)
+            index = re.sub(rf'<li><a href="#{re.escape(empty[1])}">[^<]*</a></li>', "", index, count=1)
         index = index.replace(fill(w["search"]["count"], count=listed), fill(w["search"]["count"], count=listed - 1), 1)
         pages.now["index.html"] = index
 
@@ -179,6 +201,7 @@ def _leave_out(pages: _Pages, slug: str, note: str, w: dict) -> None:
         council = "</a> *</td>" in row.search(area)[0]
         area = row.sub("", area, count=1)
         area = area.replace(fill(w["area"]["intro"], count=listed), fill(w["area"]["intro"], count=listed - 1))
+        area = _few_again(area, w)
         if "</a> *</td>" not in area:                                   # no council's total left to explain
             area = area.replace(f'<p class="hint">* {esc(w["area"]["council_note"])}</p>', "", 1)
         pages.now[address] = _area_head(area, council and "</a> *</td>" not in area, w)

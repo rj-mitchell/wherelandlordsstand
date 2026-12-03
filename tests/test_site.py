@@ -538,10 +538,11 @@ def test_the_rights_page_shows_when_each_section_was_checked_but_not_when_it_is_
 
 def _page_profile(**over):
     """A whole landlord's page's worth of fields, for profile_html."""
-    p = _profile(also_known_as=[], sources=[], homes=None, regulator_notes=[], survey_note=None, safety=None,
-                 areas=[], formerly=[], reporting=None, **over)
+    p = _profile(**{"also_known_as": [], "sources": [], "homes": None, "regulator_notes": [], "survey_note": None,
+                    "safety": None, "areas": [], "formerly": [], "reporting": None, **over})
     p["bands"] |= {"other": [], "source": ""}
-    p["ombudsman"].setdefault("earlier", [])
+    p["ombudsman"] = {"earlier": [], **p["ombudsman"],
+                      "reports": [{"_source": "", **r} for r in p["ombudsman"]["reports"]]}
     return p
 
 
@@ -593,3 +594,56 @@ def test_a_sources_title_loses_the_publishers_file_type_and_the_list_gives_it_on
                      "period": "2025-26", "file": "a.xlsx", "bytes": 416678, "fetched_at": "2026-12-03T10:00:00"}]
                    ).html(load_toml("wording.toml"))
     assert ">Tables</a> (2025/26). <a " in html and "</a> (XLSX, 407 KB), downloaded 3 December 2026." in html
+
+
+def test_an_area_lists_landlords_with_a_few_homes_there_under_the_others_and_explains_its_dashes():
+    from landlords.config import load_toml
+    from landlords.site_pages import area_html
+
+    w = load_toml("wording.toml")
+    t = w["area"]
+
+    def landlord(slug, grade):
+        return {"slug": slug, "name": slug.title(), "grade": {"grade": grade}, "bands": {"headline": {"band": 2}}}
+
+    area = {"name": "Birmingham", "slug": "birmingham", "sources": set(),
+            "landlords": [(landlord("big", "C1"), 5000, ""), (landlord("small", None), 6, ""), (landlord("tiny", "C2"), 1, "")]}
+    html = area_html(area, w, {})
+    main, few = html.split('<details class="few">')
+    assert "Big" in main and "Small" not in main and "Small" in few and "Tiny" in few
+    assert '<summary id="few">2 more landlords own fewer than 10 homes in Birmingham</summary>' in few
+    assert t["dash"] in html                                         # Small has no grade
+    assert "across England are not listed" in t["notes"]
+    alone = {**area, "landlords": area["landlords"][1:]}               # only small ones: one table, nothing hidden
+    assert "<details" not in area_html(alone, w, {})
+    graded = {**area, "landlords": area["landlords"][:1]}
+    assert t["dash"] not in area_html(graded, w, {}) and "<details" not in area_html(graded, w, {})
+
+
+def test_long_lists_have_links_to_each_letter():
+    from landlords.config import load_toml
+    from landlords.site_pages import areas_index_html, index_html
+
+    w = load_toml("wording.toml")
+    areas = {n: {"name": n, "slug": n.lower(), "landlords": []} for n in ("Adur", "Arun", "Barnet", "York")}
+    html = areas_index_html(areas, w)
+    assert ('<nav class="letters" aria-label="Council areas from A to Z"><ul class="contents"><li><a href="#letter-a">A'
+            '</a></li><li><a href="#letter-b">B</a></li><li><a href="#letter-y">Y</a></li></ul></nav>') in html
+    assert '<h2 id="letter-a">A</h2><ul class="az short"><li><a href="adur/">Adur</a>' in html
+    home = index_html([{"name": "The Abbeyfield Society", "slug": "abbeyfield"}, {"name": "Clarion", "slug": "clarion"}], w)
+    assert '<li><a href="#letter-a">A</a></li><li><a href="#letter-c">C</a></li>' in home
+    assert '<h3 id="letter-a">A</h3>' in home and "in England with 1,000 or more homes" in home
+
+
+def test_a_landlords_page_offers_to_compare_it_at_the_top_and_lists_every_area():
+    from landlords.config import load_toml
+    from landlords.site import profile_html
+
+    w = load_toml("wording.toml")
+    areas = [{"gss": f"E0{i}", "area_name": f"Area {i}", "rented_homes": 1000 - i, "source_files": "s"} for i in range(15)]
+    html = profile_html(_page_profile(areas=areas), w)
+    top = html.split('<section class="card"')[0]
+    assert f'<a href="../../compare/?l=example-housing">{w["card"]["compare_top"]}</a>' in top
+    assert "<details class=\"more\"><summary>Show 3 more areas</summary>" in html
+    assert all(f"Area {i}" in html for i in range(15))
+

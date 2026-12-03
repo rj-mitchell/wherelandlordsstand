@@ -1,6 +1,6 @@
 Where They Stand family kit
-kit 2.5.2
+kit 2.6.0
 site landlords
 base /family/
-sha256 c155ee3900ea9f9c340666378794c6c924eefedca9e4082efd5c53a4a27d3b80
+sha256 fc5da4e120d221e86ca9d056087d5d2a9097d274f21f393dc81d8b845d4a3285
 Written by family/kit/sync.mjs. Don't edit these files: change the kit and sync again.

@@ -385,3 +385,9 @@ Not taken, and why:
 - A live filter on the list of areas, and a councils and housing associations filter on the home page: each needs a
   script on a page that otherwise loads none (README, "Content pages load no scripts"). The links to each letter do
   the same job without one. For the owner.
+
+## 27. Family kit 2.6.0 (3 December 2026)
+
+Kit 2.6.0 gives the footer's shelf a third group, "Games", holding Understudy: Lumaya, which the shelf had drawn under
+"International"; the family glossary names three shelves (United Kingdom; International; Games). CI's kit job names
+2.6.0.

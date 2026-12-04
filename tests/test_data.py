@@ -12,6 +12,16 @@ pytestmark = pytest.mark.skipif(not (settings.staging_dir / "tsm.parquet").exist
                                 reason="data not fetched and loaded")
 
 
+@pytest.fixture(autouse=True)
+def register_dir(tmp_path, monkeypatch):
+    """As on the server (the Dockerfile sets it), a refreshed register goes to a folder of its own. Without it the
+    weekly update rewrote data_static/ in the repository: that changed code_version() between two updates, so the
+    second built again whenever the regulator's register had changed since the copy in the repository, and later
+    tests and runs read a register that the pages had not been built from."""
+    monkeypatch.setenv("LANDLORDS_REGISTER_DIR", str(tmp_path / "register"))
+    (tmp_path / "register").mkdir()
+
+
 @pytest.fixture(scope="module")
 def report():
     return {c["name"]: c for c in checks.run(settings)["checks"]}

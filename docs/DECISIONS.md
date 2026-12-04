@@ -457,3 +457,12 @@ How they were carried out. These are implementation choices, not the owner's:
 After a check of how soon each family site shows its first words on a slow phone connection, the owner asked for
 the fixes. Kit 2.6.1 makes Source Serif 4 its 20pt cut, the font at one optical size, so the file every page preloads
 is 49 KB, not 122 KB, and headings no longer wait for it. CI's kit job names 2.6.1.
+
+## 30. Family kit 2.7.0 (the owner, 4 December 2026)
+
+After Google's PageSpeed Insights checks of the family's sites, the owner asked for the fixes. Kit 2.7.0 puts the
+kit's stylesheets into one, `kit.css`, which the kit's head links, so every page waits for one small file where it
+had two (`fonts.css` and `family.css`); the build copies it into `assets/` with the fonts' fingerprinted names in it,
+as it did `fonts.css`. And it gives each font stand-ins sized to it, so a page keeps its lines when the fonts arrive
+instead of rewrapping and moving. The approval page uses `kit.css` too, or a live build's older two files until the
+next build. CI's kit job names 2.7.0.

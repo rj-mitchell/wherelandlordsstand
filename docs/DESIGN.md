@@ -1,6 +1,6 @@
 # Design
 
-Where Landlords Stand uses the Where They Stand family's design (family kit 2.5.2): white pages, light grey panels,
+Where Landlords Stand uses the Where They Stand family's design (family kit 2.6.0): white pages, light grey panels,
 Source Serif 4 for headings and Source Sans 3 for everything else. Each family site has its own cloth colour, shown
 as a solid band across the top of every page. This site's cloth is roof slate, `#40484D`, on the United Kingdom
 shelf. The family's rules are in its style guide
@@ -32,7 +32,8 @@ The kit's files are copied into `src/landlords/family/` by the kit's own sync sc
   (`https://wheretheystand.uk/#org`) as the site's publisher. Every page carries it where the site's address is
   known, as for the site's own structured data (`site.json_ld`): landlords' and areas' pages a BreadcrumbList, and
   the data page a Dataset with each CSV file and its licence, its publisher read from `publisher.json`. It is a
-  block of data that browsers never run and that loads nothing, so content pages still load no scripts.
+  block of data that browsers never run and that loads nothing, so a landlord's or an area's page still loads no
+  script.
 - `family.css` draws the header, the same on every site in the family since kit 2.4.0 (docs/DECISIONS.md, 21): the
   band (`wts-masthead`), the mark, the name, the menu (`wts-nav`) and the phase banner (`wts-phase`). Since kit 2.5.0
   (docs/DECISIONS.md, 23) it also draws the page: `<body class="wts-base wts-headings wts-cloth--landlords">` sets the
@@ -111,8 +112,21 @@ the kit's scale (h1 32px to 44px, h2 24px to 30px).
   the family glossary's sentence and the link "Report a problem" to the report form (`[site] alpha` in
   `config/wording.toml`; docs/DECISIONS.md, 22).
 - The home page puts the search beside a panel, then lists every landlord from A to Z in columns, each letter in a
-  narrow column of its own beside its landlords, as in an index. The list of council areas has two columns even on
-  a phone, as their names are short.
+  narrow column of its own beside its landlords, as in an index, with a row of links to each letter above the list.
+  The list of council areas is set out the same way, and has two columns even on a phone, as their names are short.
+- Each of those two lists has a filter between its count and its row of letters (`filter.js`; docs/DECISIONS.md,
+  28): on the home page a choice of all landlords, councils, housing associations or for-profit landlords (the kit's
+  radio buttons, in a row); on the list of areas a box to type part of an area's name, which narrows the list as you
+  type. A letter with nothing left loses its heading, its list and its link in the row of letters. Under the filter a
+  line says how many are shown ("Showing 1 of 296 council areas."), and is a polite live region, so screen readers
+  hear the count: at once for a choice, half a second after typing stops for the box (or at once on Enter, which
+  never reloads the page). Apostrophes, accents and capitals are ignored, so "kings lynn" finds King's Lynn. The
+  filter is in the page with the `hidden` attribute and only the script shows it, so without the script the lists
+  are exactly as before.
+- An area's table lists the landlords with 10 or more homes there; those with fewer are in a second table with the
+  same columns, which opens from a line under the first (a `<details>`, which needs no script). A landlord's page
+  lists its 12 council areas with most homes, and the rest open from "Show N more areas" under them. Under its name,
+  beside its type, is a link to compare it with another landlord.
 - A landlord's card, "Before you bid", is one grey panel. Its parts (the grade, how it compares, complaints, safety
   checks) sit in two columns on a wide screen, filled from the top of the left column to the bottom of the right, so
   a short part never leaves a hole beside a long one; on a phone they sit one under another. Each band's squares sit

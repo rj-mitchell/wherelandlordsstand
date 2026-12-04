@@ -42,6 +42,23 @@ def nice_date(d) -> str:
     return f"{d.day} {d:%B %Y}" if d else ""
 
 
+def year(period) -> str:
+    """A financial year as the site writes it, "2025/26", as the regulator does. The Ombudsman's files and our
+    record of them say "2025-26", which is kept as published in the downloads."""
+    return re.sub(r"^(\d{4})-(\d{2})$", r"\1/\2", str(period or ""))
+
+
+def file_title(text: str) -> str:
+    """A file's title as its publisher's page gives it, without the file type and size some add in brackets
+    ("Landlords performance data tables ( xlsx ) ( xlsx, 0.4 MB)"): a page gives those once, itself (``file_size``)."""
+    return re.sub(r"\s*\(\s*(xlsx|xls|ods|csv|pdf|zip|json)\b[^)]*\)", "", text, flags=re.I).strip()
+
+
+def file_size(n: int) -> str:
+    """A file's size for readers: "390 KB" under a megabyte, else "12.2 MB"."""
+    return f"{-(-n // 1024):,} KB" if n < 1024 * 1024 else f"{n / (1024 * 1024):,.1f} MB"
+
+
 def month(d) -> str:
     """A date as a month and year ("October 2026"), for the short descriptions search results show."""
     if isinstance(d, str):
@@ -49,14 +66,13 @@ def month(d) -> str:
     return f"{d:%B %Y}" if d else ""
 
 
-TITLE_MAX = 70          # characters of a title before search results cut it short
-DESCRIPTION_MAX = 160   # and of a description
+DESCRIPTION_MAX = 160   # characters of a description before search results cut it short
 
 
 def titled(lead: str, w: dict) -> str:
-    """A page's title: what it is about, then the site's name where that still fits in TITLE_MAX characters."""
-    full = f"{lead} | {w['site']['name']}"
-    return full if len(full) <= TITLE_MAX else lead
+    """A page's title: what it is about, then the site's name, whatever the length (the family's "Page name | Site
+    name"; docs/DECISIONS.md, 28)."""
+    return f"{lead} | {w['site']['name']}"
 
 
 def first_fit(*sentences: str, most: int = DESCRIPTION_MAX) -> str:
@@ -87,11 +103,15 @@ class Sources:
             return ""
         lis = []
         for i, s in enumerate(self.items, 1):
-            title = esc(s.get("title") or s.get("file", ""))
+            title = esc(file_title(s.get("title") or s.get("file", "")))
+            # the file's type and size, so a reader on a phone knows what the link downloads
+            kind = s.get("file", "").rpartition(".")[2].upper() if "." in s.get("file", "") else ""
+            about = ", ".join(x for x in (kind, file_size(s["bytes"]) if s.get("bytes") else "") if x)
             lis.append(
                 f'<li id="source-{i}">{esc(s.get("publisher", ""))}, <a href="{esc(s.get("page", ""))}"'
-                f' data-wts-conversion="source_opened">{title}</a> ({esc(s.get("period", ""))}).'
-                f' <a href="{esc(s.get("url", ""))}" data-wts-conversion="source_opened">The file</a>, downloaded '
+                f' data-wts-conversion="source_opened">{title}</a> ({esc(year(s.get("period", "")))}).'
+                f' <a href="{esc(s.get("url", ""))}" data-wts-conversion="source_opened">The file</a>'
+                f'{f" ({esc(about)})" if about else ""}, downloaded '
                 f'{esc(nice_date(s["fetched_at"][:10]) if s.get("fetched_at") else "")}. {esc(s.get("licence", ""))}.</li>')
         return (f'<section aria-labelledby="sources"><h2 id="sources">{esc(w["sources"]["heading"])}</h2>'
                 f'<p>{esc(w["sources"]["intro"])}</p><ol class="sources">{"".join(lis)}</ol></section>')
@@ -186,7 +206,7 @@ def write_assets(out: Path, measure: bool = False) -> dict[str, str]:
     files = {"fonts.css": fonts_css.encode()}
     files |= {name: (FAMILY / name).read_bytes() for name in FAMILY_FILES if name not in ("fonts.css", "site.webmanifest")}
     files |= {"styles.css": CSS_FILE.read_bytes()}
-    files |= {name: (STATIC / name).read_bytes() for name in ("search.js", "compare.js")}
+    files |= {name: (STATIC / name).read_bytes() for name in ("search.js", "compare.js", "filter.js")}
     if measure:
         files["measure.js"] = (FAMILY / "measure.js").read_bytes()
     for name, content in files.items():
@@ -440,16 +460,24 @@ def profile_description(p: dict, w: dict) -> str:
         satisfaction = t["no_survey"].format(period=b["period"])
     om, om_short = "", ""
     if not p["ombudsman"]["reports"] and p["ombudsman"]["period"]:
-        om = om_short = t["no_ombudsman"].format(period=p["ombudsman"]["period"])
+        om = om_short = t["no_ombudsman"].format(period=year(p["ombudsman"]["period"]))
     if p["ombudsman"]["reports"]:
         r = p["ombudsman"]["reports"][0]
         figures = {"rate": f'{100 * r.get("maladministration_rate", 0):.0f}%',
-                   "findings": f'{r.get("findings_in_jurisdiction", 0):,.0f}', "period": r["period"]}
+                   "findings": f'{r.get("findings_in_jurisdiction", 0):,.0f}', "period": year(r["period"])}
         om, om_short = t["ombudsman"].format(**figures), t["ombudsman_short"].format(**figures)
     if not (g.get("grade") or bands_shown(p) or p["ombudsman"]["reports"]):
         return t["fallback"].format(name=p["name"])
     out = first_fit(merged, grade, satisfaction, om)
     return out if om in out else first_fit(merged, grade, satisfaction, om_short)
+
+
+def regulator_note(note: str, w: dict) -> str:
+    """The regulator's note on a landlord's results, quoted as it wrote it, so its own slips read as its own, then
+    what each short name in it means ([bands] regulator_terms in config/wording.toml)."""
+    note = note.strip()
+    terms = [text for short, text in w["bands"]["regulator_terms"] if re.search(rf"\b{re.escape(short)}", note)]
+    return " ".join([fill(w["bands"]["regulator_note"], note=note), *(esc(t) for t in terms)])
 
 
 def similar_landlords(profiles: list[dict], most: int = 6) -> dict[str, list[dict]]:
@@ -482,7 +510,8 @@ def profile_html(p: dict, w: dict, area_slugs: dict[str, str] | None = None,
     sub = [w["types"].get(p["type"], p["type"].capitalize())]
     if p["also_known_as"]:
         sub.append("also known as " + ", ".join(p["also_known_as"]))
-    out.append(f'<p class="sub">{esc("; ".join(sub))}.</p>')
+    out.append(f'<p class="sub">{esc("; ".join(sub))}. <a href="../../compare/?l={esc(p["slug"])}">'
+               f'{esc(w["card"]["compare_top"])}</a></p>')
     if p["status"] == "merged" and p["successor"]:
         link = f'../{esc(p["successor"]["slug"])}/' if p["successor"].get("slug") else ""
         text = fill(w["card"]["merged"], name=name, successor=p["successor"]["name"],
@@ -545,7 +574,7 @@ def profile_html(p: dict, w: dict, area_slugs: dict[str, str] | None = None,
             key = "in_group" if why["reason"] == "group" else "in_other"
             bs.append(f'<p class="note">{fill(w["bands"][key], name=name, period=why["from_period"], other="@@OTHER@@").replace("@@OTHER@@", link)}</p>')
     for n in p["regulator_notes"]:
-        bs.append(f'<p class="note">{fill(w["bands"]["regulator_note"], note=n["note"])}</p>')
+        bs.append(f'<p class="note">{regulator_note(n["note"], w)}</p>')
     if p["survey_note"]:
         labels = rules()["survey_method"]["labels"]
         bs.append(f'<p class="note">{fill(w["method_note"]["text"], name=name, method=labels.get(p["survey_note"]["method"], p["survey_note"]["method"]), peer_method=labels.get(p["survey_note"]["peer_method"], p["survey_note"]["peer_method"]))}</p>')
@@ -554,18 +583,26 @@ def profile_html(p: dict, w: dict, area_slugs: dict[str, str] | None = None,
     om = p["ombudsman"]
     os_ = [f'<h3 id="ombudsman">{esc(w["ombudsman"]["heading"])}</h3>']
     if om["reports"]:
+        t = w["ombudsman"]
         for r in om["reports"]:
-            os_.append("<p>" + fill(w["ombudsman"]["report"], period=r["period"], published_name=r["name"],
-                                    findings=f'{r.get("findings_in_jurisdiction", 0):,.0f}',
-                                    rate=f'{100 * r.get("maladministration_rate", 0):.0f}%'))
+            os_.append("<p>")
+            # a report on a company in the landlord's group, not the landlord itself: say why it is on this page
+            if r.get("_landlord") and r["_landlord"] != p["id"]:
+                os_.append(fill(t["part"], published_name=r["name"], name=name) + " ")
+            findings = r.get("findings_in_jurisdiction", 0)
+            os_.append(fill(t["report"], period=year(r["period"]), published_name=r["name"],
+                            findings=f'{findings:,.0f}', rate=f'{100 * r.get("maladministration_rate", 0):.0f}%'))
             if r.get("compensation"):
-                os_.append(" " + fill(w["ombudsman"]["compensation"], amount=f'£{r["compensation"]:,.0f}'))
+                os_.append(" " + fill(t["compensation"], amount=f'£{r["compensation"]:,.0f}'))
             if r.get("severe_maladministration"):
-                os_.append(" " + fill(w["ombudsman"]["severe"], severe=f'{r["severe_maladministration"]:,.0f}'))
+                severe = r["severe_maladministration"]
+                os_.append(" " + fill(t["severe_one" if severe == 1 else "severe"], severe=f'{severe:,.0f}'))
+            if findings < t["small_under"]:
+                os_.append(" " + esc(t["small"]))
             os_.append("</p>")
-        os_.append(f'<p class="src">{esc(w["ombudsman"]["change"])}</p>')
+        os_.append(f'<p class="src">{esc(t["change"])}</p>')
     elif om["period"]:
-        os_.append(f'<p>{fill(w["ombudsman"]["no_report"], name=name, period=om["period"])}</p>')
+        os_.append(f'<p>{fill(w["ombudsman"]["no_report"], name=name, period=year(om["period"]))}</p>')
     card.append("<section>" + "".join(os_) + src.ref(*[r["_source"] for r in om["reports"]]) + slot("ombudsman")
                 + "</section>")
 
@@ -610,7 +647,7 @@ def profile_html(p: dict, w: dict, area_slugs: dict[str, str] | None = None,
                    f'<tbody>{"".join(rows)}</tbody></table></div>{src.ref(b.get("source", ""))}')
 
     if om["earlier"]:
-        rows = "".join(f'<tr><td>{esc(r["period"])}</td><td>{esc(r["name"])}</td><td class="n">{r.get("findings_in_jurisdiction", 0):,.0f}</td>'
+        rows = "".join(f'<tr><td>{esc(year(r["period"]))}</td><td>{esc(r["name"])}</td><td class="n">{r.get("findings_in_jurisdiction", 0):,.0f}</td>'
                        f'<td class="n">{100 * r.get("maladministration_rate", 0):.0f}%</td></tr>' for r in om["earlier"])
         out.append(f'<h2 id="earlier">Earlier Ombudsman figures</h2><p>{esc(w["ombudsman"]["change"])}</p>'
                    f'<div class="scroll" tabindex="0" role="region" aria-labelledby="earlier"><table><thead><tr>'
@@ -626,9 +663,14 @@ def profile_html(p: dict, w: dict, area_slugs: dict[str, str] | None = None,
         if p.get("council_link"):
             out.append(sister_link(p["council_link"], fill(w["council_link"]["text"], name=name)))
     elif p["areas"]:
-        top = p["areas"][:12]
+        # the 12 areas with most homes, then the rest in a list that opens from a line under them
+        top, rest = p["areas"][:12], p["areas"][12:]
         items = "".join(f'<li>{_area_link(a, area_slugs)}: {a["rented_homes"]:,.0f}</li>' for a in top)
-        more = f'<p>{fill(w["areas"]["more"], count=len(p["areas"]) - len(top))}</p>' if len(p["areas"]) > len(top) else ""
+        more = ""
+        if rest:
+            others = "".join(f'<li>{_area_link(a, area_slugs)}: {a["rented_homes"]:,.0f}</li>' for a in rest)
+            more = (f'<details class="more"><summary>{fill(w["areas"]["more"], count=len(rest))}</summary>'
+                    f'<ul class="list cols">{others}</ul></details>')
         out.append(f'<h2>{esc(w["areas"]["heading"])}</h2><p>{esc(w["areas"]["intro"])}</p><ul class="list cols">{items}</ul>'
                    f'{more}{src.ref(*{s for a in p["areas"] for s in a["source_files"].split(",")})}')
     if similar and bands_shown(p):
@@ -669,9 +711,8 @@ def method_html(settings: Settings, w: dict) -> str:
     groups_html = "".join(f"<li>{esc(k)}: {v}</li>" for k, v in sorted(groups.items()))
     body = f"""<h1>Methodology</h1>
 <div class="prose">
-<p>This page sets out every step. The rules are in one file, <code>config/scoring.toml</code>, and this page is made
-from it. This site is in alpha, which means it is still being tested. A housing data expert has not checked the
-method yet.</p>
+<p>This page sets out every step. This site is in alpha, which means it is still being tested. A housing data expert
+has not checked the method yet.</p>
 <h2>1. Similar landlords</h2>
 <p>We compare each landlord only with landlords of the same type (councils, or housing associations) and a similar
 size: {esc(", ".join(f"{e:,}" for e in r["peer_groups"]["size_bands"]))} homes are where the sizes change. Size is the number
@@ -707,6 +748,8 @@ share of homes that had each check.</p>
 <p>The Regulator of Social Housing’s Tenant Satisfaction Measures, regulatory judgements and statistical returns,
 and the Housing Ombudsman’s tables of landlords with performance reports. Every figure on a landlord’s page links to
 its file.</p>
+<p>The rules on this page are in one file of the site’s published code, <code>config/scoring.toml</code>, and this page
+is made from it.</p>
 <h2>{esc(w["method"]["sister_heading"])}</h2>
 <p>{rich(w["method"]["sister"])}</p>
 </div>"""

@@ -485,8 +485,8 @@ the regulator does).
 ### Links to Where Councils Stand
 
 `data_static/councils_covered.csv` lists the councils whose meetings Where Councils Stand has loaded, from its own
-list: 295 of 383 on 6 November 2026, 262 of them in England. Only those councils get a link there
-(docs/OPERATIONS.md, "Links to Where Councils Stand", says how the list is refreshed).
+list: 364 of 410 on 3 December 2026, 308 of them in England. Only those councils get a link there. The weekly update
+fetches the list again and keeps its copy in the data folder (docs/OPERATIONS.md, "Links to Where Councils Stand").
 
 ## Checks
 

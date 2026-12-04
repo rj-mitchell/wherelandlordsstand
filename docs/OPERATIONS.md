@@ -102,19 +102,35 @@ family's binding.
 ### Links to Where Councils Stand
 
 A council's page and each council area's page link to the council's page on Where Councils Stand where that site
-covers the council, from `data_static/councils_covered.csv`. Refresh it now and then
-(it grows as Where Councils Stand loads more councils), look at the change and commit it:
+covers the council: where its list of councils (`wherecouncilsstand.com/api/councils`) says the council's meetings are
+loaded. The list grows as Where Councils Stand loads more councils, so the weekly update fetches it again, with one
+request, and keeps it in the data folder, `data/sisters/councils_covered.csv` (`/data/sisters/` on the server). A
+change in the councils covered is something new, so the update builds the pages again and they wait for approval as
+usual (docs/DECISIONS.md, 28).
+
+If Where Councils Stand can't be reached, or answers with something that is not its list, or with fewer than half as
+many councils covered as the last copy, the update keeps the last good copy and carries on. Its log says "Where
+Councils Stand's list of councils not updated, the last good copy kept" with the reason, and so does the weekly
+email, if one goes. Until the first update has fetched the list, the copy kept with the code is used,
+`data_static/councils_covered.csv`.
 
 ```bash
-uv run landlords sister-councils       # reads wherecouncilsstand.com/api/councils
+uv run landlords sister-councils          # fetch the list now, as the update does; exits 1 if it couldn't be read
+uv run landlords sister-councils --seed   # write the copy kept with the code instead, to look at and commit
 ```
+
+On the server, in `/opt/wherelandlordsstand/deploy`,
+`docker compose run --rm --no-deps -T app ls -l /data/sisters/councils_covered.csv` shows when the copy in use was
+last written.
 
 ## The weekly update, the email, and publishing
 
 Every Thursday the server runs `landlords update`. The owner only needs to approve the new pages:
 
-1. It fetches any new files, loads and checks them.
-2. If anything is new (files from the publishers, or a new version of the site), it builds a new set of pages in
+1. It fetches any new files, loads and checks them, and fetches Where Councils Stand's list of councils again
+   ("Links to Where Councils Stand", above).
+2. If anything is new (files from the publishers, a new version of the site, or a change in the councils Where
+   Councils Stand covers), it builds a new set of pages in
    `data/builds/<time>/`. If nothing is new, it builds nothing.
 3. It emails `[publish] notify_to` (wheretheystanduk@gmail.com) a report and two links: one to look at the new
    pages, and one to approve them. This happens whether or not the launch switch is on (docs/DECISIONS.md, 12).
@@ -398,7 +414,9 @@ nightly check reports this site as not set up.
 
 ## The rights page
 
-Every section of `config/rights.toml` has a `recheck` date; `landlords check` warns once one has passed. The
-Ombudsman's complaints section is due weekly while its IT incident lasts (reported October 2026). Awaab's Law is due
-on 1 December 2026, to confirm that the regulations for its second phase were made and are in force (on 6 November
-2026 they were still a draft). The section on STAIRs (the social tenant access to information requirements) is due by 1 March 2027.
+Every section of `config/rights.toml` has a `recheck` date; `landlords check` warns once one has passed, and the
+weekly email lists it. The page shows only the day each section was checked, never the `recheck` date
+(docs/DECISIONS.md, 26). The Ombudsman's complaints section is due by the end of 2026 while its IT incident lasts
+(reported October 2026). Awaab's Law was checked on 3 December 2026: its second phase came into force on 30 November
+2026 (S.I. 2026/1195), and it is due on 1 March 2027 for news of the third. The section on STAIRs (the social tenant
+access to information requirements) is due by 1 March 2027.

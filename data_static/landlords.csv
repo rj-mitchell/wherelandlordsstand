@@ -40,7 +40,6 @@ LH0280,Advance Housing and Support Limited,Advance Housing and Support,housing a
 L0916,Agamemnon Housing Association Limited,,housing association,,,1975-11-10,active,,,no,
 A1632,Aged Merchant Seamen's Homes,,housing association,,,1976-04-12,active,,,no,
 LH3673,Agudas Israel Housing Association Limited,,housing association,,,1986-07-21,active,,,no,
-5249,AHF FPRP Limited,,for-profit,,,2026-09-03,active,,,no,
 C3719,Albion Housing Co-operative Limited,,housing association,,,1987-03-23,active,,,no,
 LH1682,Aldwyck Housing Group Limited,,,,,,deregistered,,,no,
 A0473,Alice Coralie Glyn Homes,,housing association,,,1975-08-28,active,,,no,
@@ -66,6 +65,7 @@ A2481,Angiers Almshouse Charity,,housing association,,,1977-09-12,active,,,no,
 A3759,Annie Sutton and Hoult Memorial Houses,,housing association,,,1987-12-07,active,,,no,
 L3713,Arawak Walton Housing Association Limited,Arawak Walton Housing Association,housing association,,,1987-02-02,active,,,yes,arawak-walton-housing-association
 LH0884,Arches Housing Limited,Arches Housing,housing association,,,1975-11-10,active,,,yes,arches-housing
+5056,Archie Affordable Homes Limited,,for-profit,,,2018-09-06,active,,,no,
 L0249,Arcon Housing Association Limited,,,,,,deregistered,,,no,
 C2303,Argyle Street Housing Co-operative Limited,,housing association,,,1977-03-14,active,,,no,
 LH3811,Arhag Housing Association Limited,,housing association,,,1988-12-05,active,,,no,
@@ -153,6 +153,7 @@ C4110,Blenheim Housing Co-operative Limited,,housing association,,,1996-09-10,ac
 5233,BMGP Homes 2 Limited,,for-profit,,,2026-01-13,active,,,no,
 17UC,Bolsover District Council,Bolsover District Council,council,E07000033,,2010-04-01,active,,,yes,bolsover-district-council
 C3745,Bomarsund Housing Co-operative Limited,,housing association,,,1987-10-02,active,,,no,
+5253,Bond's and Ford's Almshouse Charity,,housing association,,,2026-11-16,active,,,no,
 C2788,Bonham and Strathleven Tenants Co-operative Limited,,housing association,,,1979-03-12,active,,,no,
 A4257,Boorman's Almshouses,,housing association,,,2000-02-03,active,,,no,
 C3446,Bordesley Green Housing Co-operative Limited,,housing association,,,1983-10-24,active,,,no,
@@ -168,6 +169,7 @@ L0702,Bournville Village Trust,Bournville Village Trust,housing association,,,19
 C1853,Bournville Works Housing Society Limited,,housing association,,L0702,1976-05-10,active,,,no,
 L0302,Bow Housing Association,,housing association,,,1975-07-15,active,,,no,
 LH3887,bpha Limited,bpha,housing association,,,1990-01-29,active,,,yes,bpha
+5254,Bracknell Forest Borough Council,,council,,,2026-11-17,active,,,no,
 4860,Bradford Cyrenians Limited,,housing association,,,2017-09-05,active,,,no,
 5132,Bradford Flower Homes Development Limited,,housing association,,,2021-05-07,active,,,no,
 A3768,Brandon Aged Persons Homes,,housing association,,,1988-02-01,active,,,no,
@@ -254,7 +256,6 @@ A3990,Charles Edward Sugden's Almshouses,,housing association,,,1992-07-21,activ
 5096,Chelmsford City Council,,council,E07000070,,2020-07-06,active,,,no,
 23UB,Cheltenham Borough Council,Cheltenham Borough Council,council,E07000078,,2010-04-01,active,,,yes,cheltenham-borough-council
 4572,Cheltenham Borough Homes Limited,,housing association,,23UB,2011-06-03,active,,,no,
-H4270,Cheltenham Young Men's Christian Association,,housing association,,,2000-03-21,active,,,no,
 C3608,Cherryfield Housing Co-operative Limited,,housing association,,,1985-10-21,active,,,no,
 38UB,Cherwell District Council,,council,E07000177,,2010-04-01,active,,,no,
 L4472,Cheshire Peaks & Plains Housing Trust Limited,Cheshire Peaks & Plains Housing Trust,housing association,,,2006-07-11,active,,,yes,cheshire-peaks-and-plains-housing-trust
@@ -289,6 +290,7 @@ A4055,City of Wells Almshouses,,housing association,,,1994-11-01,active,,,no,
 00CW,City of Wolverhampton Council,City of Wolverhampton Council,council,E08000031,,2010-04-01,active,,,yes,city-of-wolverhampton-council
 00FF,City of York Council,City of York Council,council,E06000014,,2010-04-01,active,,,yes,city-of-york-council
 L4527,City South Manchester Housing Trust,,,,,,deregistered,,,no,
+5249,Clara Homes Limited,,for-profit,,,2026-09-03,active,,,no,
 4865,Clarion Housing Association Limited,,housing association,,LH4087,2018-01-09,active,,,no,
 LH4087,Clarion Housing Group Limited,Clarion Housing Group,housing association,,,1996-01-25,active,,,yes,clarion-housing-group
 L0156,Claverdon Benefice Housing Association Limited,,housing association,,,1975-06-10,active,,,no,
@@ -398,7 +400,7 @@ L4434,East End Homes Limited,East End Homes,housing association,,,2005-02-18,act
 26UD,East Hertfordshire District Council,,council,E07000242,,2010-04-01,active,,,no,
 5193,East Lindsey District Council,,council,E07000137,,2024-01-25,active,,,no,
 L4530,East Midlands Housing Group Limited,East Midlands Housing Group,housing association,,,2008-10-14,active,,,yes,east-midlands-housing-group
-00FB,East Riding Of Yorkshire Council,East Riding Of Yorkshire Council,council,E06000011,,2010-04-01,active,,,yes,east-riding-of-yorkshire-council
+00FB,East Riding Of Yorkshire Council,East Riding of Yorkshire Council,council,E06000011,,2010-04-01,active,,,yes,east-riding-of-yorkshire-council
 5070,East Suffolk Council,East Suffolk Council,council,E07000244,,2019-04-01,active,,,yes,east-suffolk-council
 LH4309,East Thames Group Limited,,,,,,deregistered,,,no,
 4835,East Thames Limited,,,,,,deregistered,,,no,
@@ -492,6 +494,7 @@ A2709,Freeston and Sagar's Almshouses,,housing association,,,1978-06-28,active,,
 4739,French Weir Affordable Homes LLP,,for-profit,,,2012-10-26,active,,,no,
 L4204,Frontis Homes Limited,,housing association,,L4203,1999-02-25,active,,,no,
 4829,Funding Affordable Homes Housing Association Limited,,for-profit,,,2016-08-08,active,,,no,
+5252,Futureproof Full Stop Ltd,,housing association,,,2026-11-05,active,,,no,
 L4372,Futures Homescape Limited,,housing association,,L4502,2003-02-13,active,,,no,
 L4498,Futures Homeway Limited,,housing association,,L4502,2007-10-15,active,,,no,
 L4502,Futures Housing Group Limited,Futures Housing Group,housing association,,,2007-10-15,active,,,yes,futures-housing-group
@@ -932,7 +935,7 @@ L0035,Notting Hill Housing Trust,,,,,,deregistered,,,no,
 4817,Nottingham Community Housing Association Limited,Nottingham Community Housing Association,housing association,,,2015-04-08,active,,,yes,nottingham-community-housing-association
 LH0273,Nottingham Community Housing Association Limited,,,,,,deregistered,,,no,
 L4459,NSAH (Alliance Homes) Limited,NSAH (Alliance Homes),housing association,,,2006-01-24,active,,,yes,nsah-alliance-homes
-44UC,Nuneaton And Bedworth Borough Council,Nuneaton And Bedworth Borough Council,council,E07000219,,2010-04-01,active,,,yes,nuneaton-and-bedworth-borough-council
+44UC,Nuneaton And Bedworth Borough Council,Nuneaton and Bedworth Borough Council,council,E07000219,,2010-04-01,active,,,yes,nuneaton-and-bedworth-borough-council
 31UJ,Oadby and Wigston Borough Council,Oadby and Wigston Borough Council,council,E07000135,,2010-04-01,active,,,yes,oadby-and-wigston-borough-council
 4720,Oak Housing Limited,,for-profit,,,2012-06-15,active,,,no,
 C4101,Oakapple Housing Co-operative Limited,,housing association,,,1996-05-28,active,,,no,
@@ -982,7 +985,6 @@ C3128,Paradise Housing Co-operative Limited,,housing association,,,1981-01-26,ac
 L4480,Paragon Community Housing Group Limited,,,,,,deregistered,,,no,
 LH4262,Paragon Community Housing Group Limited,,,,,,deregistered,,,no,
 C3636,Park Hill Housing Co-operative Limited,,housing association,,,1986-03-17,active,,,no,
-5056,Park Properties Housing Association Ltd,,for-profit,,,2018-09-06,active,,,no,
 A2759,Parson Latham's Hospital In Barnwell,,housing association,,,1978-12-04,active,,,no,
 4768,Partners Foundation Limited,,housing association,,,2013-05-15,active,,,no,
 4842,Passage Housing Services,,housing association,,,2017-03-07,active,,,no,
@@ -1035,7 +1037,7 @@ L4543,Plymouth Community Homes Limited,Plymouth Community Homes,housing associat
 H0007,Polish Citizens Committee Housing Association Limited,,housing association,,,1975-03-20,active,,,no,
 L0119,Polish Retired Persons Housing Association Limited,,housing association,,,1975-06-10,active,,,no,
 L2205,Poole Old Peoples Welfare and Housing Society Limited,,housing association,,,1976-12-13,active,,,no,
-L4170,Poplar Housing And Regeneration Community Association Limited,Poplar Housing And Regeneration Community Association,housing association,,,1998-03-17,active,,,yes,poplar-housing-and-regeneration-community-association
+L4170,Poplar Housing And Regeneration Community Association Limited,Poplar Housing and Regeneration Community Association,housing association,,,1998-03-17,active,,,yes,poplar-housing-and-regeneration-community-association
 5114,Populo Homes,,housing association,,,2020-11-05,active,,,no,
 L0011,Porthove Housing Association Limited,,housing association,,,1975-03-25,active,,,no,
 H1653,Portman House,,housing association,,,1976-04-12,active,,,no,
@@ -1119,7 +1121,7 @@ H3731,Rotherhithe Waterside Limited,,housing association,,,1987-05-11,active,,,n
 L1508,Royal Air Forces Association Housing Limited,,housing association,,,1976-03-08,active,,,no,
 00AL,Royal Borough of Greenwich,Royal Borough of Greenwich,council,E09000011,,2010-04-01,active,,,yes,royal-borough-of-greenwich
 00AW,Royal Borough of Kensington and Chelsea,Royal Borough of Kensington and Chelsea,council,E09000020,,2010-04-01,active,,,yes,royal-borough-of-kensington-and-chelsea
-00AX,Royal Borough of Kingston Upon Thames,Royal Borough of Kingston Upon Thames,council,E09000021,,2010-04-01,active,,,yes,royal-borough-of-kingston-upon-thames
+00AX,Royal Borough of Kingston Upon Thames,Royal Borough of Kingston upon Thames,council,E09000021,,2010-04-01,active,,,yes,royal-borough-of-kingston-upon-thames
 44UD,Rugby Borough Council,Rugby Borough Council,council,E07000220,,2010-04-01,active,,,yes,rugby-borough-council
 43UG,Runnymede Borough Council,Runnymede Borough Council,council,E07000212,,2010-04-01,active,,,yes,runnymede-borough-council
 5158,Rushmoor Borough Council,,council,E07000092,,2022-03-28,active,,,no,
@@ -1311,11 +1313,12 @@ L4376,Tamil Community Housing Association Limited,,housing association,,,2003-03
 43UK,Tandridge District Council,Tandridge District Council,council,E07000215,,2010-04-01,active,,,yes,tandridge-district-council
 C3001,Tangram Housing Co-operative Limited,,housing association,,,1980-04-28,active,,,no,
 4679,Target Housing Limited,,housing association,,,2011-11-03,active,,,no,
+5251,Taunton Association for the Homeless Limited,,housing association,,,2026-11-05,active,,,no,
 5059,Taunton Heritage Trust,,housing association,,,2018-10-12,active,,,no,
 4843,TBG Open Door Limited,,housing association,,,2017-03-07,active,,,no,
 4756,TCUK Homes Limited,,housing association,,,2013-03-07,active,,,no,
 LH0426,Teachers' Housing Association Limited,,housing association,,,1975-08-12,active,,,no,
-LH4403,Teign Housing,Teign Housing,housing association,,,2003-11-13,active,,,yes,teign-housing
+LH4403,Teign Homes,Teign Housing,housing association,,,2003-11-13,active,,,yes,teign-housing
 18UH,Teignbridge District Council,,council,E07000045,,2012-08-22,active,,,no,
 5102,Telford & Wrekin Council,,council,E06000020,,2020-09-14,active,,,no,
 22UN,Tendring District Council,Tendring District Council,council,E07000076,,2010-04-01,active,,,yes,tendring-district-council
@@ -1668,6 +1671,7 @@ H4085,YMCA Derbyshire,,housing association,,,1995-12-05,active,,,no,
 H4245,YMCA Dulverton Group,,housing association,,,1999-11-23,active,,,no,
 4854,YMCA East Surrey,,housing association,,,2017-08-01,active,,,no,
 4875,YMCA Fairthorne Housing,,housing association,,,2018-04-05,active,,,no,
+H4270,YMCA Gloucestershire,,housing association,,,2000-03-21,active,,,no,
 H2381,YMCA Leicestershire,,housing association,,,1977-05-09,active,,,no,
 H4099,YMCA London City and North,,housing association,,,1996-05-28,active,,,no,
 H3868,YMCA Norfolk,,housing association,,,1989-09-11,active,,,no,

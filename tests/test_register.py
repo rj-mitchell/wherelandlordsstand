@@ -1,6 +1,6 @@
 from landlords import register
 from landlords.area import owner_map
-from landlords.register import Resolver, display_name, normalise, slugify
+from landlords.register import Resolver, display_name, normalise, slugify, tidy_name
 
 
 def test_normalise_follows_the_brief():
@@ -17,6 +17,25 @@ def test_display_names_and_slugs():
     assert display_name("Sage Homes RP Limited") == "Sage Homes RP"
     assert slugify("The Guinness Partnership") == "guinness-partnership"
     assert slugify("Bournemouth, Christchurch and Poole Council") == "bournemouth-christchurch-and-poole-council"
+
+
+def test_names_are_shown_tidied_but_matched_and_addressed_as_published():
+    """docs/DECISIONS.md, 28: the pages show the publishers' names tidied; matching and addresses use them as published."""
+    shown = {"Bristol, City of": "Bristol", "Bristol, city of": "Bristol", "Herefordshire, County of": "Herefordshire",
+             "Kingston upon Hull, City of": "Kingston upon Hull", "St. Helens": "St Helens",
+             "King's Lynn and West Norfolk": "King’s Lynn and West Norfolk",
+             "East Riding Of Yorkshire": "East Riding of Yorkshire", "Kingston Upon Thames": "Kingston upon Thames",
+             "Nuneaton And Bedworth": "Nuneaton and Bedworth",
+             "Bournemouth Christchurch and Poole": "Bournemouth, Christchurch and Poole",
+             "Durham Aged Mineworkers' Homes Association": "Durham Aged Mineworkers’ Homes Association",
+             "Mosscare St. Vincent's Housing Group": "Mosscare St Vincent’s Housing Group",
+             "YMCA St Paul's Group": "YMCA St Paul’s Group",
+             # left alone: names already right, and "City of" at the front
+             "City of London": "City of London", "St Albans": "St Albans", "Stratford-on-Avon": "Stratford-on-Avon",
+             "Newcastle upon Tyne": "Newcastle upon Tyne", "The Guinness Partnership": "The Guinness Partnership"}
+    for published, tidied in shown.items():
+        assert tidy_name(published) == tidied, published
+    assert slugify("Bristol, City of") == "bristol-city-of" != slugify(tidy_name("Bristol, City of"))
 
 
 def _register(static, landlords, aliases=()):

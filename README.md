@@ -29,7 +29,7 @@ Known limitations:
   its figures are not comparable with earlier years.
 - Tenants were surveyed in different ways (phone, online, post), which can change the results. A landlord's page
   says when it surveyed mostly in a different way from similar landlords.
-- Search and compare need JavaScript; everything else works without it.
+- Search and compare need JavaScript, as do the filters on the two long lists; everything else works without it.
 
 ## What it does
 
@@ -60,8 +60,13 @@ HTML. A small FastAPI app serves the pages and takes readers' reports and landlo
    kept as hand-checked aliases in `data_static/aliases.csv`; a name is never matched by guesswork.
 4. `landlords build` places each landlord among similar ones (`config/scoring.toml`, explained in
    [docs/METHOD.md](docs/METHOD.md)) and writes the pages to `data/site/`. Every sentence comes from
-   `config/*.toml`, written for a reading age of about 9. Content pages load no scripts and nothing from other sites,
-   and stay under 100 KB.
+   `config/*.toml`, written for a reading age of about 9. Pages load nothing from other sites and stay under 100 KB.
+   A landlord's page, an area's page and the site's other pages of text load no script. Three pages load small
+   scripts of the site's own, served from it (the content security policy allows scripts from the site only, and
+   none written in a page): the home page `search.js`, for search, and `filter.js`, to show only councils, housing
+   associations or for-profit landlords in its list of all landlords; the list of council areas `filter.js`, to find
+   an area by typing part of its name; and the compare page `search.js` and `compare.js`. A filter is hidden until
+   its script runs, so both lists work as before without it (docs/DECISIONS.md, 28).
 
 The site publishes no AI-written text and installs no AI library: `tests/test_dependencies.py` fails if one is ever
 installed.

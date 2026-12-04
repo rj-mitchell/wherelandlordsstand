@@ -78,13 +78,6 @@ def waiting(settings: Settings, live: str | None) -> str | None:
     return None
 
 
-def _title(text: str) -> str:
-    """A file's title as its publisher's page gives it, without the file type and size some add ("( xlsx, 0.39 MB)")."""
-    import re
-
-    return re.sub(r"\s*\(\s*(xlsx|xls|ods|csv|pdf|zip)\b[^)]*\)", "", text, flags=re.I).strip()
-
-
 def _date(iso: str) -> str:
     from landlords.site import nice_date
 
@@ -94,7 +87,7 @@ def _date(iso: str) -> str:
 def page_html(w: dict, snap: dict, check: dict, pending: str | None, known: bool) -> str:
     """The page. ``known`` says whether the site knows about builds waiting for approval (not for pages built by hand
     with `landlords build`)."""
-    from landlords.site import esc, fill, page, stack_table
+    from landlords.site import esc, file_title, fill, page, stack_table, year
 
     t = load_toml("pages.toml")["status"]
     names = t["sources"]
@@ -126,7 +119,7 @@ def page_html(w: dict, snap: dict, check: dict, pending: str | None, known: bool
                         f'<td role="cell" colspan="3">{esc(t["never"])}</td></tr>')
             continue
         rows.append(f'<tr role="row"><th scope="row" role="rowheader">{esc(label)}<br><span class="hint">{esc(s["publisher"])}</span></th>'
-                    f'<td role="cell" class="wide" data-label="{newest}">{esc(_title(s["title"]))} ({esc(s["period"])})</td>'
+                    f'<td role="cell" class="wide" data-label="{newest}">{esc(file_title(s["title"]))} ({esc(year(s["period"]))})</td>'
                     f'<td role="cell" data-label="{fetched}">{esc(_date(s["fetched"]) or t["never"])}</td>'
                     f'<td role="cell" data-label="{loaded}">{esc(_date(s["loaded"]) or t["never"])}</td></tr>')
     parts.append(f"<h2 id=\"files\">{esc(t['sources_heading'])}</h2><p>{esc(t['sources_intro'])}</p>"

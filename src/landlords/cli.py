@@ -22,7 +22,7 @@
     landlords hide landlords/SLUG/ --note "..."     # hide a landlord's page while a concern is decided; `unhide`; `hidden`
     landlords backup --to FOLDER        # copy the state database; `restore` puts a copy back; `backup-check`; `offsite`
     landlords nightly                   # the nightly housekeeping: email addresses deleted when their time is up
-    landlords sister-councils           # which councils Where Councils Stand covers, for the links to it
+    landlords sister-councils           # which councils Where Councils Stand covers, now (the weekly update does it too)
 
 The commands for reports, statements and backups are the Where They Stand sites' shared ones (wts-core,
 ``wts_core.cli``), under this site's names and printing this site's lines. `landlords statements --publish 3` and
@@ -88,12 +88,15 @@ def register() -> None:
 
 
 @app.command("sister-councils")
-def sister_councils() -> None:
-    """Update data_static/councils_covered.csv from Where Councils Stand's list of councils: a council's page here,
-    and its area's page, link to it there once it is covered. Review the change, then commit it."""
+def sister_councils(seed: bool = typer.Option(False, help="write the copy kept with the code, "
+                                                          "data_static/councils_covered.csv, to commit")) -> None:
+    """Fetch Where Councils Stand's list of councils now, as the weekly update does: a council's page here, and its
+    area's page, link to it there once it is covered. Exits 1 if the list couldn't be read (the last copy is kept)."""
     from landlords import sisters
 
-    typer.echo(json.dumps(sisters.refresh(load_settings())))
+    result = sisters.refresh(load_settings(), seed=seed)
+    typer.echo(json.dumps(result))
+    raise typer.Exit(1 if "error" in result else 0)
 
 
 @app.command()

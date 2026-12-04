@@ -355,12 +355,12 @@ def test_a_landlords_description_is_made_from_the_figures_its_page_shows():
     w = load_toml("wording.toml")
     assert profile_description(_profile(), w) == (
         "Grade C1 (March 2026). Tenant survey 2025/26: 65.5% satisfied, bottom quarter of similar landlords. "
-        "Ombudsman found fault in 59% of 316 findings (2025-26).")
+        "Ombudsman found fault in 59% of 316 findings (2025/26).")
     group = _profile(grade={"grade": "C2", "date": "2025-07-01", "by": "G1", "by_name": "Example Group"},
                      bands={"period": "2025/26", "peer": None, "headline": {"band": None}, "pillars": []},
                      ombudsman={"period": "2025-26", "reports": []})
     assert profile_description(group, w) == ("Its group’s grade: C2 (July 2025). No tenant survey results for 2025/26. "
-                                             "No Ombudsman report for 2025-26.")
+                                             "No Ombudsman report for 2025/26.")
     nothing = _profile(grade={}, bands={}, ombudsman={"period": "", "reports": []})
     assert profile_description(nothing, w).startswith("Example Housing: grade, tenant satisfaction")
     merged = _profile(status="merged", successor={"name": "A Much Longer Named Housing Group", "date": "2025-04-01"})
@@ -382,15 +382,16 @@ def test_titles_say_what_the_page_is_and_keep_the_sites_name_where_it_fits():
     assert "<title>Where Landlords Stand: social landlords in England compared</title>" in home
     assert '<meta property="og:title" content="Where Landlords Stand: social landlords in England compared">' in home
     assert area_title("Adur", False, w) == "Housing associations in Adur | Where Landlords Stand"
-    assert area_title("Leeds", True, w) == "Housing associations and council landlords in Leeds"     # 75 with the name
+    # every other page's title ends with the site's name, however long (docs/DECISIONS.md, 28)
+    assert area_title("Leeds", True, w) == "Housing associations and council landlords in Leeds | Where Landlords Stand"
     p = _profile(also_known_as=[], sources=[], homes=None, regulator_notes=[], survey_note=None, safety=None,
                  areas=[], formerly=[], reporting=None)
     p["bands"] |= {"other": [], "source": ""}
     p["ombudsman"] = {**p["ombudsman"], "earlier": [], "reports": [{**p["ombudsman"]["reports"][0], "_source": ""}]}
     html = profile_html(p, w)
-    assert "<title>Example Housing: tenant satisfaction and complaints</title>" in html             # 74 with the name
+    assert "<title>Example Housing: tenant satisfaction and complaints | Where Landlords Stand</title>" in html
     assert ('<meta name="description" content="Grade C1 (March 2026). Tenant survey 2025/26: 65.5% satisfied, bottom '
-            'quarter of similar landlords. Ombudsman found fault in 59% of 316 findings (2025-26).">') in html
+            'quarter of similar landlords. Ombudsman found fault in 59% of 316 findings (2025/26).">') in html
     assert titled("Abri Group: tenant satisfaction and complaints", w).endswith(" | Where Landlords Stand")
 
 
@@ -517,3 +518,190 @@ def test_the_about_terms_press_and_privacy_pages_say_what_the_owner_decided(sett
         assert "legitimate interests" in basis and t["updated"].startswith("Last updated 2 December 2026")
     assert "your consent" in dict((s[0], s[1]) for s in w["privacy_measurement"]["sections"])["Legal basis"]
     assert "<h2>Legal basis</h2>" in privacy_html(w)
+
+
+def test_the_rights_page_shows_when_each_section_was_checked_but_not_when_it_is_due_again():
+    """The date to check a section again is for the owner (`landlords check`, the weekly email): once it has passed,
+    it would make the advice look neglected (docs/DECISIONS.md, 26)."""
+    from landlords.config import load_toml
+    from landlords.site import nice_date
+    from landlords.site_pages import rights_html
+
+    html = rights_html(load_toml("wording.toml"))
+    sections = load_toml("rights.toml")["section"]
+    assert html.count("<dt>Checked</dt>") == len(sections)
+    assert "checked again" not in html.lower()
+    for sec in sections:
+        assert f"<dd>{nice_date(sec['checked'])}</dd>" in html
+        if sec["recheck"] != sec["checked"]:
+            assert nice_date(sec["recheck"]) not in html
+
+
+def _page_profile(**over):
+    """A whole landlord's page's worth of fields, for profile_html."""
+    p = _profile(**{"also_known_as": [], "sources": [], "homes": None, "regulator_notes": [], "survey_note": None,
+                    "safety": None, "areas": [], "formerly": [], "reporting": None, **over})
+    p["bands"] |= {"other": [], "source": ""}
+    p["ombudsman"] = {"earlier": [], **p["ombudsman"],
+                      "reports": [{"_source": "", **r} for r in p["ombudsman"]["reports"]]}
+    return p
+
+
+def test_the_ombudsman_section_counts_in_good_english_and_says_why_a_groups_company_is_there():
+    """One severe failing is "was a severe failing"; a report on a company in the landlord's group says the company is
+    part of the landlord; a small number of findings is called small; years are written 2025/26, as the regulator's
+    are, though the Ombudsman's files say 2025-26 (the UX audit, 3 December 2026)."""
+    from landlords.config import load_toml
+    from landlords.site import profile_html
+
+    w = load_toml("wording.toml")
+    reports = [{"period": "2025-26", "name": "Example Housing", "_landlord": "L1", "_source": "",
+                "findings_in_jurisdiction": 690, "maladministration_rate": 0.56, "severe_maladministration": 18},
+               {"period": "2025-26", "name": "Little Homes", "_landlord": "L2", "_source": "",
+                "findings_in_jurisdiction": 20, "maladministration_rate": 0.95, "severe_maladministration": 1}]
+    html = profile_html(_page_profile(ombudsman={"period": "2025-26", "reports": reports,
+                                                 "earlier": [{**reports[0], "period": "2024-25"}]}), w)
+    assert "18 of the findings were severe failings." in html and "1 of the findings was a severe failing." in html
+    assert "1 of the findings were" not in html
+    assert "Little Homes is part of Example Housing. In 2025/26, the Housing Ombudsman looked at complaints about Little Homes." in html
+    assert html.count("is part of") == 1                                     # not for the landlord's own report
+    assert html.count(w["ombudsman"]["small"]) == 1                          # 20 findings, not 690
+    assert "2025-26" not in html and "2024-25" not in html and "<td>2024/25</td>" in html
+    none = profile_html(_page_profile(ombudsman={"period": "2025-26", "reports": []}), w)
+    assert "did not publish figures for Example Housing for 2025/26." in none
+
+
+def test_the_regulators_notes_are_quoted_as_written_and_its_short_names_explained():
+    from landlords.config import load_toml
+    from landlords.site import regulator_note
+
+    w = load_toml("wording.toml")
+    text = regulator_note("Landlord has included repairs for units that are not LCRA or LCHO. Will will use this.", w)
+    assert text.startswith("The regulator says: “Landlord has included repairs for units that are not LCRA or LCHO. "
+                           "Will will use this.” LCRA means ")
+    assert "LCHO means low-cost home ownership" in text and "RP01" not in text
+    assert regulator_note("Metric RP01 has been removed.", w).endswith("Decent Homes Standard.")
+    assert regulator_note("Nothing to explain.", w) == "The regulator says: “Nothing to explain.”"
+
+
+def test_a_sources_title_loses_the_publishers_file_type_and_the_list_gives_it_once_with_the_size():
+    from landlords.config import load_toml
+    from landlords.site import Sources, file_size, file_title
+
+    assert file_title("Landlords performance data tables ( xlsx ) ( xlsx, 0.4 MB)") == "Landlords performance data tables"
+    assert file_title("List of registered providers – 18 November 2026") == "List of registered providers – 18 November 2026"
+    assert (file_size(1), file_size(416678), file_size(12517 * 1024)) == ("1 KB", "407 KB", "12.2 MB")
+    html = Sources([{"sha": "a", "publisher": "Housing Ombudsman Service", "title": "Tables ( xlsx ) ( xlsx, 0.4 MB)",
+                     "period": "2025-26", "file": "a.xlsx", "bytes": 416678, "fetched_at": "2026-12-03T10:00:00"}]
+                   ).html(load_toml("wording.toml"))
+    assert ">Tables</a> (2025/26). <a " in html and "</a> (XLSX, 407 KB), downloaded 3 December 2026." in html
+
+
+def test_an_area_lists_landlords_with_a_few_homes_there_under_the_others_and_explains_its_dashes():
+    from landlords.config import load_toml
+    from landlords.site_pages import area_html
+
+    w = load_toml("wording.toml")
+    t = w["area"]
+
+    def landlord(slug, grade):
+        return {"slug": slug, "name": slug.title(), "grade": {"grade": grade}, "bands": {"headline": {"band": 2}}}
+
+    area = {"name": "Birmingham", "slug": "birmingham", "sources": set(),
+            "landlords": [(landlord("big", "C1"), 5000, ""), (landlord("small", None), 6, ""), (landlord("tiny", "C2"), 1, "")]}
+    html = area_html(area, w, {})
+    main, few = html.split('<details class="few">')
+    assert "Big" in main and "Small" not in main and "Small" in few and "Tiny" in few
+    assert '<summary id="few">2 more landlords own fewer than 10 homes in Birmingham</summary>' in few
+    assert t["dash"] in html                                         # Small has no grade
+    assert "across England are not listed" in t["notes"]
+    alone = {**area, "landlords": area["landlords"][1:]}               # only small ones: one table, nothing hidden
+    assert "<details" not in area_html(alone, w, {})
+    graded = {**area, "landlords": area["landlords"][:1]}
+    assert t["dash"] not in area_html(graded, w, {}) and "<details" not in area_html(graded, w, {})
+
+
+def test_long_lists_have_links_to_each_letter():
+    from landlords.config import load_toml
+    from landlords.site_pages import areas_index_html, index_html
+
+    w = load_toml("wording.toml")
+    areas = {n: {"name": n, "slug": n.lower(), "landlords": []} for n in ("Adur", "Arun", "Barnet", "York")}
+    html = areas_index_html(areas, w)
+    assert ('<nav class="letters" aria-label="Council areas from A to Z"><ul class="contents"><li><a href="#letter-a">A'
+            '</a></li><li><a href="#letter-b">B</a></li><li><a href="#letter-y">Y</a></li></ul></nav>') in html
+    assert '<h2 id="letter-a">A</h2><ul class="az short"><li><a href="adur/">Adur</a>' in html
+    home = index_html([{"name": "The Abbeyfield Society", "slug": "abbeyfield"}, {"name": "Clarion", "slug": "clarion"}], w)
+    assert '<li><a href="#letter-a">A</a></li><li><a href="#letter-c">C</a></li>' in home
+    assert '<h3 id="letter-a">A</h3>' in home and "in England with 1,000 or more homes" in home
+
+
+def test_the_long_lists_have_filters_that_only_their_script_shows():
+    """The owner's choice (docs/DECISIONS.md, 28): a filter by name on the list of areas and by type on the home
+    page's list of all landlords. Each is in the page hidden, so the lists work as before without the script, which
+    is a file of the site's own (no script in the page: the content security policy allows only the site's files)."""
+    import re
+
+    from landlords.config import load_toml
+    from landlords.site_pages import areas_index_html, index_html
+
+    w = load_toml("wording.toml")
+    areas = {n: {"name": n, "slug": n.lower(), "landlords": []} for n in ("Adur", "Bristol", "York")}
+    html = areas_index_html(areas, w)
+    form = re.search(r'<form class="filter" hidden [^>]*>.*?</form>', html)[0]
+    assert '<label class="wts-label" for="area-q">Find a council area in this list</label>' in form
+    assert '<input class="wts-field" id="area-q" type="search" autocomplete="off" aria-describedby="area-q-hint">' in form
+    assert 'data-status="area-status" data-shown="Showing {count} of {total} council areas."' in form
+    assert '<p id="area-status" class="wts-hint filter-status" role="status" aria-live="polite"></p>' in html
+    assert html.index(form) < html.index('<nav class="letters"')
+    assert re.search(r'<script src="\.\./(?:assets/)?filter(?:\.[0-9a-f]{10})?\.js" defer></script>', html)
+
+    people = [{"name": "Adur Homes", "slug": "adur-homes", "type": "council"},
+              {"name": "Clarion", "slug": "clarion", "type": "housing association"},
+              {"name": "Sage Homes RP", "slug": "sage", "type": "for-profit"}]
+    home = index_html(people, w)
+    form = re.search(r'<form class="filter" hidden [^>]*>.*?</form>', home)[0]
+    assert re.findall(r'<input type="radio" name="type" value="([^"]*)"', form) == [
+        "", "council", "housing association", "for-profit"]
+    assert '<legend class="wts-label">Show</legend>' in form and 'value="" checked> All landlords</label>' in form
+    assert '<li data-type="council"><a href="landlords/adur-homes/">Adur Homes</a></li>' in home
+    assert '<p id="type-status" class="wts-hint filter-status" role="status" aria-live="polite"></p>' in home
+    assert [re.sub(r"\.[0-9a-f]{10}\.", ".", x).removeprefix("assets/") for x in re.findall(r'<script src="([^"]+)"', home)
+            ] == ["search.js", "filter.js"]
+    # no choice for a type the list doesn't have, and no filter at all for a list of one type
+    assert 'value="for-profit"' not in index_html(people[:2], w)
+    assert '<form class="filter"' not in index_html(people[:1], w)
+    # the script is served from the site, and only from it
+    from landlords import api
+
+    assert "script-src 'self';" in api.CSP and "unsafe-inline" not in api.CSP
+
+
+def test_a_landlords_page_offers_to_compare_it_at_the_top_and_lists_every_area():
+    from landlords.config import load_toml
+    from landlords.site import profile_html
+
+    w = load_toml("wording.toml")
+    areas = [{"gss": f"E0{i}", "area_name": f"Area {i}", "rented_homes": 1000 - i, "source_files": "s"} for i in range(15)]
+    html = profile_html(_page_profile(areas=areas), w)
+    top = html.split('<section class="card"')[0]
+    assert f'<a href="../../compare/?l=example-housing">{w["card"]["compare_top"]}</a>' in top
+    assert "<details class=\"more\"><summary>Show 3 more areas</summary>" in html
+    assert all(f"Area {i}" in html for i in range(15))
+
+
+def test_the_pages_say_what_they_hold_first_and_keep_the_familys_words():
+    """The UX audit of 3 December 2026: Accessibility and Press open with a lede; Methodology's lede no longer names a
+    file of code; "If you're named" uses the family's words for the unfair route."""
+    from landlords.config import load_toml
+
+    pages = load_toml("pages.toml")
+    assert pages["accessibility"]["short"] and pages["press"]["short"]
+    routes = next(s for s in pages["named"]["section"] if s["id"] == "routes")["routes"]
+    assert [r[2] for r in routes] == ["Tell us what is wrong", "Tell us what’s unfair", "Write a statement"]
+    import inspect
+
+    from landlords.site import method_html
+
+    lede = inspect.getsource(method_html).split("<h1>Methodology</h1>")[1].split("</p>")[0]
+    assert "This page sets out every step." in lede and "scoring.toml" not in lede

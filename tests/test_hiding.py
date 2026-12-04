@@ -168,7 +168,8 @@ def test_a_hidden_landlord_is_left_out_of_every_list_and_its_page_shows_the_note
     assert leeds.count(f'content="{described}"') == 2 and "Example Council" in before["areas/leeds/index.html"].decode()
     assert "<title>Housing associations in Leeds | Where Landlords Stand</title>" in leeds
     assert '<meta property="og:title" content="Housing associations in Leeds | Where Landlords Stand">' in leeds
-    assert "<title>Housing associations and council landlords in Leeds</title>" in before["areas/leeds/index.html"].decode()
+    assert ("<title>Housing associations and council landlords in Leeds | Where Landlords Stand</title>"
+            in before["areas/leeds/index.html"].decode())
     assert "A council’s homes are counted in its own area." not in leeds
     assert "A council’s homes are counted in its own area." in before["areas/leeds/index.html"].decode()
     assert now["areas/york/index.html"] == before["areas/york/index.html"].decode()       # it has no homes there
@@ -344,3 +345,29 @@ def test_every_set_of_pages_that_can_be_live_is_written_and_a_cleared_build_take
     assert json.loads(run("unhide", "landlords/example-council/")[1])["pages_changed"] == 34
     assert "Grade C3" in (publish.builds_dir(settings) / "20261111-000000" / "landlords" / "example-council"
                           / "index.html").read_text()
+
+
+def test_a_letter_left_with_nobody_goes_from_the_list_and_from_the_links_to_each_letter(settings, site):
+    before = tree(site)["index.html"].decode()
+    assert '<li><a href="#letter-o">O</a></li>' in before and '<h3 id="letter-o">O</h3>' in before
+    assert run("hide", "landlords/other-homes/", "--note", NOTE)[0] == 0
+    now = tree(site)["index.html"].decode()
+    assert "letter-o" not in now and '<li><a href="#letter-e">E</a></li>' in now     # Example Housing is still there
+    run("unhide", "landlords/other-homes/")
+    assert tree(site)["index.html"].decode() == before
+
+
+def test_an_areas_table_of_landlords_with_a_few_homes_there_is_counted_again_or_goes(settings):
+    """The second table on an area's page, of landlords with fewer than 10 homes there, after a landlord has been
+    taken out of it (hiding._few_again)."""
+    few = [{**p, "slug": f"{p['slug']}-{i}", "name": f"{p['name']} {i}"} for i, p in enumerate(LANDLORDS[:2])]
+    area = {"name": "Leeds", "slug": "leeds", "sources": set(),
+            "landlords": [(LANDLORDS[2], 300, ""), (few[0], 5, ""), (few[1], 2, "")]}
+    html = area_html(area, W, {})
+    assert '<summary id="few">2 more landlords own fewer than 10 homes in Leeds</summary>' in html
+    one = hiding._few_again(re.sub(r'<tr role="row"><td role="cell"><a href="\.\./\.\./landlords/example-housing-0/">'
+                                   r".*?</tr>", "", html, count=1, flags=re.S), W)
+    assert '<summary id="few">1 more landlord owns fewer than 10 homes in Leeds</summary>' in one
+    none = hiding._few_again(re.sub(r'<tr role="row"><td role="cell"><a href="\.\./\.\./landlords/example-council-1/">'
+                                    r".*?</tr>", "", one, count=1, flags=re.S), W)
+    assert "<details" not in none and "Other Homes" in none

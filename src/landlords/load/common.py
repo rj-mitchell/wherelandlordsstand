@@ -176,6 +176,8 @@ def record_sources(settings: Settings, notes: list[dict]) -> None:
     for n in notes:
         known[n["sha256"]] = {k: n[k] for k in ("source", "role", "period", "title", "url", "page", "publisher",
                                                 "licence", "fetched_at", "file")}
+        if n.get("bytes"):         # the file's size, which a page's list of sources gives beside its type
+            known[n["sha256"]]["bytes"] = n["bytes"]
         known[n["sha256"]]["licence"] = licences.get((n["source"], n["role"], n["period"]), n["licence"])
     path.write_text(json.dumps(known, indent=2, sort_keys=True) + "\n")
     # when each source was last loaded, for the status page (src/landlords/status.py)

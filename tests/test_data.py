@@ -12,6 +12,16 @@ pytestmark = pytest.mark.skipif(not (settings.staging_dir / "tsm.parquet").exist
                                 reason="data not fetched and loaded")
 
 
+@pytest.fixture(autouse=True)
+def register_dir(tmp_path, monkeypatch):
+    """As on the server (the Dockerfile sets it), a refreshed register goes to a folder of its own. Without it the
+    weekly update rewrote data_static/ in the repository: that changed code_version() between two updates, so the
+    second built again whenever the regulator's register had changed since the copy in the repository, and later
+    tests and runs read a register that the pages had not been built from."""
+    monkeypatch.setenv("LANDLORDS_REGISTER_DIR", str(tmp_path / "register"))
+    (tmp_path / "register").mkdir()
+
+
 @pytest.fixture(scope="module")
 def report():
     return {c["name"]: c for c in checks.run(settings)["checks"]}
@@ -73,7 +83,7 @@ def test_search_never_calls_a_large_landlord_or_a_covered_groups_company_small()
     import json
 
     from landlords.load.common import read_table
-    from landlords.register import landlords, normalise
+    from landlords.register import landlords, normalise, tidy_name
 
     names = json.loads((SITE / "names.json").read_text())
     by_name = {e["n"]: e for e in names if e.get("g") or not e.get("s")}     # the landlords without a page
@@ -81,7 +91,7 @@ def test_search_never_calls_a_large_landlord_or_a_covered_groups_company_small()
     owner = {o["landlord_id"]: o["profile_id"] for o in read_table(settings, "owners")}
     reg = {lid: r for lid, r in landlords().items() if r["status"] == "active" and r["profiled"] != "yes"}
     for lid, r in reg.items():
-        e = by_name[r["legal_name"]]
+        e = by_name[tidy_name(r["legal_name"])]
         if owner.get(lid):
             assert "z" not in e and e["r"] == "part" and e["s"], (lid, e)
         if size.get(lid) == "Large":
@@ -150,10 +160,60 @@ def test_every_page_carries_the_family_binding():
 
 
 @pytest.mark.skipif(not (SITE / "index.html").exists(), reason="pages not built (`landlords build`)")
+def test_every_page_title_but_the_home_pages_ends_with_the_sites_name():
+    """The owner's choice (docs/DECISIONS.md, 28): "| Where Landlords Stand" at the end of every title, however long;
+    the home page's is the family glossary's line for the site."""
+    from html import unescape
+
+    for path in SITE.rglob("*.html"):
+        title = unescape(re.search(r"<title>(.*?)</title>", path.read_text())[1])
+        if path == SITE / "index.html":
+            assert title == "Where Landlords Stand: social landlords in England compared"
+        else:
+            assert title.endswith(" | Where Landlords Stand") and title.count("Where Landlords Stand") == 1, path
+
+
+@pytest.mark.skipif(not (SITE / "index.html").exists(), reason="pages not built (`landlords build`)")
+def test_names_are_shown_tidied_at_the_addresses_made_from_the_published_names():
+    """docs/DECISIONS.md, 28: "Bristol, City of" is shown as "Bristol", at /areas/bristol-city-of/ as before; the
+    downloads keep the publishers' names."""
+    areas = (SITE / "areas" / "index.html").read_text()
+    for slug, name in (("bristol-city-of", "Bristol"), ("herefordshire-county-of", "Herefordshire"),
+                       ("kingston-upon-hull-city-of", "Kingston upon Hull"), ("st-helens", "St Helens"),
+                       ("king-s-lynn-and-west-norfolk", "King’s Lynn and West Norfolk")):
+        assert f'<h1 id="area">{name}</h1>' in (SITE / "areas" / slug / "index.html").read_text()
+        assert f'<a href="{slug}/">{name}</a>' in areas
+    assert not re.search(r", (?:City|County) of<|St\. |'", re.sub(r"<[^>]*>", "<", areas))
+    assert areas.index(">King’s Lynn and West Norfolk<") < areas.index(">Kingston upon Hull<")
+    mosscare = (SITE / "landlords" / "mosscare-st-vincent-s-housing-group" / "index.html").read_text()
+    assert "<h1>Mosscare St Vincent’s Housing Group</h1>" in mosscare
+    assert "Bristol, City of" in (SITE / "data" / "homes-by-area.csv").read_text()
+
+
+@pytest.mark.skipif(not (SITE / "index.html").exists(), reason="pages not built (`landlords build`)")
+def test_only_the_home_page_the_list_of_areas_and_compare_load_scripts_and_each_from_the_site():
+    """README, "How it works": a landlord's page and an area's page load no script; the list of areas loads the filter
+    (filter.js), the home page search and the filter, and compare its own (docs/DECISIONS.md, 28)."""
+    def scripts(path):
+        found = re.findall(r'<script src="((?:\.\./)*)assets/([a-z]+)\.[0-9a-f]{10}\.js" defer></script>', path.read_text())
+        assert all((SITE / "assets").glob(f"{name}.*.js") for _, name in found), path
+        return [name for _, name in found]
+
+    assert scripts(SITE / "index.html") == ["search", "filter"]
+    assert scripts(SITE / "areas" / "index.html") == ["filter"]
+    assert scripts(SITE / "compare" / "index.html") == ["search", "compare"]
+    for path in [*(SITE / "areas").glob("*/index.html"), *(SITE / "landlords").glob("*/index.html")]:
+        assert "<script" not in re.sub(r'<script type="application/ld\+json">.*?</script>', "", path.read_text()), path
+    home = (SITE / "index.html").read_text()
+    assert len(re.findall(r'<li data-type="(?:council|housing association|for-profit)"><a href="landlords/', home)) >= 360
+    assert '<form class="filter" hidden ' in home and '<form class="filter" hidden ' in (SITE / "areas" / "index.html").read_text()
+
+
+@pytest.mark.skipif(not (SITE / "index.html").exists(), reason="pages not built (`landlords build`)")
 def test_area_pages_link_to_the_council_on_where_councils_stand_where_it_is_covered():
     from landlords.sisters import councils_covered
 
-    covered = councils_covered()
+    covered = councils_covered(settings)
     linked = 0
     for path in (SITE / "areas").glob("*/index.html"):
         text = path.read_text()
@@ -281,6 +341,24 @@ def test_the_weekly_update_publishes_the_first_pages_and_asks_for_the_rest(tmp_p
     again = publish.update(s, fetch=False, notify=False)
     assert again["build"] is None                                   # nothing new: no new pages
 
+    # Where Councils Stand can't be reached: the last good copy of its list is kept, and nothing is new
+    import httpx
+
+    from landlords import fetch as fetch_
+    from landlords import sisters
+
+    monkeypatch.setattr(fetch_, "run", lambda settings: [])          # no publisher is asked either
+    if not (data / "staging" / "fetch-report.json").exists():
+        (data / "staging" / "fetch-report.json").write_text("{}")
+
+    def unreachable(url, **kw):
+        raise httpx.ConnectError("Where Councils Stand can't be reached")
+
+    monkeypatch.setattr(httpx, "get", unreachable)
+    offline = publish.update(s, notify=False)
+    assert offline["build"] is None and "ConnectError" in offline["sister_councils"]["error"]
+    assert offline["sister_councils"]["kept"] == len(sisters.councils_covered(s)) > 300
+
     assert not s.section("site").get("launched")
     monkeypatch.setattr(publish, "code_version", lambda: "a-new-version")
     asked = publish.update(s, fetch=False, notify=False)            # a new version of the site, before launch
@@ -288,6 +366,12 @@ def test_the_weekly_update_publishes_the_first_pages_and_asks_for_the_rest(tmp_p
     with open_state(s).connect() as db:
         [(build,)] = [tuple(row) for row in db.execute("select build from approvals")]
     assert build == asked["build"]
+
+    # a change in the councils Where Councils Stand covers is something new: the pages are built again, and wait
+    codes = sorted(sisters.councils_covered(s))
+    assert sisters.refresh(s, fetch=lambda _: {"councils": [{"gss": c, "name": c, "loaded": True} for c in codes[1:]]})
+    moved = publish.update(s, fetch=False, notify=False)
+    assert moved["build"] and moved["approval"] and publish.current(s) == first["build"]
 
     launched = dataclasses.replace(s, raw={**s.raw, "site": {**s.section("site"), "launched": True,
                                                              "url": "https://example.org"}})

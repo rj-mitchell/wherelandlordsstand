@@ -5,8 +5,8 @@
 [site]
 name = "Where Landlords Stand"
 tagline = "What social landlords in England are like, from what the regulator and the Housing Ombudsman publish."
-# The home page's title, in search results and browser tabs. Other pages' titles end " | {name}" where that keeps them
-# to 70 characters (site.titled); a longer title goes without it.
+# The home page's title, in search results and browser tabs (the family glossary's "Home page title"). Every other
+# page's title ends " | {name}", whatever its length (site.titled; docs/DECISIONS.md, 28).
 home_title = "Where Landlords Stand: social landlords in England compared"
 # The phase banner under the header while [site] stage = "alpha" (config/settings.toml), in the family glossary's
 # words ("Phase banner"), which must stay as they are: the tag (the word before the colon), a space, the glossary's
@@ -38,6 +38,8 @@ homes = "Rents out about {homes} homes in England."
 homes_note = "This is the number of tenants in rented homes it counted for its {period} tenant survey."
 merged = "{name} joined {successor} on {date}. These figures are from before then."
 compare = "Compare with other landlords"
+# After the landlord's type, under its name: the compare page with this landlord already picked
+compare_top = "Compare with another landlord"
 
 [profile]
 # A landlord's page in search results: its title, and a description made from the figures the page shows, as many of
@@ -105,7 +107,16 @@ no_results = "There are no tenant survey results for {name} for {period}."
 in_group = "From {period}, {name}’s tenant survey results are part of those for its group, {other}."
 in_other = "From {period}, the homes that were {name}’s are counted in {other}’s tenant survey results."
 too_small = "{name} owned fewer than 1,000 rented homes in {year}, so it no longer has to publish tenant survey results."
-regulator_note = "The regulator says: {note}"
+# The regulator's note on a landlord's survey results, in quotation marks, as it wrote it (typing slips and all). Then,
+# for each of these short names the note uses, what it means (site.regulator_note).
+regulator_note = "The regulator says: “{note}”"
+regulator_terms = [
+  ["LCRA", "LCRA means low-cost rented homes, such as homes for social rent."],
+  ["LCHO", "LCHO means low-cost home ownership, such as shared ownership."],
+  ["TSM", "TSM means the Tenant Satisfaction Measures: the regulator’s tenant survey and the landlord’s own records."],
+  ["RP01", "RP01 is the share of homes that don’t meet the Decent Homes Standard."],
+  ["RP02", "RP02 is the share of repairs done within the landlord’s target time."],
+]
 
 [method_note]
 text = "{name} asked tenants mostly by {method}. Most similar landlords asked by {peer_method}. How tenants are asked can change the results."
@@ -115,6 +126,12 @@ heading = "Complaints to the Housing Ombudsman"
 report = "In {period}, the Housing Ombudsman looked at complaints about {published_name}. It made {findings} findings. It found the landlord at fault in {rate} of them."
 compensation = "It ordered or recommended {amount} in compensation."
 severe = "{severe} of the findings were severe failings."
+severe_one = "1 of the findings was a severe failing."
+# Before a report on a company in the landlord's group (from the regulator's group structure), not the landlord itself
+part = "{published_name} is part of {name}."
+# After a report with fewer findings than small_under: 30, the owner's choice (4 December 2026; docs/DECISIONS.md, 28)
+small = "This is a small number of findings, so the share found at fault can change a lot from one year to the next."
+small_under = 30
 no_report = "The Housing Ombudsman did not publish figures for {name} for {period}. It does this for landlords with 5 or more findings in a year."
 change = "From October 2025 the Ombudsman looks at how complaints were handled in every case. So these figures are not comparable with earlier years."
 
@@ -128,7 +145,8 @@ not_published = "{label}: no figure published"
 [areas]
 heading = "Homes by council area"
 intro = "Homes it owns in each council area, 31 March 2026. We added up the figures for each company in the group."
-more = "and {count} more areas"
+# opens the list of the other areas, under the 12 with most homes
+more = "Show {count} more areas"
 council = "{name} is a council. Its homes are in its own area."
 # {area} becomes a link to the area's page
 council_area = "See every landlord we cover that owns homes in {area}."
@@ -142,7 +160,7 @@ heading = "Find a landlord"
 intro = "Look up a social landlord named on a home you could bid for, and see what the Regulator of Social Housing and the Housing Ombudsman publish about it."
 label = "Landlord’s name"
 placeholder = "For example, Clarion or Leeds City Council"
-hint = "You can use the name on the advert, a short name or an old name."
+hint = "We cover social landlords in England with 1,000 or more homes. You can use the name on the advert, a short name or an old name."
 # After the hint, in the same line: a search that finds nothing is kept for 90 days ([privacy], "Searches")
 personal = "Please don’t type personal details, such as your own name or address."
 noscript = "Search needs JavaScript. Without it, use the list of all landlords below."
@@ -165,7 +183,15 @@ found_none = "No landlord has that name"
 found_small = "That landlord is too small for this site to cover"
 found_unlisted = "This site doesn’t have a page for that landlord"
 all = "All landlords"
+# The name of the row of links to each letter of the list of all landlords, for screen readers
+letters = "All landlords from A to Z"
 count = "{count} social landlords in England with 1,000 or more homes."
+# A filter of the list by type, above it (filter.js): it shows only once the script runs, so the list works as before
+# without it. "Shown" is said by screen readers each time a choice is made, and shown under the choices.
+filter_legend = "Show"
+filter_all = "All landlords"
+filter_types = { council = "Councils", "housing association" = "Housing associations", "for-profit" = "For-profit landlords" }
+filter_shown = "Showing {count} of {total} landlords."
 
 [area]
 heading = "Council areas"
@@ -178,14 +204,28 @@ description_one = "1 social landlord we cover owns rented homes in {area}: {top}
 description_none = "No social landlord we cover owns rented homes in {area}."
 description_more = "See each one’s grade and tenant satisfaction."
 description_more_one = "See its grade and tenant satisfaction."
+# The name of the row of links to each letter of the list of areas, for screen readers
+letters = "Council areas from A to Z"
 index_intro = "Pick the council area where the home is. Each page lists the landlords we cover that own homes there, with the number of homes they own there."
+# A filter of the list by name, above it (filter.js): it shows only once the script runs, so the list works as before
+# without it. "Shown" (or "none") is said by screen readers half a second after typing stops, and shown under the box.
+filter_label = "Find a council area in this list"
+filter_hint = "Type part of its name."
+filter_shown = "Showing {count} of {total} council areas."
+filter_none = "No council area in this list has that name. Check the spelling, or type less of it."
 intro = "{count} landlords we cover own homes in this area."
 landlord = "Landlord"
 homes = "Homes here"
 grade = "Grade"
 overall = "Satisfaction"
-notes = "Homes here: rented homes each landlord owns in this area on 31 March 2026, from the regulator’s stock data. For a group, we added up the figures for its companies. Landlords with fewer than 1,000 homes are not listed. Each landlord’s overall satisfaction is compared with its own group of similar landlords, which may differ from the groups of the others on this page."
+notes = "Homes here: rented homes each landlord owns in this area on 31 March 2026, from the regulator’s stock data. For a group, we added up the figures for its companies. Landlords with fewer than 1,000 homes across England are not listed, so some landlords here own only a few homes in this area. Each landlord’s overall satisfaction is compared with its own group of similar landlords, which may differ from the groups of the others on this page."
 council_note = "A council’s homes are counted in its own area."
+# Under the table, when a grade or a satisfaction band is missing
+dash = "A dash (–) means the regulator has not graded that landlord yet, or there are no tenant survey results to compare."
+# Landlords with fewer than `few_under` homes in the area are listed in a second table that opens from this line
+few_under = 10
+few = "{count} more landlords own fewer than {few} homes in {area}"
+few_one = "1 more landlord owns fewer than {few} homes in {area}"
 # A link to the council's page on Where Councils Stand, where that site covers it (src/landlords/sisters.py).
 council_link = "See what {council} has discussed and decided in its meetings, on Where Councils Stand."
 
@@ -195,7 +235,7 @@ intro = "Pick up to three landlords to see side by side."
 add = "Add a landlord"
 remove = "Remove"
 measure = "What is compared"
-empty = "No landlords picked yet."
+empty = "No landlords picked yet. Start with the landlord you are looking at, then add one or two others with homes in the same area. Each landlord’s page also has a link to compare it."
 type = "Type"
 homes = "Rented homes"
 grade = "Regulator’s grade"

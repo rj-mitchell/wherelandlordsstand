@@ -71,6 +71,26 @@ def display_name(legal_name: str) -> str:
     return s
 
 
+# How names are shown on the pages (docs/DECISIONS.md, 28): tidied from the publishers' files, which are still
+# matched, stored and downloaded as published. An address made from a name (an area's slug) is made from the
+# published name, so it never changes.
+_INVERTED = re.compile(r"^(?P<place>.+), (?:city|county) of$", re.I)    # "Bristol, City of": "Bristol"
+_SMALL_WORDS = re.compile(r"(?<= )(Of|And|Upon)(?= )")                  # "East Riding Of Yorkshire"
+SHOWN_AS = {"Bournemouth Christchurch and Poole": "Bournemouth, Christchurch and Poole"}   # the council's own name
+
+
+def tidy_name(name: str) -> str:
+    """A name as the pages show it: an inverted "X, City of" or "X, County of" put the right way round (as "X"),
+    "St." as "St", "of", "and" and "upon" in small letters inside a name, and curly apostrophes."""
+    s = " ".join(name.split())
+    s = SHOWN_AS.get(s, s)
+    if m := _INVERTED.match(s):
+        s = m["place"]
+    s = re.sub(r"\bSt\. ", "St ", s)
+    s = _SMALL_WORDS.sub(lambda m: m[1].lower(), s)
+    return s.replace("'", "’")
+
+
 def slugify(name: str) -> str:
     s = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode().lower().replace("&", " and ")
     s = re.sub(r"^the\s+", "", s)

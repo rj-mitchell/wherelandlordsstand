@@ -81,6 +81,8 @@ sections = [
 [accessibility]
 heading = "Accessibility"
 description = "How Where Landlords Stand meets WCAG 2.2 AA, how it was tested, and how to report a problem."
+# The opening paragraph (wts-lede), before the first heading
+short = "This statement says how well Where Landlords Stand works for everyone, including people who use a screen reader or a keyboard, how it was tested, and how to tell us about a problem."
 # Filled in from the latest accessibility test (scripts/a11y.mjs; docs/DESIGN.md, "Interaction and accessibility").
 tested = "2026-11-12"
 tested_how = "Every kind of page (a landlord, a council, a merged landlord, one with no survey results, an area, the lists, compare with three landlords, search with and without results, rights, method, downloads, corrections, “If you’re named” with its form, a landlord’s page and an area’s page with a statement from the landlord, privacy, about, terms, this page and “not found”) was checked with the axe-core automated checker against WCAG 2.2 AA, at phone and desktop sizes, in light and dark modes, with no failures. Keyboard use was checked by script."
@@ -135,7 +137,7 @@ id = "routes"
 heading = "Raising a concern"
 routes = [
   ["Errors", "A figure, a name, a date, a label or a connection is wrong. For example, a grade shown for the wrong landlord, a name matched to the wrong landlord, a company counted in the wrong group, a merger we missed, or homes listed in the wrong council area. We put it right as soon as we can, and say what changed and when in the [corrections log](corrections/#log).", "Tell us what is wrong", "corrections/?kind=wrong"],
-  ["Unfair descriptions", "The figures are right, but our own words, labels or groupings aren’t fair. For example, a sentence in our own voice that takes sides, or a group of similar landlords that suggests something the figures don’t show. We check it against the charity’s impartiality policy, which [Where They Stand’s corrections page](https://wheretheystand.uk/corrections) summarises, and, if it breaks it, put it right in the same way.", "Report unfair treatment", "corrections/?kind=unfair"],
+  ["Unfair descriptions", "The figures are right, but our own words, labels or groupings aren’t fair. For example, a sentence in our own voice that takes sides, or a group of similar landlords that suggests something the figures don’t show. We check it against the charity’s impartiality policy, which [Where They Stand’s corrections page](https://wheretheystand.uk/corrections) summarises, and, if it breaks it, put it right in the same way.", "Tell us what’s unfair", "corrections/?kind=unfair"],
   ["Statements in your own words", "The figures are right and we have followed the policy, but you see it differently. You can add a short statement beside what we say about you. It is shown as you wrote it, marked as yours.", "Write a statement", "named/#send"],
 ]
 
@@ -215,6 +217,8 @@ text = [
 [press]
 heading = "Press"
 description = "For journalists: facts about Where Landlords Stand, how to cite a landlord’s page, and logo files."
+# The opening paragraph (wts-lede), before the first heading
+short = "For journalists: facts about Where Landlords Stand, how to cite a landlord’s page, and the logo files."
 # {profiles}, {areas}, {today} and the example landlord ({example_name}, {example_url}) are filled in by the build.
 sections = [
   ["Contact", [

@@ -129,7 +129,7 @@ severe = "{severe} of the findings were severe failings."
 severe_one = "1 of the findings was a severe failing."
 # Before a report on a company in the landlord's group (from the regulator's group structure), not the landlord itself
 part = "{published_name} is part of {name}."
-# After a report with fewer findings than small_under
+# After a report with fewer findings than small_under: 30, the owner's choice (4 December 2026; docs/DECISIONS.md, 28)
 small = "This is a small number of findings, so the share found at fault can change a lot from one year to the next."
 small_under = 30
 no_report = "The Housing Ombudsman did not publish figures for {name} for {period}. It does this for landlords with 5 or more findings in a year."

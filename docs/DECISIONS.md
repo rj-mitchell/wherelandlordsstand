@@ -164,7 +164,9 @@ landlord's "reviews" or "complaints". So (19 November 2026):
 - An area's title is "Housing associations in [area]", or "Housing associations and council landlords in [area]"
   where a council we cover owns homes there; its description gives how many landlords we cover own rented homes
   there and which owns the most.
-- A title ends "| Where Landlords Stand" only where that keeps it to 70 characters.
+- A title ends "| Where Landlords Stand" only where that keeps it to 70 characters. (Replaced by 28: this was an
+  implementer's choice for search results, not the owner's, and the owner chose to end every title with the site's
+  name.)
 - A landlord's page links to the council areas where it owns homes, and to up to six landlords in its group of
   similar landlords, those nearest it in size (the number of tenants in its survey, which the groups are made by).
   The order is by size only, never by any result, so it is not a ranking (decision 2).
@@ -241,7 +243,8 @@ the glossary disagree, the site changes. Here:
 - The privacy page for when measurement is on opens "This site uses no cookies or tracking unless you agree to
   measurement, shows no advertising, and needs no account.", as that is what is true of it.
 - Page text has curly quotation marks and apostrophes, the measures' names in `config/scoring.toml` among them. Names
-  taken from the publishers' files are left as published.
+  taken from the publishers' files are left as published. (That sentence was an implementer's, not the owner's.
+  Replaced by 28: names are shown tidied, and the data and addresses keep them as published.)
 - The site still writes as "we".
 
 Left as they were, for the owner: who is "not liable" in the terms; the home page's title and description; the
@@ -357,7 +360,8 @@ was a compelling reason not to (3 December 2026). Taken here:
 - The Ombudsman's figures: "1 of the findings was a severe failing"; a report on a company in the landlord's group
   says first that the company is part of the landlord; fewer than 30 findings are called a small number whose share
   found at fault can change a lot from year to year (`small_under` in `config/wording.toml`, a threshold set here that
-  the owner may change); years are written 2025/26 throughout, as the regulator writes them.
+  the owner may change; the owner confirmed 30 in 28); years are written 2025/26 throughout, as the regulator writes
+  them.
 - The regulator's notes are quoted as it wrote them, and the short names in them (LCRA, LCHO, TSM, RP01, RP02)
   explained. A source's title loses the doubled file type the Ombudsman's page adds, and its file link gives the
   type and size once; the data page gives sizes over a megabyte in MB.
@@ -372,6 +376,9 @@ was a compelling reason not to (3 December 2026). Taken here:
   unfair" on "If you're named"; four display names with "of", "and" and "upon" in small letters.
 
 Not taken, and why:
+
+The points below that were left for the owner were put to the owner with their pros and cons, and the owner's
+answers (4 December 2026) are in 28: the title suffix, the tidier names and both filters were taken after all.
 
 - An England-wide share of findings at fault beside each landlord's: the Ombudsman's tables publish no national
   figure, and adding up their rows would give a figure of our own, for the landlords with 5 or more findings only
@@ -391,3 +398,56 @@ Not taken, and why:
 Kit 2.6.0 gives the footer's shelf a third group, "Games", holding Understudy: Lumaya, which the shelf had drawn under
 "International"; the family glossary names three shelves (United Kingdom; International; Games). CI's kit job names
 2.6.0.
+
+## 28. The owner's answers on the UX audit's open points (the owner, 4 December 2026)
+
+Five points from the UX audit (26) were put to the owner, each with its pros and cons. The owner's answers:
+
+1. Every page's title ends "| Where Landlords Stand", whatever its length. This replaces 19's "only where that keeps
+   it to 70 characters", which was an implementer's choice for search results, not the owner's.
+2. The publishers' area names are tidied for display: "Bristol, City of" as "Bristol", "Herefordshire, County of" as
+   "Herefordshire", "Kingston upon Hull, City of" as "Kingston upon Hull", and any similar oddities; with them the
+   audit's smaller points, "St." as "St" and curly apostrophes in names (King’s Lynn, Durham Aged Mineworkers’,
+   Mosscare St Vincent’s, YMCA St Paul’s). Display only: the data is matched against the publishers' files each week
+   with the names as published, and no address changes. This replaces 22's line "Names taken from the publishers'
+   files are left as published", which was an implementer's line: display names are tidied, the data and addresses
+   are as published.
+3. A live filter on the list of council areas (`/areas/`), and a councils and housing associations filter on the home
+   page's list of all landlords. The README's "Content pages load no scripts" was an implementer's design choice; the
+   owner allows a small script for these, as long as the pages work as before without it.
+4. The note that a number of findings is small stays at fewer than 30 findings (`small_under`). 26 set it; the owner
+   confirmed 30.
+5. The weekly update refreshes the list of councils that Where Councils Stand covers, keeping the last good copy, and
+   saying so in its log, if that site can't be reached, as Where MPs Stand does. It had been done by hand with
+   `landlords sister-councils`, and had fallen 69 councils behind.
+
+How they were carried out. These are implementation choices, not the owner's:
+
+- Titles: the home page keeps its title, "Where Landlords Stand: social landlords in England compared", the family
+  glossary's line for the site that the owner chose on 2 December 2026 (24); it already starts with the site's name.
+  `tests/test_data.py` checks every built page's title.
+- Names: one rule, `tidy_name` in `src/landlords/register.py`, for every name a page shows (areas' names, and
+  landlords' names and other names from the register): an inverted ", City of" or ", County of" dropped; "St." as
+  "St"; "Of", "And" and "Upon" inside a name in small letters (the publishers' files also have "East Riding Of
+  Yorkshire", "Kingston Upon Thames" and "Nuneaton And Bedworth" beside the usual spelling); apostrophes curly; and
+  "Bournemouth Christchurch and Poole" with the comma of the council's own name. Matching, the checks, the downloads
+  (`homes-by-area.csv` keeps each area's name as published) and every address use the names as published: an area's
+  address is made from its published name, so `/areas/bristol-city-of/` is where it was. The Ombudsman's tables on a
+  landlord's page still give the names the Ombudsman published. The A to Z lists ignore apostrophes when sorting, so
+  King’s Lynn comes before Kingston; "Bristol" was already under B.
+- Filters: one small script of the site's own, `filter.js`, loaded by the home page (after `search.js`) and the list
+  of areas. Each filter is in the page with the `hidden` attribute, and only the script shows it. On the list of
+  areas a labelled box narrows the list as you type, ignoring capitals, accents and apostrophes; on the home page
+  radio buttons offer all landlords, councils, housing associations or for-profit landlords (the fourth because 9
+  landlords are neither, and would otherwise be found under no choice but "All landlords"). A letter with nothing left
+  loses its heading, its list and its link above the list; a line under the filter, a polite live region, says how
+  many are shown ("Showing 1 of 296 council areas."), half a second after typing stops or at once on Enter. The
+  content security policy already allowed scripts from the site only (`script-src 'self'`, in `src/landlords/api.py`
+  and in the shared front door's policy), so it is unchanged, and no script is written in a page. A landlord's page
+  and an area's page still load no script. `scripts/a11y.mjs` checks both filters in use.
+- The list of councils: the update keeps its copy in the data folder (`data/sisters/councils_covered.csv`), using the
+  copy kept with the code (`data_static/councils_covered.csv`) until it has one. A change in the councils covered
+  rebuilds the pages, which wait for approval as usual. An answer that is not the list, or that covers fewer than
+  half as many councils as the last copy, is treated like no answer. The weekly email says when the list couldn't
+  be read, or how many councils were added or removed. docs/OPERATIONS.md, "Links to Where Councils Stand", has the
+  details.

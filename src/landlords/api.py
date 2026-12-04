@@ -147,10 +147,10 @@ def folder_address(scope: dict) -> str | None:
 
 def stylesheets(settings: Settings) -> list[str]:
     """The live build's stylesheets, for the API's own pages (assets.json, written by the build): the family kit's
-    fonts and styles, then the site's own."""
+    (kit.css; a build made before kit 2.7.0 has its fonts.css and family.css instead), then the site's own."""
     try:
         names = json.loads((site_dir(settings) / "assets.json").read_text())
-        return ["/" + names[n] for n in ("fonts.css", "family.css", "styles.css") if n in names]
+        return ["/" + names[n] for n in ("kit.css", "fonts.css", "family.css", "styles.css") if n in names]
     except (OSError, ValueError, KeyError):
         return ["/styles.css"]   # a build made before assets/ (it kept its stylesheet at the top)
 

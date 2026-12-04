@@ -147,14 +147,15 @@ def test_every_file_a_page_uses_is_fingerprinted_under_assets(tmp_path):
     from landlords import site
 
     names = site.write_assets(tmp_path)
-    assert set(names) >= {"styles.css", "fonts.css", "family.css", "search.js", "compare.js", "icon.svg",
+    assert set(names) >= {"styles.css", "kit.css", "search.js", "compare.js", "icon.svg",
                           "favicon.ico", "apple-touch-icon.png", "card.png", "fonts/source-serif-4-normal-latin.woff2"}
     for built in names.values():
         assert built.startswith("assets/") and re.search(r"\.[0-9a-f]{10}\.\w+$", built), built
         assert (tmp_path / built).is_file(), built
-    fonts = (tmp_path / names["fonts.css"]).read_text()
+    fonts = (tmp_path / names["kit.css"]).read_text()
     assert len(re.findall(r"url\(([^)]+)\)", fonts)) == 8                # Source Serif 4 and Source Sans 3, roman and italic
-    for css in ("styles.css", "fonts.css", "family.css"):
+    assert "fonts.css" not in names and "family.css" not in names   # kit 2.7.0: one stylesheet, kit.css
+    for css in ("styles.css", "kit.css"):
         for url in re.findall(r"url\(([^)]+)\)", (tmp_path / names[css]).read_text()):
             assert (tmp_path / "assets" / url).is_file(), url
     assert (tmp_path / "favicon.ico").is_file()                    # browsers ask for it at the root

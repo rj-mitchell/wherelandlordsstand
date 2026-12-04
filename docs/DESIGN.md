@@ -1,6 +1,6 @@
 # Design
 
-Where Landlords Stand uses the Where They Stand family's design (family kit 2.6.1): white pages, light grey panels,
+Where Landlords Stand uses the Where They Stand family's design (family kit 2.7.0): white pages, light grey panels,
 Source Serif 4 for headings and Source Sans 3 for everything else. Each family site has its own cloth colour, shown
 as a solid band across the top of every page. This site's cloth is roof slate, `#40484D`, on the United Kingdom
 shelf. The family's rules are in its style guide
@@ -167,8 +167,8 @@ the real pages for every pull request.
 
 ## Stylesheets and assets
 
-The site's stylesheet is `src/landlords/static/styles.css`, beside the scripts. The kit's stylesheets
-(`fonts.css`, `family.css`) load before it. The build copies the stylesheets, scripts, fonts, icons and link card into
+The site's stylesheet is `src/landlords/static/styles.css`, beside the scripts. The kit's stylesheet, `kit.css` (its
+`fonts.css`, `family.css` and `briefing.css` in one file since kit 2.7.0), loads before it. The build copies the stylesheets, scripts, fonts, icons and link card into
 `assets/`, each with a fingerprint of its content in its name (`assets/styles.3f9a2c1d.css`), and the pages name
 those files. A changed file gets a new address, so Cloudflare and browsers can keep anything in `assets/` for a year
 and never serve a page with an old stylesheet; pages themselves are checked with the server each time. The kit's

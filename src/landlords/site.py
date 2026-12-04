@@ -157,7 +157,7 @@ STATIC = Path(__file__).parent / "static"
 # stylesheet and the fonts. The kit's partials name their files under /family/; the build serves those files
 # under assets/ with fingerprinted names instead, like the site's own, and changes the addresses in the partials.
 FAMILY = Path(__file__).parent / "family"
-FAMILY_FILES = ("fonts.css", "family.css", "icon.svg", "favicon.ico", "apple-touch-icon.png", "icon-512.png", "card.png",
+FAMILY_FILES = ("kit.css", "icon.svg", "favicon.ico", "apple-touch-icon.png", "icon-512.png", "card.png",
                 "site.webmanifest")
 _PARTS: dict[str, str] = {}
 UP = "@@UP@@"   # stands for the way up to the site's root ("../../") in the kit's partials, filled in per page
@@ -186,25 +186,25 @@ def fingerprint(name: str, content: bytes) -> str:
 
 def write_assets(out: Path, measure: bool = False) -> dict[str, str]:
     """Copy the stylesheets, scripts, icons, fonts and link card into ``out/assets/`` under fingerprinted names, and
-    return where each went. The fonts go first, because the kit's fonts.css names them: it is written with their new
-    names in it. The kit's favicon is also copied to the root, where browsers ask for it whatever a page says. The
+    return where each went. The fonts go first, because the kit's stylesheet, kit.css (its fonts.css, family.css and
+    briefing.css in one file since kit 2.7.0), names them: it is written with their new names in it. The kit's favicon is also copied to the root, where browsers ask for it whatever a page says. The
     kit's measure.js is copied only when ``measure`` (the measurement switch is on)."""
     folder = out / ASSETS
     (folder / "fonts").mkdir(parents=True)
     names: dict[str, str] = {}
-    fonts_css = (FAMILY / "fonts.css").read_text()
+    kit_css = (FAMILY / "kit.css").read_text()
     for font in sorted((FAMILY / "fonts").glob("*.woff2")):
         new = fingerprint(font.name, font.read_bytes())
         shutil.copy(font, folder / "fonts" / new)
         names[f"fonts/{font.name}"] = f"{ASSETS}/fonts/{new}"
-        fonts_css = fonts_css.replace(f"url(fonts/{font.name})", f"url(fonts/{new})")
-    missing = [u for u in re.findall(r"url\((fonts/[^)]+)\)", fonts_css) if f"{ASSETS}/{u}" not in names.values()]
+        kit_css = kit_css.replace(f"url(fonts/{font.name})", f"url(fonts/{new})")
+    missing = [u for u in re.findall(r"url\((fonts/[^)]+)\)", kit_css) if f"{ASSETS}/{u}" not in names.values()]
     if missing:
-        raise RuntimeError(f"the kit's fonts.css names fonts that aren't in src/landlords/family/fonts/: {missing}")
+        raise RuntimeError(f"the kit's kit.css names fonts that aren't in src/landlords/family/fonts/: {missing}")
     if re.search(r"url\(", CSS_FILE.read_text()):
-        raise RuntimeError("styles.css names a file: fonts come from the family kit's fonts.css")
-    files = {"fonts.css": fonts_css.encode()}
-    files |= {name: (FAMILY / name).read_bytes() for name in FAMILY_FILES if name not in ("fonts.css", "site.webmanifest")}
+        raise RuntimeError("styles.css names a file: fonts come from the family kit's kit.css")
+    files = {"kit.css": kit_css.encode()}
+    files |= {name: (FAMILY / name).read_bytes() for name in FAMILY_FILES if name not in ("kit.css", "site.webmanifest")}
     files |= {"styles.css": CSS_FILE.read_bytes()}
     files |= {name: (STATIC / name).read_bytes() for name in ("search.js", "compare.js", "filter.js")}
     if measure:

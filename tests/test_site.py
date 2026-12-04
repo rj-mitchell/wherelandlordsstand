@@ -40,7 +40,7 @@ def test_the_kit_partials_name_their_files_at_their_fingerprinted_addresses(tmp_
     names = site.write_assets(tmp_path)
     parts = site.family_parts(names)
     head = parts["head"].replace(site.UP, "../")
-    assert f'href="../{names["fonts.css"]}"' in head and f'href="../{names["family.css"]}"' in head
+    assert f'<link rel="stylesheet" href="../{names["kit.css"]}">' in head and head.count('rel="stylesheet"') == 1
     assert f'content="https://wherelandlordsstand.com/{names["card.png"]}"' in head
     assert "/family/" not in head and "<script" not in "".join(v for k, v in parts.items() if k != "publisher")
     assert 'class="wts-endorse"' in parts["endorsement"] and 'class="wts-shelf"' in parts["shelf"]

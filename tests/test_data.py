@@ -150,6 +150,20 @@ def test_every_page_carries_the_family_binding():
 
 
 @pytest.mark.skipif(not (SITE / "index.html").exists(), reason="pages not built (`landlords build`)")
+def test_every_page_title_but_the_home_pages_ends_with_the_sites_name():
+    """The owner's choice (docs/DECISIONS.md, 28): "| Where Landlords Stand" at the end of every title, however long;
+    the home page's is the family glossary's line for the site."""
+    from html import unescape
+
+    for path in SITE.rglob("*.html"):
+        title = unescape(re.search(r"<title>(.*?)</title>", path.read_text())[1])
+        if path == SITE / "index.html":
+            assert title == "Where Landlords Stand: social landlords in England compared"
+        else:
+            assert title.endswith(" | Where Landlords Stand") and title.count("Where Landlords Stand") == 1, path
+
+
+@pytest.mark.skipif(not (SITE / "index.html").exists(), reason="pages not built (`landlords build`)")
 def test_area_pages_link_to_the_council_on_where_councils_stand_where_it_is_covered():
     from landlords.sisters import councils_covered
 

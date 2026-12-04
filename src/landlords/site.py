@@ -66,14 +66,13 @@ def month(d) -> str:
     return f"{d:%B %Y}" if d else ""
 
 
-TITLE_MAX = 70          # characters of a title before search results cut it short
-DESCRIPTION_MAX = 160   # and of a description
+DESCRIPTION_MAX = 160   # characters of a description before search results cut it short
 
 
 def titled(lead: str, w: dict) -> str:
-    """A page's title: what it is about, then the site's name where that still fits in TITLE_MAX characters."""
-    full = f"{lead} | {w['site']['name']}"
-    return full if len(full) <= TITLE_MAX else lead
+    """A page's title: what it is about, then the site's name, whatever the length (the family's "Page name | Site
+    name"; docs/DECISIONS.md, 28)."""
+    return f"{lead} | {w['site']['name']}"
 
 
 def first_fit(*sentences: str, most: int = DESCRIPTION_MAX) -> str:

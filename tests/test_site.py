@@ -382,13 +382,14 @@ def test_titles_say_what_the_page_is_and_keep_the_sites_name_where_it_fits():
     assert "<title>Where Landlords Stand: social landlords in England compared</title>" in home
     assert '<meta property="og:title" content="Where Landlords Stand: social landlords in England compared">' in home
     assert area_title("Adur", False, w) == "Housing associations in Adur | Where Landlords Stand"
-    assert area_title("Leeds", True, w) == "Housing associations and council landlords in Leeds"     # 75 with the name
+    # every other page's title ends with the site's name, however long (docs/DECISIONS.md, 28)
+    assert area_title("Leeds", True, w) == "Housing associations and council landlords in Leeds | Where Landlords Stand"
     p = _profile(also_known_as=[], sources=[], homes=None, regulator_notes=[], survey_note=None, safety=None,
                  areas=[], formerly=[], reporting=None)
     p["bands"] |= {"other": [], "source": ""}
     p["ombudsman"] = {**p["ombudsman"], "earlier": [], "reports": [{**p["ombudsman"]["reports"][0], "_source": ""}]}
     html = profile_html(p, w)
-    assert "<title>Example Housing: tenant satisfaction and complaints</title>" in html             # 74 with the name
+    assert "<title>Example Housing: tenant satisfaction and complaints | Where Landlords Stand</title>" in html
     assert ('<meta name="description" content="Grade C1 (March 2026). Tenant survey 2025/26: 65.5% satisfied, bottom '
             'quarter of similar landlords. Ombudsman found fault in 59% of 316 findings (2025/26).">') in html
     assert titled("Abri Group: tenant satisfaction and complaints", w).endswith(" | Where Landlords Stand")

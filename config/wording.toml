@@ -5,8 +5,8 @@
 [site]
 name = "Where Landlords Stand"
 tagline = "What social landlords in England are like, from what the regulator and the Housing Ombudsman publish."
-# The home page's title, in search results and browser tabs. Other pages' titles end " | {name}" where that keeps them
-# to 70 characters (site.titled); a longer title goes without it.
+# The home page's title, in search results and browser tabs (the family glossary's "Home page title"). Every other
+# page's title ends " | {name}", whatever its length (site.titled; docs/DECISIONS.md, 28).
 home_title = "Where Landlords Stand: social landlords in England compared"
 # The phase banner under the header while [site] stage = "alpha" (config/settings.toml), in the family glossary's
 # words ("Phase banner"), which must stay as they are: the tag (the word before the colon), a space, the glossary's

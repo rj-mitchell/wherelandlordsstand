@@ -145,3 +145,11 @@ a{transition:color var(--wts-duration) var(--wts-ease-out),text-decoration-color
 .mark{forced-color-adjust:none}.mk-tile,.mk-hall{fill:Canvas}.mk-edge{stroke:CanvasText}.mk-fall{fill:none}
 .mk-frame{fill:CanvasText}.mk-door{fill:CanvasText;stroke:Canvas}.mk-line{stroke:Canvas}
 .mk-knob{fill:Canvas;stroke:Canvas}}
+
+/* The filters above the two long lists (filter.js): shown only when the script runs */
+.filter{max-inline-size:var(--wts-reading);margin-block:1rem .25rem}
+.filter fieldset{margin:0}
+.filter-choices{display:flex;flex-wrap:wrap;gap:0 1.5rem}
+.filter-status{margin-block:.25rem 1rem}
+.filter-status:empty{margin:0}
+main [hidden]{display:none !important}

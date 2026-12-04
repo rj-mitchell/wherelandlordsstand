@@ -206,7 +206,7 @@ def write_assets(out: Path, measure: bool = False) -> dict[str, str]:
     files = {"fonts.css": fonts_css.encode()}
     files |= {name: (FAMILY / name).read_bytes() for name in FAMILY_FILES if name not in ("fonts.css", "site.webmanifest")}
     files |= {"styles.css": CSS_FILE.read_bytes()}
-    files |= {name: (STATIC / name).read_bytes() for name in ("search.js", "compare.js")}
+    files |= {name: (STATIC / name).read_bytes() for name in ("search.js", "compare.js", "filter.js")}
     if measure:
         files["measure.js"] = (FAMILY / "measure.js").read_bytes()
     for name, content in files.items():

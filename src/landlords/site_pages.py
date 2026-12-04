@@ -118,6 +118,22 @@ def letters_nav(letters, label: str) -> str:
     return f'<nav class="letters" aria-label="{esc(label)}"><ul class="contents">{items}</ul></nav>'
 
 
+def type_filter(profiles: list[dict], w: dict) -> str:
+    """The home page's filter of all landlords by type, hidden until filter.js shows it (docs/DECISIONS.md, 28): a
+    choice for each type the list has, and a status line that says how many are shown."""
+    s = w["search"]
+    present = {p.get("type") for p in profiles}
+    choices = [("", s["filter_all"])] + [(k, v) for k, v in s["filter_types"].items() if k in present]
+    if len(choices) < 3:
+        return ""
+    radios = "".join(f'<label class="wts-choice"><input type="radio" name="type" value="{esc(k)}"'
+                     f'{" checked" if not k else ""}> {esc(label)}</label>' for k, label in choices)
+    return (f'<form class="filter" hidden data-status="type-status" data-shown="{esc(s["filter_shown"])}" data-none="">'
+            f'<fieldset><legend class="wts-label">{esc(s["filter_legend"])}</legend>'
+            f'<div class="filter-choices">{radios}</div></fieldset></form>'
+            '<p id="type-status" class="wts-hint filter-status" role="status" aria-live="polite"></p>')
+
+
 def index_html(profiles: list[dict], w: dict) -> str:
     s = w["search"]
     letters = by_letter(profiles, lambda p: p["name"])
@@ -136,12 +152,14 @@ def index_html(profiles: list[dict], w: dict) -> str:
              f'<div class="wts-panel lead-side"><p><a href="areas/">{esc(s["areas_link"])}</a></p>'
              f'<p>{esc(s["areas_note"])}</p><p>{esc(w["card"]["refusal"])}</p></div></div>',
              f"<h2>{esc(s['all'])}</h2><p>{fill(s['count'], count=len(profiles))}</p>",
-             letters_nav(letters, s["letters"]) if letters else ""]
+             type_filter(profiles, w), letters_nav(letters, s["letters"]) if letters else ""]
     for letter, ps in letters.items():
-        items = "".join(f'<li><a href="landlords/{esc(p["slug"])}/">{esc(p["name"])}</a></li>' for p in ps)
+        # each landlord's type, for the filter (filter.js)
+        items = "".join(f'<li data-type="{esc(p.get("type", ""))}"><a href="landlords/{esc(p["slug"])}/">{esc(p["name"])}</a></li>'
+                        for p in ps)
         parts.append(f'<h3 id="{letter_id(letter)}">{esc(letter)}</h3><ul class="az">{items}</ul>')
     # the site itself and its publisher, for search engines, are the kit's block on every page (publisher.html)
-    return page(w["site"]["home_title"], "".join(parts), w, depth=0, scripts=("search.js",), here="",
+    return page(w["site"]["home_title"], "".join(parts), w, depth=0, scripts=("search.js", "filter.js"), here="",
                 path="", description=w["site"]["tagline"])
 
 
@@ -245,15 +263,21 @@ def areas_index_html(areas: dict[str, dict], w: dict) -> str:
     """Every council area, under its first letter, with links to each letter at the top."""
     t = w["area"]
     letters = by_letter(list(areas.values()), lambda a: a["name"])
+    # the filter by name, hidden until filter.js shows it (docs/DECISIONS.md, 28)
+    search = (f'<form class="filter" hidden data-status="area-status" data-shown="{esc(t["filter_shown"])}" '
+              f'data-none="{esc(t["filter_none"])}"><label class="wts-label" for="area-q">{esc(t["filter_label"])}</label>'
+              f'<p class="wts-hint" id="area-q-hint">{esc(t["filter_hint"])}</p><input class="wts-field" id="area-q" '
+              'type="search" autocomplete="off" aria-describedby="area-q-hint"></form>'
+              '<p id="area-status" class="wts-hint filter-status" role="status" aria-live="polite"></p>')
     body = [f"<h1>{esc(t['heading'])}</h1><p class=\"prose\">{esc(t['index_intro'])}</p>",
-            letters_nav(letters, t["letters"]) if letters else ""]
+            search if letters else "", letters_nav(letters, t["letters"]) if letters else ""]
     for letter, xs in letters.items():
         items = "".join(f'<li><a href="{esc(a["slug"])}/">{esc(a["name"])}</a> '
                         f'<span class="hint">({len(a["landlords"])})</span></li>' for a in xs)
         body.append(f'<h2 id="{letter_id(letter)}">{esc(letter)}</h2><ul class="az short">{items}</ul>')
     body = "".join(body)
     return page(f"{t['heading']} | {w['site']['name']}", body, w, depth=1, here="areas/", path="areas/",
-                description=t["index_intro"])
+                description=t["index_intro"], scripts=("filter.js",))
 
 
 # Compare

@@ -179,9 +179,9 @@ def _leave_out(pages: _Pages, slug: str, note: str, w: dict) -> None:
                                              separators=(",", ":"))
 
     index = pages.read("index.html")                                    # the list of all landlords, and its count
-    item = re.compile(rf'<li><a href="landlords/{re.escape(slug)}/{INDEX}">[^<]*</a></li>')
+    item = re.compile(rf'<li(?: data-type="[^"]*")?><a href="landlords/{re.escape(slug)}/{INDEX}">[^<]*</a></li>')
     if index is not None and item.search(index):
-        listed = len(re.findall(rf'<li><a href="landlords/[a-z0-9-]+/{INDEX}">', index))
+        listed = len(re.findall(rf'<li(?: data-type="[^"]*")?><a href="landlords/[a-z0-9-]+/{INDEX}">', index))
         index = item.sub("", index, count=1)
         empty = re.search(r'<h3 id="([^"]+)">[^<]*</h3><ul class="az"></ul>', index)
         if empty:                                                       # a letter with nobody left under it

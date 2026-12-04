@@ -186,6 +186,12 @@ all = "All landlords"
 # The name of the row of links to each letter of the list of all landlords, for screen readers
 letters = "All landlords from A to Z"
 count = "{count} social landlords in England with 1,000 or more homes."
+# A filter of the list by type, above it (filter.js): it shows only once the script runs, so the list works as before
+# without it. "Shown" is said by screen readers each time a choice is made, and shown under the choices.
+filter_legend = "Show"
+filter_all = "All landlords"
+filter_types = { council = "Councils", "housing association" = "Housing associations", "for-profit" = "For-profit landlords" }
+filter_shown = "Showing {count} of {total} landlords."
 
 [area]
 heading = "Council areas"
@@ -201,6 +207,12 @@ description_more_one = "See its grade and tenant satisfaction."
 # The name of the row of links to each letter of the list of areas, for screen readers
 letters = "Council areas from A to Z"
 index_intro = "Pick the council area where the home is. Each page lists the landlords we cover that own homes there, with the number of homes they own there."
+# A filter of the list by name, above it (filter.js): it shows only once the script runs, so the list works as before
+# without it. "Shown" (or "none") is said by screen readers half a second after typing stops, and shown under the box.
+filter_label = "Find a council area in this list"
+filter_hint = "Type part of its name."
+filter_shown = "Showing {count} of {total} council areas."
+filter_none = "No council area in this list has that name. Check the spelling, or type less of it."
 intro = "{count} landlords we cover own homes in this area."
 landlord = "Landlord"
 homes = "Homes here"

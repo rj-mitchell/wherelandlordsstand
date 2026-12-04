@@ -191,6 +191,25 @@ def test_names_are_shown_tidied_at_the_addresses_made_from_the_published_names()
 
 
 @pytest.mark.skipif(not (SITE / "index.html").exists(), reason="pages not built (`landlords build`)")
+def test_only_the_home_page_the_list_of_areas_and_compare_load_scripts_and_each_from_the_site():
+    """README, "How it works": a landlord's page and an area's page load no script; the list of areas loads the filter
+    (filter.js), the home page search and the filter, and compare its own (docs/DECISIONS.md, 28)."""
+    def scripts(path):
+        found = re.findall(r'<script src="((?:\.\./)*)assets/([a-z]+)\.[0-9a-f]{10}\.js" defer></script>', path.read_text())
+        assert all((SITE / "assets").glob(f"{name}.*.js") for _, name in found), path
+        return [name for _, name in found]
+
+    assert scripts(SITE / "index.html") == ["search", "filter"]
+    assert scripts(SITE / "areas" / "index.html") == ["filter"]
+    assert scripts(SITE / "compare" / "index.html") == ["search", "compare"]
+    for path in [*(SITE / "areas").glob("*/index.html"), *(SITE / "landlords").glob("*/index.html")]:
+        assert "<script" not in re.sub(r'<script type="application/ld\+json">.*?</script>', "", path.read_text()), path
+    home = (SITE / "index.html").read_text()
+    assert len(re.findall(r'<li data-type="(?:council|housing association|for-profit)"><a href="landlords/', home)) >= 360
+    assert '<form class="filter" hidden ' in home and '<form class="filter" hidden ' in (SITE / "areas" / "index.html").read_text()
+
+
+@pytest.mark.skipif(not (SITE / "index.html").exists(), reason="pages not built (`landlords build`)")
 def test_area_pages_link_to_the_council_on_where_councils_stand_where_it_is_covered():
     from landlords.sisters import councils_covered
 

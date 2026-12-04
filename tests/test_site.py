@@ -636,6 +636,47 @@ def test_long_lists_have_links_to_each_letter():
     assert '<h3 id="letter-a">A</h3>' in home and "in England with 1,000 or more homes" in home
 
 
+def test_the_long_lists_have_filters_that_only_their_script_shows():
+    """The owner's choice (docs/DECISIONS.md, 28): a filter by name on the list of areas and by type on the home
+    page's list of all landlords. Each is in the page hidden, so the lists work as before without the script, which
+    is a file of the site's own (no script in the page: the content security policy allows only the site's files)."""
+    import re
+
+    from landlords.config import load_toml
+    from landlords.site_pages import areas_index_html, index_html
+
+    w = load_toml("wording.toml")
+    areas = {n: {"name": n, "slug": n.lower(), "landlords": []} for n in ("Adur", "Bristol", "York")}
+    html = areas_index_html(areas, w)
+    form = re.search(r'<form class="filter" hidden [^>]*>.*?</form>', html)[0]
+    assert '<label class="wts-label" for="area-q">Find a council area in this list</label>' in form
+    assert '<input class="wts-field" id="area-q" type="search" autocomplete="off" aria-describedby="area-q-hint">' in form
+    assert 'data-status="area-status" data-shown="Showing {count} of {total} council areas."' in form
+    assert '<p id="area-status" class="wts-hint filter-status" role="status" aria-live="polite"></p>' in html
+    assert html.index(form) < html.index('<nav class="letters"')
+    assert re.search(r'<script src="\.\./(?:assets/)?filter(?:\.[0-9a-f]{10})?\.js" defer></script>', html)
+
+    people = [{"name": "Adur Homes", "slug": "adur-homes", "type": "council"},
+              {"name": "Clarion", "slug": "clarion", "type": "housing association"},
+              {"name": "Sage Homes RP", "slug": "sage", "type": "for-profit"}]
+    home = index_html(people, w)
+    form = re.search(r'<form class="filter" hidden [^>]*>.*?</form>', home)[0]
+    assert re.findall(r'<input type="radio" name="type" value="([^"]*)"', form) == [
+        "", "council", "housing association", "for-profit"]
+    assert '<legend class="wts-label">Show</legend>' in form and 'value="" checked> All landlords</label>' in form
+    assert '<li data-type="council"><a href="landlords/adur-homes/">Adur Homes</a></li>' in home
+    assert '<p id="type-status" class="wts-hint filter-status" role="status" aria-live="polite"></p>' in home
+    assert [re.sub(r"\.[0-9a-f]{10}\.", ".", x).removeprefix("assets/") for x in re.findall(r'<script src="([^"]+)"', home)
+            ] == ["search.js", "filter.js"]
+    # no choice for a type the list doesn't have, and no filter at all for a list of one type
+    assert 'value="for-profit"' not in index_html(people[:2], w)
+    assert '<form class="filter"' not in index_html(people[:1], w)
+    # the script is served from the site, and only from it
+    from landlords import api
+
+    assert "script-src 'self';" in api.CSP and "unsafe-inline" not in api.CSP
+
+
 def test_a_landlords_page_offers_to_compare_it_at_the_top_and_lists_every_area():
     from landlords.config import load_toml
     from landlords.site import profile_html

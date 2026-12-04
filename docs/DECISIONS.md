@@ -451,3 +451,9 @@ How they were carried out. These are implementation choices, not the owner's:
   half as many councils as the last copy, is treated like no answer. The weekly email says when the list couldn't
   be read, or how many councils were added or removed. docs/OPERATIONS.md, "Links to Where Councils Stand", has the
   details.
+
+## 29. Family kit 2.6.1 (the owner, 4 December 2026)
+
+After a check of how soon each family site shows its first words on a slow phone connection, the owner asked for
+the fixes. Kit 2.6.1 makes Source Serif 4 its 20pt cut, the font at one optical size, so the file every page preloads
+is 49 KB, not 122 KB, and headings no longer wait for it. CI's kit job names 2.6.1.

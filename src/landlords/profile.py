@@ -15,7 +15,7 @@ from datetime import date
 
 from landlords.config import Settings
 from landlords.load.common import read_table
-from landlords.register import aliases, landlords
+from landlords.register import aliases, landlords, tidy_name
 from landlords.score import rules
 from landlords.sisters import council_url
 
@@ -75,7 +75,7 @@ def grade_for(data: Data, lid: str) -> dict:
             g = max(consumer, key=lambda x: x["grade_date"] or date.min)
             out = {"grade": g["grade"], "date": g["grade_date"], "change": g["change"],
                    "publication": g["publication_type"], "source": g["source_file"],
-                   "by": who, "by_name": data.reg.get(who, {}).get("display_name") or g["name_published"]}
+                   "by": who, "by_name": tidy_name(data.reg.get(who, {}).get("display_name") or g["name_published"])}
             break
     own = data.index["grades"][lid]
     under = [g for g in own if g["table"] == "under-review"]
@@ -190,7 +190,8 @@ def survey_note(data: Data, lid: str) -> dict | None:
 
 
 def areas_for(data: Data, lid: str) -> list[dict]:
-    rows = [a for a in data.index["landlord_area"][lid] if a["gss"].startswith("E") and a["rented_homes"]]
+    rows = [{**a, "area_name": tidy_name(a["area_name"])} for a in data.index["landlord_area"][lid]
+            if a["gss"].startswith("E") and a["rented_homes"]]
     return sorted(rows, key=lambda a: -a["rented_homes"])
 
 
@@ -227,7 +228,7 @@ def reporting_for(data: Data, lid: str) -> dict | None:
         return None
     other = data.reg.get(row["reported_by"] or "", {})
     return {"reason": row["reason"], "from_period": row["from_period"],
-            "other": {"name": other.get("display_name") or other.get("legal_name"), "slug": other.get("slug")}
+            "other": {"name": tidy_name(other.get("display_name") or other.get("legal_name")), "slug": other.get("slug")}
             if other else None}
 
 
@@ -236,13 +237,13 @@ def build_profile(data: Data, lid: str) -> dict:
     al = data.aliases.get(lid, [])
     successor = data.reg.get(reg.get("successor_id") or "", {})
     p = {
-        "id": lid, "name": reg["display_name"] or reg["legal_name"], "legal_name": reg["legal_name"],
+        "id": lid, "name": tidy_name(reg["display_name"] or reg["legal_name"]), "legal_name": reg["legal_name"],
         "slug": reg["slug"], "type": reg["type"], "status": reg["status"],
-        "successor": {"name": successor.get("display_name") or successor.get("legal_name"),
+        "successor": {"name": tidy_name(successor.get("display_name") or successor.get("legal_name")),
                       "slug": successor.get("slug"), "date": reg.get("successor_date")} if successor else None,
         # not a name with a `valid_to`, such as a body that no longer manages the council's homes: search still finds it
-        "also_known_as": sorted({a["alias"] for a in al if a["kind"] in ALSO_KNOWN and not a.get("valid_to")}),
-        "formerly": sorted({a["alias"] for a in al if a["kind"] == "former"})[:6],
+        "also_known_as": sorted({tidy_name(a["alias"]) for a in al if a["kind"] in ALSO_KNOWN and not a.get("valid_to")}),
+        "formerly": sorted({tidy_name(a["alias"]) for a in al if a["kind"] == "former"})[:6],
         "homes": homes_for(data, lid), "grade": grade_for(data, lid), "bands": bands_for(data, lid),
         "survey_note": survey_note(data, lid), "safety": safety_for(data, lid),
         "ombudsman": ombudsman_for(data, lid), "areas": areas_for(data, lid),

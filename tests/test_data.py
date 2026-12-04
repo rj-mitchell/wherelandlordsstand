@@ -83,7 +83,7 @@ def test_search_never_calls_a_large_landlord_or_a_covered_groups_company_small()
     import json
 
     from landlords.load.common import read_table
-    from landlords.register import landlords, normalise
+    from landlords.register import landlords, normalise, tidy_name
 
     names = json.loads((SITE / "names.json").read_text())
     by_name = {e["n"]: e for e in names if e.get("g") or not e.get("s")}     # the landlords without a page
@@ -91,7 +91,7 @@ def test_search_never_calls_a_large_landlord_or_a_covered_groups_company_small()
     owner = {o["landlord_id"]: o["profile_id"] for o in read_table(settings, "owners")}
     reg = {lid: r for lid, r in landlords().items() if r["status"] == "active" and r["profiled"] != "yes"}
     for lid, r in reg.items():
-        e = by_name[r["legal_name"]]
+        e = by_name[tidy_name(r["legal_name"])]
         if owner.get(lid):
             assert "z" not in e and e["r"] == "part" and e["s"], (lid, e)
         if size.get(lid) == "Large":
@@ -171,6 +171,23 @@ def test_every_page_title_but_the_home_pages_ends_with_the_sites_name():
             assert title == "Where Landlords Stand: social landlords in England compared"
         else:
             assert title.endswith(" | Where Landlords Stand") and title.count("Where Landlords Stand") == 1, path
+
+
+@pytest.mark.skipif(not (SITE / "index.html").exists(), reason="pages not built (`landlords build`)")
+def test_names_are_shown_tidied_at_the_addresses_made_from_the_published_names():
+    """docs/DECISIONS.md, 28: "Bristol, City of" is shown as "Bristol", at /areas/bristol-city-of/ as before; the
+    downloads keep the publishers' names."""
+    areas = (SITE / "areas" / "index.html").read_text()
+    for slug, name in (("bristol-city-of", "Bristol"), ("herefordshire-county-of", "Herefordshire"),
+                       ("kingston-upon-hull-city-of", "Kingston upon Hull"), ("st-helens", "St Helens"),
+                       ("king-s-lynn-and-west-norfolk", "King’s Lynn and West Norfolk")):
+        assert f'<h1 id="area">{name}</h1>' in (SITE / "areas" / slug / "index.html").read_text()
+        assert f'<a href="{slug}/">{name}</a>' in areas
+    assert not re.search(r", (?:City|County) of<|St\. |'", re.sub(r"<[^>]*>", "<", areas))
+    assert areas.index(">King’s Lynn and West Norfolk<") < areas.index(">Kingston upon Hull<")
+    mosscare = (SITE / "landlords" / "mosscare-st-vincent-s-housing-group" / "index.html").read_text()
+    assert "<h1>Mosscare St Vincent’s Housing Group</h1>" in mosscare
+    assert "Bristol, City of" in (SITE / "data" / "homes-by-area.csv").read_text()
 
 
 @pytest.mark.skipif(not (SITE / "index.html").exists(), reason="pages not built (`landlords build`)")

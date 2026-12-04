@@ -13,7 +13,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from landlords.config import Settings, load_toml
-from landlords.register import normalise, slugify
+from landlords.register import normalise, slugify, tidy_name
 from landlords.score import rules
 from landlords.sisters import council_url, councils_covered
 from landlords.site import (
@@ -70,7 +70,7 @@ def names_json(profiles: list[dict], reg: dict, aliases: list[dict], w: dict, pa
             in_group[reg[lid]["group_id"]].add(lid)
     for lid in rest:
         r = reg[lid]
-        e = {"n": r["legal_name"], "k": sorted({normalise(n) for n in (r["legal_name"], *by_id[lid])} - {""})}
+        e = {"n": tidy_name(r["legal_name"]), "k": sorted({normalise(n) for n in (r["legal_name"], *by_id[lid])} - {""})}
         pid, how = owners[lid][0], "part"
         mates = in_group.get(r.get("group_id") or lid, set())      # a group's top parent has no group_id of its own
         if not pid and len(mates) == 1:
@@ -99,9 +99,10 @@ def search_facts(settings: Settings) -> tuple[dict[str, str], set[str]]:
 
 
 def by_letter(items: list, name) -> dict[str, list]:
-    """Items under the first letter of their name (``name(item)``), leaving out a leading "The", in A to Z order."""
+    """Items under the first letter of their name (``name(item)``), leaving out a leading "The", in A to Z order
+    (apostrophes ignored, so "King’s Lynn" comes before "Kingston")."""
     out: dict[str, list] = {}
-    for x in sorted(items, key=lambda x: name(x).lower().removeprefix("the ")):
+    for x in sorted(items, key=lambda x: re.sub(r"['’]", "", name(x).lower().removeprefix("the "))):
         letter = name(x).lower().removeprefix("the ")[:1].upper()
         out.setdefault(letter if letter.isalpha() else "#", []).append(x)
     return out
@@ -155,13 +156,14 @@ def area_rows(settings: Settings, profiles: list[dict]) -> dict[str, dict]:
     for a in read_table(settings, "landlord_area"):
         if not a["gss"].startswith("E") or a["profile_id"] not in by_id or not a["rented_homes"]:
             continue
-        area = areas.setdefault(a["gss"], {"gss": a["gss"], "name": a["area_name"], "landlords": [],
-                                           "sources": set()})
+        # shown tidied (docs/DECISIONS.md, 28); its address is made from the name as published, so it never changes
+        area = areas.setdefault(a["gss"], {"gss": a["gss"], "name": tidy_name(a["area_name"]),
+                                           "published": a["area_name"], "landlords": [], "sources": set()})
         area["landlords"].append((by_id[a["profile_id"]], a["rented_homes"], a["basis"]))
         area["sources"].update(a["source_files"].split(","))
     slugs: dict[str, int] = defaultdict(int)
-    for a in sorted(areas.values(), key=lambda a: a["name"]):
-        base = slugify(a["name"])
+    for a in sorted(areas.values(), key=lambda a: a["published"]):
+        base = slugify(a["published"])
         slugs[base] += 1
         a["slug"] = base if slugs[base] == 1 else f"{base}-{a['gss'].lower()}"
         a["landlords"].sort(key=lambda x: -x[1])

@@ -62,7 +62,8 @@ def _info(settings: Settings, build: str | None) -> dict:
 
 def update(settings: Settings, fetch: bool = True, notify: bool = True) -> dict:
     """The weekly update. Builds new pages only when something is new (files from the publishers, a new version of
-    the site, or a new address or launch switch in the server's settings); then asks the owner to approve them by
+    the site, a new address or launch switch in the server's settings, or a change in the councils Where Councils
+    Stand covers); then asks the owner to approve them by
     email ([publish] in config/settings.toml). The site is public, in alpha, so nothing new goes live without the
     owner's approval, whether or not it has launched (docs/DECISIONS.md, 12). Only the very first pages, when no
     pages are live, are published at once."""
@@ -88,6 +89,11 @@ def update(settings: Settings, fetch: bool = True, notify: bool = True) -> dict:
         info["waiting"] = [f"{r.entry.source} {r.entry.period}" for r in results if r.waiting]
         report = json.loads((settings.staging_dir / "fetch-report.json").read_text())
         info["unlisted"] = report.get("unlisted", [])
+        # the councils Where Councils Stand covers, which council and area pages link to; the last good copy is kept
+        # if that site can't be reached (docs/DECISIONS.md, 28)
+        from landlords import sisters
+
+        info["sister_councils"] = sisters.refresh(settings)
     info["loaded"] = load.run(settings)
     info["register"] = register.build(settings).__dict__
     info["loaded"]["ombudsman"] = load.run(settings, ["ombudsman"])["ombudsman"]  # names matched to new rows
@@ -95,12 +101,16 @@ def update(settings: Settings, fetch: bool = True, notify: bool = True) -> dict:
     info["checks_failed"] = [f"{c['name']}: {c['detail']}" for c in report["checks"] if not c["ok"]]
     rights = next((c for c in report["checks"] if c["name"] == "rights page checked on time"), {})
     info["needs_attention"] = bool(info["checks_failed"] or info.get("fetch_failed"))
+    from landlords.sisters import covered_version
+
+    info["councils_covered"] = covered_version(settings)
 
     live = current(settings)
     latest = sorted(p.name for p in builds_dir(settings).glob("*") if (p / "build-info.json").exists())
     last = _info(settings, latest[-1] if latest else None)
     something_new = (not latest or bool(info.get("new_files")) or last.get("code_version") != info["code_version"]
-                     or last.get("site_settings") != info["site_settings"] or bool(info["register"].get("added")))
+                     or last.get("site_settings") != info["site_settings"] or bool(info["register"].get("added"))
+                     or last.get("councils_covered") != info["councils_covered"])
     if something_new:
         area.build(settings)
         info["scores"] = score.run(settings)

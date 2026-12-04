@@ -157,6 +157,13 @@ def report(info: dict, links: dict | None, extra: dict) -> tuple[str, str]:
         if items:
             lines += [f"{label}:"] + [f"  - {x if isinstance(x, str) else x.get('title') or x.get('document')}"
                                       for x in items] + [""]
+    sister = info.get("sister_councils") or {}
+    if sister.get("error"):
+        lines += ["Where Councils Stand's list of councils couldn't be read, so the last good copy is kept "
+                  f"({sister.get('kept', 0)} councils): {sister['error']}", ""]
+    elif sister.get("added") or sister.get("removed"):
+        lines += [f"Where Councils Stand now covers {sister['covered']} councils ({sister['added']} added, "
+                  f"{sister['removed']} removed): their pages here link to it.", ""]
     if extra.get("rights_due"):
         lines += ["The rights page has sections due to be checked again (config/rights.toml):"]
         lines += [f"  - {x}" for x in extra["rights_due"]] + [""]

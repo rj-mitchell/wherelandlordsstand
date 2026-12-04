@@ -186,7 +186,7 @@ def area_rows(settings: Settings, profiles: list[dict]) -> dict[str, dict]:
         a["slug"] = base if slugs[base] == 1 else f"{base}-{a['gss'].lower()}"
         a["landlords"].sort(key=lambda x: -x[1])
         a["council_url"] = council_url(settings, a["gss"])
-        a["council_name"] = councils_covered().get(a["gss"], "")
+        a["council_name"] = councils_covered(settings).get(a["gss"], "")
     return areas
 
 

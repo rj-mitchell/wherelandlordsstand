@@ -213,7 +213,7 @@ def test_only_the_home_page_the_list_of_areas_and_compare_load_scripts_and_each_
 def test_area_pages_link_to_the_council_on_where_councils_stand_where_it_is_covered():
     from landlords.sisters import councils_covered
 
-    covered = councils_covered()
+    covered = councils_covered(settings)
     linked = 0
     for path in (SITE / "areas").glob("*/index.html"):
         text = path.read_text()
@@ -341,6 +341,24 @@ def test_the_weekly_update_publishes_the_first_pages_and_asks_for_the_rest(tmp_p
     again = publish.update(s, fetch=False, notify=False)
     assert again["build"] is None                                   # nothing new: no new pages
 
+    # Where Councils Stand can't be reached: the last good copy of its list is kept, and nothing is new
+    import httpx
+
+    from landlords import fetch as fetch_
+    from landlords import sisters
+
+    monkeypatch.setattr(fetch_, "run", lambda settings: [])          # no publisher is asked either
+    if not (data / "staging" / "fetch-report.json").exists():
+        (data / "staging" / "fetch-report.json").write_text("{}")
+
+    def unreachable(url, **kw):
+        raise httpx.ConnectError("Where Councils Stand can't be reached")
+
+    monkeypatch.setattr(httpx, "get", unreachable)
+    offline = publish.update(s, notify=False)
+    assert offline["build"] is None and "ConnectError" in offline["sister_councils"]["error"]
+    assert offline["sister_councils"]["kept"] == len(sisters.councils_covered(s)) > 300
+
     assert not s.section("site").get("launched")
     monkeypatch.setattr(publish, "code_version", lambda: "a-new-version")
     asked = publish.update(s, fetch=False, notify=False)            # a new version of the site, before launch
@@ -348,6 +366,12 @@ def test_the_weekly_update_publishes_the_first_pages_and_asks_for_the_rest(tmp_p
     with open_state(s).connect() as db:
         [(build,)] = [tuple(row) for row in db.execute("select build from approvals")]
     assert build == asked["build"]
+
+    # a change in the councils Where Councils Stand covers is something new: the pages are built again, and wait
+    codes = sorted(sisters.councils_covered(s))
+    assert sisters.refresh(s, fetch=lambda _: {"councils": [{"gss": c, "name": c, "loaded": True} for c in codes[1:]]})
+    moved = publish.update(s, fetch=False, notify=False)
+    assert moved["build"] and moved["approval"] and publish.current(s) == first["build"]
 
     launched = dataclasses.replace(s, raw={**s.raw, "site": {**s.section("site"), "launched": True,
                                                              "url": "https://example.org"}})

@@ -48,8 +48,8 @@ tag = ""
 
 [sister_sites]
 # Council landlords, and each council area's page, link to the council's page on Where Councils Stand where it covers
-# the council (docs/DECISIONS.md, 4): the councils in data_static/councils_covered.csv, made from that site's own list
-# of councils by `landlords sister-councils` (src/landlords/sisters.py).
+# the council (docs/DECISIONS.md, 4), from that site's own list of councils, which the weekly update fetches again
+# (src/landlords/sisters.py; the first copy is data_static/councils_covered.csv).
 where_councils_stand = "https://wherecouncilsstand.com/councils/{gss}"
 where_councils_stand_list = "https://wherecouncilsstand.com/api/councils"
 

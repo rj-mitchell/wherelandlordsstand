@@ -1,7 +1,8 @@
 # Design
 
-Where Landlords Stand uses the Where They Stand family's design (family kit 2.7.0): white pages, light grey panels,
-Source Serif 4 for headings and Source Sans 3 for everything else. Each family site has its own cloth colour, shown
+Where Landlords Stand uses the Where They Stand family's design (family kit 2.8.0): white pages, no grey boxes
+(blocks are set apart by space, a rule, or a book's spine down their edge), large type, Source Serif 4 for headings
+and Source Sans 3 for everything else. Each family site has its own cloth colour, shown
 as a solid band across the top of every page. This site's cloth is roof slate, `#40484D`, on the United Kingdom
 shelf. The family's rules are in its style guide
 (`family/GLOSSARY.md`, "Design", in the charity's private repository).
@@ -13,7 +14,7 @@ card) so that someone who has seen one site recognises the next. The pages thems
 
 - No landlord's or the regulator's logo, colours or house style, and nothing that resembles them.
 - The family's independence line is in the footer of every page: "Independent. Not affiliated with the Regulator of
-  Social Housing, the Housing Ombudsman Service or any landlord." The about and terms pages have the full line.
+  Social Housing, the Housing Ombudsman Service or any landlord." The About page and the small print have the full line.
 - No colour means good or bad. A band is four slate squares, filled from the left (one for the bottom quarter,
   four for the top), never red to green, because a band is a position among similar landlords and is not a verdict.
   The regulator's grade is shown in a plain box, whatever the grade.
@@ -35,19 +36,26 @@ The kit's files are copied into `src/landlords/family/` by the kit's own sync sc
   block of data that browsers never run and that loads nothing, so a landlord's or an area's page still loads no
   script.
 - `family.css` draws the header, the same on every site in the family since kit 2.4.0 (docs/DECISIONS.md, 21): the
-  band (`wts-masthead`), the mark, the name, the menu (`wts-nav`) and the phase banner (`wts-phase`). Since kit 2.5.0
+  band (`wts-masthead`), the mark, the name, the menu (`wts-nav`) and, since kit 2.8.0, the phase tag
+  (`wts-phase-tag`) beside the name. Since kit 2.5.0
   (docs/DECISIONS.md, 23) it also draws the page: `<body class="wts-base wts-headings wts-cloth--landlords">` sets the
   page as a column with the footer at its foot, the type scale, lists, links and the focus ring, and the cloth class
-  gives the band, the links and the ring this site's slate. `wts-wrap` is the column (on the header, the phase
-  banner's sentence and `<main>`), and the skip link, hidden text, ledes, panels, notes, buttons, fields, labels,
-  hints and radio buttons are the kit's classes. The site's stylesheet adds only what is its own.
+  gives the band, the links and the ring this site's slate. `wts-wrap` is the column (on the header and `<main>`),
+  and the skip link, hidden text, ledes, panels, notes, buttons, fields, labels, hints and radio buttons are the
+  kit's classes, as are, since kit 2.8.0, the home page's display heading (`wts-display`) and its strip of the latest
+  figures (`wts-live`, beside the search box in `wts-ask-live`). The site's stylesheet adds only what is its own.
 - `endorsement.html` (this site's spine and "A Where They Stand project", linking to wheretheystand.uk) sits under
   the site's name in the header.
+- `phase.html` (kit 2.8.0) is the phase tag straight after the site's name: "Beta", small, linking to the report form
+  on the Corrections page, whose words for a screen reader are the family's phase banner ("Beta. This site is still
+  being improved. Report a problem"). The build writes its link from each page's folder, and shows it while
+  `[site] stage` in `config/settings.toml` names a phase (docs/DECISIONS.md, 32).
 - `shelf.html` opens the footer of every page: the Where They Stand wordmark, the charity's line, links to
   wheretheystand.uk and its Donate page, and every project's spine with its name, this site's raised.
-- `footer.html` follows it: the site's six links in the family's order in a `<nav>` named "About this site", then
-  the short independence line. The build writes its links from each page's folder and puts the licence and source
-  notices (`[footer] notices` in `config/wording.toml`) in its slot.
+- `footer.html` follows it: the site's links in the family's order (About, Methodology, Use it, Corrections,
+  Privacy, The small print, Status, Source code) in a `<nav>` named "About this site", then the short independence
+  line, and last the maker's credit, "Made by Rob Mitchell". The build writes its links from each page's folder and
+  puts the licence and source notices (`[footer] notices` in `config/wording.toml`) in its slot.
 - `fonts.css` and `fonts/` hold Source Serif 4 and Source Sans 3 (SIL Open Font License), served from this site, so
   no request goes to Google.
 - `measure.js` and `measure-csp.json` are the family's consent banner and Google tag loader, and the hosts the
@@ -71,7 +79,7 @@ manner as the sister sites' marks, and must stay distinct from Where Councils St
   and is not a link; the name beside it is.
 - On the header band the tile takes the other of the two slates (`#5B666D` in light mode, `#40484D` in dark), so it
   stands clear of the band. In forced colours it is redrawn in the system's two colours.
-- `src/landlords/static/` has the same drawing as files, offered on the press page: `mark.svg`, `mark-dark.svg`, and
+- `src/landlords/static/` has the same drawing as files, offered on the "Use it" page: `mark.svg`, `mark-dark.svg`, and
   `mark-small.svg` and `mark-small-dark.svg` for 16 to 32 pixels (a heavier edge and door outline, a plain knob, no
   panels or letterbox). `tests/test_site.py` checks that the inline mark and `mark.svg` have the same shapes.
 - The favicon, touch icon and link card come from the family kit, which draws them from the same door.
@@ -87,32 +95,38 @@ Colours come from the kit's tokens (`--wts-*` in `family.css`), with a few of th
 | Token | Use | Light | Dark |
 |---|---|---|---|
 | `--page` (kit `--wts-paper-light`) | the page | `#FFFFFF` | `#111517` |
-| `--panel` (kit `--wts-paper`) | panels, the phase banner, the card, notes, the footer | `#F2F4F4` | `#1A2023` |
+| `--panel` (kit `--wts-paper`) | the pressed state of compare's suggestions | `#F2F4F4` | `#1A2023` |
 | `--ink`, `--muted` | text, and hints and source lines | `#1C2427`, `#4F5A5E` | `#E6EAEA`, `#A9B4B7` |
 | `--cloth` (kit `--wts-cloth-landlords`) | the header band, buttons, selected radio buttons | `#40484D` | `#5B666D` |
 | `--link` (kit `--wts-link`, from `wts-cloth--landlords`) | links, the focus ring, filled buttons | `#40484D` | `#B3BEC5` |
 | `--wts-cloth-text`, and the site's own grey | filled and empty band squares | `#40484D`, `#DDE2E3` | `#B3BEC5`, `#38434A` |
 
-There are no shadows, no coloured stripes down the side of boxes, no double rules and no gold text; gilt appears only
-in the mark and on the book spines.
+There are no shadows, no grey boxes, no double rules and no gold text. A stripe down the side of a block is the kit's
+spine (`wts-panel`), in slate with gilt bands; gilt appears only in the mark, on the spines, at the foot of the header
+band, at the head of the footer and in the strip of the latest figures.
 
 ## Layout
 
 The header, the main column and the footer share the kit's column (`wts-wrap`: 72rem with its gutter, 16px on a
 phone and 48px on a computer). Running text is held to the kit's reading measure, 46rem, and left-aligned; panels,
 tables and lists use the whole column. Body text is the kit's 17px on a phone to 18px on a computer, and headings
-the kit's scale (h1 32px to 44px, h2 24px to 30px).
+the kit's scale since 2.8.0 (h1 36px to 56px, h2 26px to 36px, h3 22px; the home page's display heading 40px to
+72px; a page's lede 20px to 24px).
 
 - The header is the family kit's, on the cloth band: the mark, the name and the endorsement in white, with the menu
   (Find a landlord, Areas, Compare, Your rights) on the right, the current page's link bold with a heavy underline.
   On a phone the menu is one line under the name, all four links in view at 360px and wider; on a narrower screen
   it wraps to a second line and never runs off the edge. It needs no script. Methodology and About are in the
   footer, not the menu (docs/DECISIONS.md, 21).
-- The beta banner sits under the band while `[site] stage` is "beta": the kit's grey strip with a "Beta" tag, the
-  sentence "This site is still being improved." and the link "Report a problem" to the report form, as on Where MPs
-  Stand (`[site] beta` in `config/wording.toml`; docs/DECISIONS.md, 31).
-- The home page puts the search beside a panel, then a line of links to a few well-known landlords to try ("Or try
-  one: …"), then lists every landlord from A to Z in columns, each letter in a
+- The phase tag, "Beta", sits beside the site's name while `[site] stage` is "beta" (the kit's `phase.html`; the
+  strip under the band went with kit 2.8.0). The report form it leads to opens "This site is still being improved."
+  (`[corrections] form_intro`; docs/DECISIONS.md, 32).
+- The home page opens with its display heading and lede, then the search box with a line of links to a few
+  well-known landlords to try under it ("Or try one: …"), and beside it, from 56rem (under it on a phone), the kit's
+  strip of the latest figures: the newest years of the tenants' survey and the Ombudsman's figures in these pages,
+  the day they were made, and a link to Status (`live_html`, from what the build read; static, with no script).
+  Then the panel on finding landlords by council area, with the spine down its edge. Then it lists every landlord
+  from A to Z in columns, each letter in a
   narrow column of its own beside its landlords, as in an index, with a row of links to each letter above the list.
   The list of council areas is set out the same way, and has two columns even on a phone, as their names are short.
 - Each of those two lists has a filter between its count and its row of letters (`filter.js`; docs/DECISIONS.md,
@@ -128,7 +142,7 @@ the kit's scale (h1 32px to 44px, h2 24px to 30px).
   same columns, which opens from a line under the first (a `<details>`, which needs no script). A landlord's page
   lists its 12 council areas with most homes, and the rest open from "Show N more areas" under them. Under its name,
   beside its type, is a link to compare it with another landlord.
-- A landlord's card, "Before you bid", is one grey panel. Its parts (the grade, how it compares, complaints, safety
+- A landlord's card, "Before you bid", is one panel, the kit's spine down its edge (`wts-panel`). Its parts (the grade, how it compares, complaints, safety
   checks) sit in two columns on a wide screen, filled from the top of the left column to the bottom of the right, so
   a short part never leaves a hole beside a long one; on a phone they sit one under another. Each band's squares sit
   beside the first line of its words. The line about turning down an offer is in bold at the top.
@@ -145,11 +159,12 @@ the kit's scale (h1 32px to 44px, h2 24px to 30px).
 - Forms are the kit's: each field's name, then a line of help, then the field (44px tall, a 1px muted edge), held to
   the reading measure; the report form's kinds are radio buttons, each with its hint under its words; buttons are
   the kit's, filled with the link colour (light words on slate, or dark words on the light slate in dark mode).
-- Notes in the running text (the response times, the line about turning down an offer) are the kit's grey note.
-- The footer is the kit's: the family shelf, then on the same grey the site's six links (About, Methodology,
-  Corrections, Accessibility, Privacy, Source code) and one paragraph with the independence line and the licence and
-  attribution notices. Terms, Data, Press, Status, "If you're named" and the contact address are linked from the
-  About page.
+- Notes in the running text (the response times, the line about turning down an offer) are the kit's note, under a
+  rule in slate.
+- The footer is the kit's: the family shelf, then the site's eight links (About, Methodology, Use it, Corrections,
+  Privacy, The small print, Status, Source code), one paragraph with the independence line and the licence and
+  attribution notices, and "Made by Rob Mitchell". Data, "If you're named" and the contact address are linked from
+  the About page.
 
 ## Interaction and accessibility
 

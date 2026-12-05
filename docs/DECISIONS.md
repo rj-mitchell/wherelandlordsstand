@@ -92,7 +92,7 @@ of new pages by email is unchanged.
 
 The banner follows the family's shape: one sentence, then a link to the report form (17 November 2026, with family
 kit 2.0). Since 5 December 2026 it is the beta banner, in Where MPs Stand's words: the tag "Beta", a space, "This
-site is still being improved." and the link "Report a problem" (the owner, 5 December 2026; 31).
+site is still being improved." and the link "Report a problem" (the owner, 5 December 2026; 31). Replaced by the kit's phase tag beside the site's name the same day (32.2).
 
 ## 14. The mark
 
@@ -482,7 +482,7 @@ The owner's decisions:
    still being improved." and the link "Report a problem", to the report form as before. Every mention of alpha (the
    banner, the Press page, the Methodology page, the settings and docs) now says beta. This replaces the alpha in 12
    and 13. The rule that new pages from the weekly update go live only once the owner approves them by email is
-   separate, and unchanged.
+   separate, and unchanged. The banner itself was replaced by the phase tag the same day (32.2).
 2. Examples above the list. The home page has one line above "All landlords" linking a few well-known landlords, so
    a visitor without an advert to hand can see a landlord's page in one click. It works without JavaScript.
 3. London boroughs' names. Tenants know a London borough by the name on its letters and adverts, almost always
@@ -538,3 +538,67 @@ How they were carried out. These are the implementer's choices, not the owner's:
   still say so, after the permission. The terms' "Reusing our work" now opens with what you may do, then the licence;
   the Press page's citing section and the data page's "Using this data" open with the permission too. The terms say
   "Last updated 5 December 2026".
+
+## 32. Family kit 2.8.0, the new voice and the pages renamed (the owner, 5 December 2026)
+
+After the owner's review of the hub, the family moves to a lighter, larger, more personal look and voice: the sites
+should feel like a talented developer doing good work in their own way, not like a government service, a think tank
+or a charity template. Playfulness on the sister sites is intended; on this site the voice is warm and plain and never
+jokey, because its readers may be deciding where to live. Accuracy about the data and the checking of sources never
+gives way to it, and nothing makes fun of anyone named on the site. The owner's decisions:
+
+1. Family kit 2.8.0, synced, and CI's kit job names it.
+2. The phase tag ("Beta", beside the site's name, linking to the report form) replaces the strip under the header.
+   The report form's introduction starts "This site is still being improved." This replaces the banner in 31.1.
+3. No grey boxes and bigger type: the kit's panels with a spine down their edge, notes under a rule, and a display
+   heading on the home page. The home page's grey box on council areas becomes a panel, keeping its words.
+4. Something real and useful from the data beside the search box, in the kit's strip for what is newest.
+5. The Press page becomes "Use it", at `/use-it/`, opening with the owner's paragraph in 31.4; `/press/` is sent
+   there for good (301).
+6. Terms and Accessibility become one short page, "The small print", at `/small-print/`, with `#terms` and
+   `#accessibility`; their old addresses are sent there for good. Status, Privacy, Corrections and "If you're named"
+   keep their own pages.
+7. The footer is the kit's: About, Methodology, Use it, Corrections, Privacy, The small print, Status, Source code,
+   then the notices, then "Made by Rob Mitchell", linking to his note on the hub's About page.
+8. The About page is the site's own, without the family's shared headings, and credits Rob Mitchell.
+9. The family glossary's new voice on the pages a first-time visitor meets: the home page, About, Use it, the small
+   print, the 404 page, empty states and the corrections log, never changing a figure, a finding or a method.
+10. The README is a good front page for a technical visitor, with a credit line.
+11. The 404 page says "Sorry, there's no page here." under its heading, then its usual links, with no joke on
+    purpose. The thank-you for a report adds "Every report is read by a person, and spotting mistakes is how the
+    record stays right." Every page's source opens with a short hello, and the site has a `/humans.txt`.
+12. A search that finds nothing adds "We've noted the name, so we can add it if it's one we should cover.", if that
+    is true.
+
+How they were carried out. These are the implementer's choices, not the owner's:
+
+- The live element: "Latest figures", the newest year of the tenants' survey and of the Ombudsman's figures in the
+  pages ("2025/26, from the Regulator of Social Housing"), then "We look for new figures every week. These pages were
+  made on [date]." and a link to Status ("How up to date the site is"). It is made when the pages are made, from what
+  the build read (`status.snapshot`, the same record as the status page), so it is static HTML with no script and
+  never claims more than the pages hold. For someone deciding about a home, how current the figures are mattered
+  more than repeating the examples, which moved under the search box instead ("Or try one: …"; 31.2 still holds:
+  they are above "All landlords" and need no script). The grades' date was left out: the register gives no date for
+  its newest gradings file, only the day it was downloaded.
+- A landlord's card, "Before you bid", was the site's other grey box; it is now a spine panel too.
+- The redirects are in the app (`MOVED` in `src/landlords/api.py`), as every address on this site is served by it.
+  `/press`, `/press/` and anything under it go to the same path under `/use-it/` (the logo files moved with the
+  page); `/terms` and `/accessibility`, with or without the slash, go to `/small-print/#terms` and
+  `/small-print/#accessibility`. Each keeps its query string. An address is moved only once the live pages have its
+  new page, because new code goes live before the next build is approved. The data page's Dataset names
+  `/small-print/#reuse` ("Reusing our work") as its licence page.
+- The small print keeps everything the two pages said that is legal or factual: who runs the site, the licences and
+  the credit asked for, the Ombudsman's terms still being confirmed, fair use, the family's liability sentence, the
+  law that governs the terms, what works, the standard and the record of testing, the known limitation, and the
+  response times. Its "Last updated" is at its foot, as on the hub.
+- "We've noted the name" is shown only when it is true: search.js already sent a search that found nothing to
+  `/api/missed` when the reader pressed Enter (not as they type), and the server kept its words for 90 days and listed
+  the commonest in the weekly email. The server now answers whether it kept them (`"noted"`), and the sentence
+  appears only then, and only after a search that found no name at all.
+- "Every report is read by a person" is true because every report is kept for the owner, the weekly email gives the
+  number waiting, and `landlords reports list` shows them (docs/OPERATIONS.md).
+- The hello and `/humans.txt` are written from `[site] hello`, `humans` and `source` in `config/wording.toml`.
+- The About page's headings are "Each landlord's page", "Before you decide", "Where They Stand" and "Getting in
+  touch". It keeps the line about turning down an offer, the independence line exactly, the charity's status, the
+  sister sites, the open source code and the routes for mistakes and for landlords; the links that were in "More
+  about the site" are in its last paragraph. No other site linked to its sections, which had no ids.

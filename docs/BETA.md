@@ -27,8 +27,8 @@ Record each result as a decision in [DECISIONS.md](DECISIONS.md).
   where adverts use another (docs/DATA.md, "Open questions").
 - The Information Commission's (the ICO's) pages on freedom of information complaints, quoted on the rights page: check them by
   hand, as they refuse automated requests.
-- Confirm that admin@wherelandlordsstand.com receives mail. It is the contact address on the about, terms and
-  accessibility pages (`[site] contact` and `feedback_email` in `config/settings.toml`); the beta banner links to the
+- Confirm that admin@wherelandlordsstand.com receives mail. It is the contact address on the About page, "Use it" and
+  the small print (`[site] contact` and `feedback_email` in `config/settings.toml`); the phase tag links to the
   report form.
 - Confirm the weekly email reaches the owner, with `landlords email-test` (docs/DEPLOY.md, step 5). New pages are
   approved from it, so without it nothing new is published.

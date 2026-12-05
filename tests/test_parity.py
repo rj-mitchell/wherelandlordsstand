@@ -275,6 +275,11 @@ def test_every_answer_to_what_is_sent_is_as_before(scenario):
             answer["text"] = shared.old_links(answer["text"])
             for new, old in kit25:
                 answer["text"] = answer["text"].replace(new, old)
+    # 5. A search that found nothing is answered with whether its words were kept ("noted", since 5 December 2026),
+    #    so the home page says "We've noted the name" only when that's true (docs/DECISIONS.md, 32).
+    #    Every search posted here is long enough to keep.
+    noted = [case for case, answer in answers.items() if "noted" in (answer["json"] or {})]
+    assert noted and all(answers[case]["json"].pop("noted") is True for case in noted)
     # Every other answer, word for word and byte for byte: each refusal, the page that gives a sender's words back,
     # the hidden field, the limit of ten a minute in each route's own words.
     assert answers == before

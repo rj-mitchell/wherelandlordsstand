@@ -83,12 +83,21 @@
         for (const e of r.small) out.append(li(esc(text.small.replace("{name}", () => e.n))));
         for (const e of r.unlisted) out.append(li(esc(text.unlisted.replace("{name}", () => e.n))));
         const some = r.small.length || r.unlisted.length;
-        out.append(li(esc(some ? text.unlisted_areas : text.none) + ` <a href="${root}areas/">${esc(text.areas)}</a>`));
+        const end = li(esc(some ? text.unlisted_areas : text.none) + `<span class="noted"></span> <a href="${root}areas/">${esc(text.areas)}</a>`);
+        out.append(end);
         if (submitted) {
           // Count the miss, even when it named a landlord we have no page for, so the name can be looked at. Fails
-          // quietly where there is no server (the pages opened from disk).
+          // quietly where there is no server (the pages opened from disk). Only once the server says it kept the
+          // name, and while the same search is shown, does the page say so (a name that is nobody's, at least).
+          const asked = input.value;
           fetch(root + "api/missed", { method: "POST", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ q: input.value.slice(0, 80) }) }).catch(() => {});
+            body: JSON.stringify({ q: asked.slice(0, 80) }) })
+            .then((resp) => (resp.ok ? resp.json() : {}))
+            .then((d) => {
+              if (d.noted && !some && input.value === asked && end.isConnected) {
+                end.querySelector(".noted").textContent = " " + text.noted;
+              }
+            }).catch(() => {});
         }
       }
     }

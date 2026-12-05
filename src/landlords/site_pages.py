@@ -150,13 +150,39 @@ def examples_html(profiles: list[dict], s: dict) -> str:
     return f'<p class="examples">{esc(s["examples"])} {", ".join(links)}</p>' if links else ""
 
 
-def index_html(profiles: list[dict], w: dict) -> str:
+def live_html(snap: dict | None, s: dict) -> str:
+    """Beside the search box, the family kit's strip for what is newest (wts-live): the newest year of the tenants'
+    survey and of the Ombudsman's figures in these pages, and the day they were made, from what the build read
+    (``status.snapshot``), with a link to the Status page. Static: it says what was true when the pages were made, and
+    nothing in it moves. None if the build knows nothing of its sources."""
+    from landlords.site import year
+
+    if not snap:
+        return ""
+    found = snap.get("sources", {})
+    items = "".join(f'<li><span class="wts-live__meta">{esc(name)}</span><span>{fill(text, period=year(found[key]["period"]))}</span></li>'
+                    for key, name, text in s["live_items"] if found.get(key, {}).get("period"))
+    made = nice_date(snap["built"][:10]) if snap.get("built") else ""
+    if not items and not made:
+        return ""
+    return ('<aside class="wts-live" aria-labelledby="live-label">'
+            f'<h2 class="wts-live__label" id="live-label">{esc(s["live_label"])}</h2>'
+            + (f'<ul class="wts-live__list">{items}</ul>' if items else "")
+            + (f'<p class="wts-live__meta">{fill(s["live_made"], date=made)}</p>' if made else "")
+            + f'<p class="wts-live__more"><a href="status/">{esc(s["live_more"])}</a></p></aside>')
+
+
+def index_html(profiles: list[dict], w: dict, snap: dict | None = None) -> str:
+    """The home page: the search box with a few landlords to try under it, and beside it how new the figures are
+    (``live_html``; ``snap`` is what the build read, ``status.snapshot``); a panel on finding landlords by council
+    area; then every landlord, A to Z."""
     s = w["search"]
     letters = by_letter(profiles, lambda p: p["name"])
     text = json.dumps({"areas": s["areas_link"],
-                       **{k: s[k] for k in ("none", "small", "unlisted", "unlisted_areas", "part", "group", "found_one",
-                                            "found", "found_none", "found_small", "found_unlisted")}})
-    parts = [f'<div class="lead"><div class="lead-main"><h1>{esc(s["heading"])}</h1><p class="wts-lede">{esc(s["intro"])}</p>',
+                       **{k: s[k] for k in ("none", "noted", "small", "unlisted", "unlisted_areas", "part", "group",
+                                            "found_one", "found", "found_none", "found_small", "found_unlisted")}})
+    parts = [f'<h1 class="wts-display">{esc(s["heading"])}</h1><p class="wts-lede">{esc(s["intro"])}</p>',
+             '<div class="wts-ask-live lead"><div class="lead-main">'
              f'<form id="search" role="search" data-root=""><label class="wts-label" for="q">{esc(s["label"])}</label>'
              f'<p class="wts-hint" id="q-hint">{esc(s["hint"])} {esc(s["personal"])}</p><input class="wts-field" id="q" name="q" type="search" '
              f'autocomplete="off" placeholder="{esc(s["placeholder"])}" aria-describedby="q-hint"></form>'
@@ -164,10 +190,10 @@ def index_html(profiles: list[dict], w: dict) -> str:
              # the number found, for screen readers, rather than the list, which changes with every letter typed
              '<p id="results-status" class="wts-visually-hidden" role="status" aria-live="polite"></p>'
              f'<script type="application/json" id="search-text">{text}</script>'
-             f'<noscript><p>{esc(s["noscript"])}</p></noscript></div>',
-             f'<div class="wts-panel lead-side"><p><a href="areas/">{esc(s["areas_link"])}</a></p>'
-             f'<p>{esc(s["areas_note"])}</p><p>{esc(w["card"]["refusal"])}</p></div></div>',
-             examples_html(profiles, s),
+             f'<noscript><p>{esc(s["noscript"])}</p></noscript>{examples_html(profiles, s)}</div>'
+             f'{live_html(snap, s)}</div>',
+             f'<div class="wts-panel areas-panel"><p class="areas-panel__link"><a href="areas/">{esc(s["areas_link"])}</a></p>'
+             f'<p>{esc(s["areas_note"])}</p><p>{esc(w["card"]["refusal"])}</p></div>',
              f"<h2>{esc(s['all'])}</h2><p>{fill(s['count'], count=len(profiles))}</p>",
              type_filter(profiles, w), letters_nav(letters, s["letters"]) if letters else ""]
     for letter, ps in letters.items():
@@ -407,10 +433,10 @@ def downloads(settings: Settings, profiles: list[dict], out: Path, w: dict) -> l
     return [(n, t, c) for n, t, c in files]
 
 
-# The licence of each download, as the data page and the terms page state them: the regulator's figures under the
+# The licence of each download, as the data page and the small print state them: the regulator's figures under the
 # Open Government Licence v3.0, and our own work (the bands, homes by area) under CC BY 4.0. The Ombudsman's terms
-# for reuse are still being confirmed, so its file states none. The Dataset as a whole names the terms page, which
-# sets out each part's licence: there is no one licence for every file, and Search Console asks for one for the
+# for reuse are still being confirmed, so its file states none. The Dataset as a whole names the small print's
+# "Reusing our work" (#reuse), which sets out each part's licence: there is no one licence for every file, and Search Console asks for one for the
 # whole (20 November 2026).
 OGL = "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
 CC_BY = "https://creativecommons.org/licenses/by/4.0/"
@@ -423,7 +449,8 @@ def dataset(files: list[tuple[str, str, int]], w: dict) -> dict:
     t = w["downloads"]
     url = site_url()
     return {"@type": "Dataset", "name": t["dataset_name"], "description": t["description"], "url": f"{url}/data/",
-            "inLanguage": "en-GB", "isAccessibleForFree": True, "spatialCoverage": "England", "license": f"{url}/terms/",
+            "inLanguage": "en-GB", "isAccessibleForFree": True, "spatialCoverage": "England",
+            "license": f"{url}/small-print/#reuse",
             "creator": {"@type": "Organization", "name": w["site"]["name"], "url": f"{url}/"}, "publisher": charity(),
             "distribution": [{"@type": "DataDownload", "name": n, "description": t["files"].get(n, ""),
                               "contentUrl": f"{url}/data/{n}", "encodingFormat": "text/csv",
@@ -466,7 +493,8 @@ def corrections_html(w: dict, fixed: list[dict] | tuple = ()) -> str:
     body = (f"<h1>{esc(t['heading'])}</h1>" + "".join(f"<p>{esc(x)}</p>" for x in t["intro"]) +
             f'<p class="wts-note">{esc(t["times"])} {esc(t["times_note"])}</p>'
             f'<p>{named}</p>'
-            f'<form id="report" class="wts-reading" method="post" action="../api/corrections"><fieldset>'
+            f'<form id="report" class="wts-reading" method="post" action="../api/corrections">'
+            f'<p>{esc(t["form_intro"])}</p><fieldset>'
             f'<legend class="wts-label">{esc(t["kind"])}</legend>{kinds}</fieldset><p class="hint">{statement}</p>'
             + field_group("page", t["page"], '<input class="wts-field" id="page" name="page" value="" type="text" '
                           'maxlength="300" autocomplete="off" aria-describedby="page-hint">', t["page_hint"])
@@ -637,7 +665,7 @@ def rights_html(w: dict) -> str:
                 path="rights/", description=r["description"])
 
 
-# About, terms, accessibility, not found; robots.txt and the sitemap
+# About, the small print, "Use it", not found; robots.txt and the sitemap
 
 
 def _fill_site(text: str, settings: Settings, w: dict, extra: dict | None = None) -> str:
@@ -648,16 +676,22 @@ def _fill_site(text: str, settings: Settings, w: dict, extra: dict | None = None
     return text.format(**values)
 
 
-def text_page(settings: Settings, w: dict, key: str, extra: dict | None = None) -> str:
-    """A page from config/pages.toml. Each section is a heading and its paragraphs; a paragraph that is itself a list
-    of sentences is shown as a bulleted list. [Words](address) in a sentence become a link (``site.rich``)."""
+def _paragraph(x: str | list, settings: Settings, w: dict, extra: dict | None = None) -> str:
+    """A paragraph from config/pages.toml, or, if it is a list of sentences, a bulleted list."""
+    if isinstance(x, list):
+        return '<ul class="list">' + "".join(f"<li>{rich(_fill_site(i, settings, w, extra), '../')}</li>"
+                                             for i in x) + "</ul>"
+    return f"<p>{rich(_fill_site(x, settings, w, extra), '../')}</p>"
+
+
+def text_page(settings: Settings, w: dict, key: str, extra: dict | None = None, address: str | None = None) -> str:
+    """A page from config/pages.toml, at ``address`` from the site's root (by default its key: "about/"). Each section
+    is a heading and its paragraphs; a paragraph that is itself a list of sentences is shown as a bulleted list.
+    [Words](address) in a sentence become a link (``site.rich``)."""
     t = load_toml("pages.toml")[key]
 
     def para(x: str | list) -> str:
-        if isinstance(x, list):
-            return '<ul class="list">' + "".join(f"<li>{rich(_fill_site(i, settings, w, extra), '../')}</li>"
-                                                 for i in x) + "</ul>"
-        return f"<p>{rich(_fill_site(x, settings, w, extra), '../')}</p>"
+        return _paragraph(x, settings, w, extra)
 
     parts = [f"<h1>{esc(t['heading'])}</h1>"]
     if t.get("short"):
@@ -668,11 +702,33 @@ def text_page(settings: Settings, w: dict, key: str, extra: dict | None = None) 
     for heading, paras in t["sections"]:
         parts.append(f"<h2>{esc(heading)}</h2>")
         parts += [para(x) for x in paras]
-    return page(f"{t['heading']} | {w['site']['name']}", "".join(parts), w, depth=1, path=f"{key}/",
+    return page(f"{t['heading']} | {w['site']['name']}", "".join(parts), w, depth=1, path=address or f"{key}/",
                 description=t.get("description", ""))
 
 
-# The press page's logo files, at addresses that don't change, so they can be linked to. The mark is the one in the
+def small_print_html(settings: Settings, w: dict) -> str:
+    """The small print (config/pages.toml, [small_print]; the family glossary's "The small print"): one plain sentence,
+    a list of its parts, then the terms (#terms) and the accessibility statement (#accessibility), each with its
+    sections, and the day it was last updated."""
+    t = load_toml("pages.toml")["small_print"]
+    extra = {"tested": nice_date(t["tested"]) if t.get("tested") else "not yet", "tested_how": t.get("tested_how", "")}
+    toc = "".join(f'<li><a href="#{esc(p["id"])}">{esc(p["heading"])}</a></li>' for p in t["part"])
+    parts = [f"<h1>{esc(t['heading'])}</h1>", f'<p class="wts-lede">{esc(t["short"])}</p>',
+             f'<nav aria-label="{esc(t["contents"])}"><ul class="contents">{toc}</ul></nav>']
+    for p in t["part"]:
+        parts.append(f'<h2 id="{esc(p["id"])}">{esc(p["heading"])}</h2>')
+        parts += [_paragraph(x, settings, w, extra) for x in p.get("text", [])]
+        for sec in p["sections"]:
+            anchor = f' id="{esc(sec[2])}"' if len(sec) > 2 else ""
+            parts.append(f"<h3{anchor}>{esc(sec[0])}</h3>")
+            parts += [_paragraph(x, settings, w, extra) for x in sec[1]]
+    parts.append(f'<p class="hint">Last updated {esc(nice_date(t["updated"]))}.</p>')
+    return page(f"{t['heading']} | {w['site']['name']}", "".join(parts), w, depth=1, path="small-print/",
+                description=t["description"])
+
+
+# The logo files on "Use it", at addresses that don't change, so they can be linked to (those under /press/, before
+# 5 December 2026, are sent to them). The mark is the one in the
 # masthead (site.MARK), in four files that keep their plain names (src/landlords/static/): mark.svg and mark-dark.svg
 # (on the lifted slate), and mark-small.svg and mark-small-dark.svg for 16 to 32 pixels. The icon and link card are
 # the family kit's.
@@ -681,26 +737,26 @@ PRESS_FILES = {"where-landlords-stand-icon.svg": "icon.svg", "where-landlords-st
                "where-landlords-stand-card.png": "card.png"}
 
 
-def press(settings: Settings, profiles: list[dict], areas: dict, out: Path, w: dict) -> None:
-    """The press page (config/pages.toml, [press]): contact, facts in brief, how to cite a landlord's page, and the
-    logo files beside it."""
+def use_it(settings: Settings, profiles: list[dict], areas: dict, out: Path, w: dict) -> None:
+    """"Use it" (config/pages.toml, [use_it]; the Press page until 5 December 2026), at use-it/: the owner's words on
+    using the site, how to cite a landlord's page, facts in brief, and the logo files beside it."""
     import shutil
     from datetime import date
 
     from landlords.site import FAMILY, STATIC
 
-    folder = out / "press"
+    folder = out / "use-it"
     folder.mkdir(exist_ok=True)
     for name in PRESS_MARKS:
         shutil.copy(STATIC / name, folder / name)
     for name, kit in PRESS_FILES.items():
         shutil.copy(FAMILY / kit, folder / name)
     example = next((p for p in profiles if p["slug"] == "abri-group"), profiles[0] if profiles else None)
-    (folder / "index.html").write_text(text_page(settings, w, "press", {
+    (folder / "index.html").write_text(text_page(settings, w, "use_it", {
         "profiles": f"{len(profiles):,}", "areas": f"{len(areas):,}", "today": nice_date(date.today()),
         "example_name": example["name"] if example else "",
         "example_url": f"{(settings.section('site').get('url') or '').rstrip('/')}/landlords/{example['slug']}/"
-                       if example else ""}))
+                       if example else ""}, address="use-it/"))
 
 
 def not_found_html(w: dict) -> str:
@@ -720,8 +776,8 @@ def not_found_html(w: dict) -> str:
 # Where each set of pages records, for its sitemap, a fingerprint of each page's content and the day it last changed
 PAGE_DATES = "page-dates.json"
 # Pages that change with every build for no reason a reader would care about (the day they were made), so the
-# sitemap gives no date for them: the status page, rewritten every week, and the press page, which gives today's date
-UNDATED = {"status/", "press/"}
+# sitemap gives no date for them: the status page, rewritten every week, and "Use it", which gives today's date
+UNDATED = {"status/", "use-it/"}
 
 
 def main_text(html: str) -> str:
@@ -791,7 +847,10 @@ def build_extra(settings: Settings, profiles: list[dict], out: Path, w: dict, ar
     parents, small = search_facts(settings)
     (out / "names.json").write_text(json.dumps(names_json(profiles, landlords(), aliases(), w, parents, small),
                                                separators=(",", ":")))
-    (out / "index.html").write_text(index_html(profiles, w))
+    from landlords import status
+
+    snap = status.snapshot(settings)
+    (out / "index.html").write_text(index_html(profiles, w, snap))
 
     sources = json.loads((settings.staging_dir / "sources.json").read_text())
     areas = area_rows(settings, profiles) if areas is None else areas
@@ -821,16 +880,15 @@ def build_extra(settings: Settings, profiles: list[dict], out: Path, w: dict, ar
     (out / "named").mkdir(exist_ok=True)
     (out / "named" / "index.html").write_text(named_html(settings, w))
     (out / "named" / "thanks.html").write_text(named_thanks_html(w))
-    acc = load_toml("pages.toml")["accessibility"]
-    for name in ("about", "terms", "accessibility"):
-        (out / name).mkdir(exist_ok=True)
-        (out / name / "index.html").write_text(text_page(settings, w, name, {
-            "tested": nice_date(acc["tested"]) if acc.get("tested") else "not yet",
-            "tested_how": acc.get("tested_how", "")}))
-    press(settings, profiles, areas, out, w)
-    from landlords import status
-
-    status.write(settings, out, w)
+    (out / "about").mkdir(exist_ok=True)
+    (out / "about" / "index.html").write_text(text_page(settings, w, "about"))
+    (out / "small-print").mkdir(exist_ok=True)
+    (out / "small-print" / "index.html").write_text(small_print_html(settings, w))
+    use_it(settings, profiles, areas, out, w)
+    status.write(settings, out, w, snap)
     (out / "404.html").write_text(not_found_html(w))
+    from landlords.site import humans_txt
+
+    (out / "humans.txt").write_text(humans_txt(w))
     robots_and_sitemap(settings, out, previous)
     return {"areas": len(areas), "downloads": len(files)}

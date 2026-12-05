@@ -145,6 +145,30 @@ def folder_address(scope: dict) -> str | None:
     return path.removesuffix("index.html") + (f"?{query}" if query else "")
 
 
+# Pages that moved, from the old address's first folder to the new one: the Press page is "Use it" since kit 2.8.0,
+# its logo files with it, and Terms and Accessibility are sections of "The small print" (docs/DECISIONS.md, 32).
+# A moved page keeps its query string; "Use it" keeps the rest of the address (/press/mark.svg is /use-it/mark.svg),
+# and a link's #anchor stays with the browser. The two old pages' sections are their new #anchors.
+MOVED = {"press": ("use-it", ""), "terms": ("small-print", "#terms"), "accessibility": ("small-print", "#accessibility")}
+MOVED_PATH = re.compile(r"/(press|terms|accessibility)(/.*)?")
+
+
+def moved_address(scope: dict, live: Path) -> str | None:
+    """Where a request for a moved page should go, for good (301), given from the site's root; None if it hasn't
+    moved, or the live pages are older than the move (they still have the page at its old address, so it's served)."""
+    m = MOVED_PATH.fullmatch(scope["path"])
+    if not m:
+        return None
+    folder, anchor = MOVED[m[1]]
+    if not (live / folder / "index.html").is_file():
+        return None
+    rest = (m[2] or "/") if not anchor else "/"
+    if not SAFE_PATH.fullmatch(rest):
+        rest = "/"
+    query = scope.get("query_string", b"").decode("latin-1")
+    return f"/{folder}{rest}" + (f"?{query}" if query else "") + anchor
+
+
 def stylesheets(settings: Settings) -> list[str]:
     """The live build's stylesheets, for the API's own pages (assets.json, written by the build): the family kit's
     (kit.css; a build made before kit 2.7.0 has its fonts.css and family.css instead), then the site's own."""
@@ -194,10 +218,11 @@ def create_app(settings: Settings, behind_proxy: bool = False, clock: Clock = SY
                                          behind_proxy=behind_proxy, trust_forwarded_first=True))
 
     # One address for each page: ".../index.html" is sent, for good, to its folder, the address every link and the
-    # canonical link use (search engines otherwise list both). Added before the headers below, so the redirect gets them.
+    # canonical link use (search engines otherwise list both); a page that moved, to its new address (MOVED). Added before the headers below, so the redirect gets them.
     @app.middleware("http")
     async def one_address(request: Request, call_next):
-        if request.method in ("GET", "HEAD") and (to := folder_address(request.scope)):
+        if request.method in ("GET", "HEAD") and (to := folder_address(request.scope)
+                                                  or moved_address(request.scope, site_dir(settings))):
             return RedirectResponse(to, status_code=301)
         return await call_next(request)
 
@@ -314,7 +339,8 @@ def create_app(settings: Settings, behind_proxy: bool = False, clock: Clock = SY
         q = normalise(str(data.get("q", "")))[:80]
         if len(q) >= 2:
             state.missed(q)
-        return {"ok": True}
+        # "noted": whether the words were kept, so search.js says so only when it's true ([search] noted)
+        return {"ok": True, "noted": len(q) >= 2}
 
     # Approving a new build (publish.py): the link in the weekly email
     # Opening the link never publishes (mail scanners open links): it shows the report and a button, which posts.

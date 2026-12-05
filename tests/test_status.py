@@ -1,4 +1,4 @@
-"""The status and press pages, without the real data: built with a build's own files, and the status page written
+"""The status page and "Use it", without the real data: built with a build's own files, and the status page written
 again in the live pages after each update, publish and undo."""
 
 import json
@@ -116,24 +116,25 @@ def test_pages_older_than_the_live_ones_are_not_waiting(staged):
     assert "New pages, made on 15 November 2026, are waiting to be checked" in _text(live.read_text())
 
 
-def test_the_press_page_has_the_facts_a_citation_and_logo_files(settings, tmp_path):
-    from landlords.site_pages import press
+def test_use_it_has_the_facts_a_citation_and_logo_files(settings, tmp_path):
+    """"Use it", the Press page until 5 December 2026 (docs/DECISIONS.md, 32), at use-it/ with its logo files."""
+    from landlords.site_pages import use_it
 
     out = tmp_path / "site"
     out.mkdir()
     site.use_build(settings, site.write_assets(out), False)
     profiles = [{"slug": "abri-group", "name": "Abri Group"}, {"slug": "x", "name": "X"}]
-    press(settings, profiles, {"E1": {}}, out, load_toml("wording.toml"))
-    html = (out / "press" / "index.html").read_text()
+    use_it(settings, profiles, {"E1": {}}, out, load_toml("wording.toml"))
+    html = (out / "use-it" / "index.html").read_text()
     text = _text(html)
     assert "a page for each of 2 councils" in text and "a page for each of 1 council areas" in text
     assert re.search(r"Abri Group\. Where Landlords Stand\. https://wherelandlordsstand\.com/landlords/abri-group/ "
                      r"\(seen on \d+ \w+ \d{4}\)\.", text)
     assert "admin@wherelandlordsstand.com" in text and "<script" not in re.sub(r'<script type="application/ld\+json">.*?</script>', "", html)
-    for name in re.findall(r'href="\.\./press/([^"/]+\.(?:svg|png))"', html):
-        assert (out / "press" / name).stat().st_size > 100, name
-    assert len(re.findall(r'href="\.\./press/[^"]+\.(?:svg|png)"', html)) == 7
+    for name in re.findall(r'href="\.\./use-it/([^"/]+\.(?:svg|png))"', html):
+        assert (out / "use-it" / name).stat().st_size > 100, name
+    assert len(re.findall(r'href="\.\./use-it/[^"]+\.(?:svg|png)"', html)) == 7
     for name in ("mark.svg", "mark-dark.svg", "mark-small.svg", "mark-small-dark.svg"):
-        assert f'href="../press/{name}"' in html
-        mark = (out / "press" / name).read_text()
+        assert f'href="../use-it/{name}"' in html
+        mark = (out / "use-it" / name).read_text()
         assert mark.startswith("<svg xmlns=") and "var(" not in mark                # its own colours, no stylesheet

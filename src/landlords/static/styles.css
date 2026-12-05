@@ -1,5 +1,5 @@
-/* Where Landlords Stand. The page, its type, links, focus ring, buttons, fields, notes, the header and its menu, the
-   phase banner, the endorsement and the footer come from the family kit (fonts.css, family.css; <body class="wts-base
+/* Where Landlords Stand. The page, its type, links, focus ring, buttons, fields, notes, panels, the header and its
+   menu, the phase tag, the endorsement and the footer come from the family kit (fonts.css, family.css; <body class="wts-base
    wts-headings wts-cloth--landlords">), loaded before this file (docs/DESIGN.md). Here only what is this site's own. */
 :root{--ink:var(--wts-ink);--muted:var(--wts-ink-muted);--page:var(--wts-paper-light);--panel:var(--wts-paper);
 --rule-faint:var(--wts-rule-faint);--link:var(--wts-link)}
@@ -28,10 +28,12 @@ dl.src dt{grid-column:1;font-weight:600;color:var(--ink)}dl.src dd{grid-column:2
 dl.src dd a{display:inline-block;min-block-size:var(--wts-target-min);padding-block:.1rem}
 @media (max-width:30rem){dl.src{display:block}dl.src dt:not(:first-child){margin-block-start:.4rem}}
 
-/* Home page: the search beside a panel, then every landlord */
-.lead{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:1.5rem 3rem;align-items:start}
-@media (max-width:56rem){.lead{grid-template-columns:minmax(0,1fr)}.lead .lead-side{margin-block-start:0}}
-.lead-side{margin-block-start:.5rem}
+/* Home page: the search box beside the latest figures (the kit's wts-ask-live and wts-live), a panel on council
+   areas, then every landlord */
+.lead{margin-block:1.5rem 0}
+.lead .examples{margin-block-start:1.25rem}
+.areas-panel{margin-block:2.5rem 1rem;max-inline-size:var(--wts-reading)}
+.areas-panel__link{font-weight:600;font-size:1.125rem}
 ul.az{list-style:none;padding:0;columns:4 13rem;column-gap:2rem;max-inline-size:none}
 ul.az li{padding-block:.15rem;break-inside:avoid}
 /* A to Z: each letter in a narrow column beside its landlords, like an index, not a heading over them */
@@ -76,8 +78,8 @@ text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.1
 .st-words{margin:.5rem 0 .5rem 1rem}.st-words p{margin:.4rem 0}
 .st-note{font-size:.9rem;color:var(--muted)}
 
-/* A landlord's card: one panel, its parts side by side on a wide screen */
-.card{columns:2;column-gap:3rem;background:var(--panel);padding:clamp(1rem,3vw,1.75rem);margin:1.5rem 0 2rem}
+/* A landlord's card: the kit's panel (wts-panel, a spine down its edge), its parts side by side on a wide screen */
+.card{columns:2;column-gap:3rem;margin:1.5rem 0 2rem}
 .card>h2,.card>.warn,.card>.homes{column-span:all}
 .card>section:not(.homes){break-inside:avoid;padding-block-start:1.25rem}
 .card>section>h3:first-child,.card>.homes>:first-child{margin-block-start:0}
@@ -141,7 +143,6 @@ font-size:.85rem;font-weight:600;color:var(--muted)}
 a{transition:color var(--wts-duration) var(--wts-ease-out),text-decoration-color var(--wts-duration) var(--wts-ease-out)}}
 @media (forced-colors:active){
 .meter i{border:1px solid CanvasText}.meter i.on{background:CanvasText}
-.card{border:1px solid CanvasText}
 .mark{forced-color-adjust:none}.mk-tile,.mk-hall{fill:Canvas}.mk-edge{stroke:CanvasText}.mk-fall{fill:none}
 .mk-frame{fill:CanvasText}.mk-door{fill:CanvasText;stroke:Canvas}.mk-line{stroke:Canvas}
 .mk-knob{fill:Canvas;stroke:Canvas}}

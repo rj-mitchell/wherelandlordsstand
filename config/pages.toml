@@ -1,107 +1,110 @@
-# The about, terms, accessibility, press, status, "If you're named" and "not found" pages. Like config/wording.toml,
+# The about, small print, "Use it", status, "If you're named" and "not found" pages. Like config/wording.toml,
 # every sentence lives here.
 # {contact}, {operator}, {parent}, {site} and {url} are filled from config/settings.toml ([site]).
 # [Words](address) in a sentence become a link: an address that doesn't start with https:// or mailto: is a page on this
 # site, from its root ("corrections/"). A paragraph that is a list of sentences is shown as a bulleted list.
 
 [about]
+# The family glossary's "About pages" (the owner, 5 December 2026): this site's own page, in its own order and
+# headings, opening with what it is for. Somewhere it says who runs it (with the charity's status), the independence
+# line exactly, that it is a Where They Stand project with sister sites, that the code is open source, and how to
+# report a mistake, with "If you're named on this site". It credits Rob Mitchell and links to the hub for the family,
+# the charity and how the sites are paid for.
 heading = "About"
-description = "Where Landlords Stand shows what social landlords in England are like. Who runs it, its limits, its sister sites and how to get in touch."
-# The opening paragraph (wts-lede), before the first heading: the family's line for the site (family/projects.json,
-# `short`) as a sentence, the site's name in place of its "Social housing:" label.
-short = "Where Landlords Stand shows how England’s councils and housing associations look after their tenants, from what the regulator and the Housing Ombudsman publish."
+description = "What Where Landlords Stand is for, who makes it, and how to get in touch."
+# The opening paragraph (wts-lede), before the first heading
+short = "Where Landlords Stand helps you find out what a social landlord is like before you bid for a home or accept an offer. Look up the landlord named on the advert, and you’ll see what the Regulator of Social Housing and the Housing Ombudsman have published about it, beside similar landlords."
 sections = [
-  ["Purpose", [
-    "Where Landlords Stand helps people decide about a social home. If you see a landlord named on a home you could bid for, or you are offered a home, you can look the landlord up and see what the regulator and the Ombudsman have published about it.",
-    "It covers every council and housing association in England with 1,000 or more homes. It uses only what the Regulator of Social Housing and the Housing Ombudsman publish: tenants’ answers to the regulator’s survey, the landlord’s own records, the regulator’s grades, and the Ombudsman’s findings on complaints.",
+  ["Each landlord’s page", [
+    "There’s a page for every council, housing association and for-profit landlord in England with 1,000 or more homes. Each one starts with what matters most when you’re deciding: the regulator’s grade for how the landlord treats its tenants, how its tenants rated it compared with similar landlords, what the Ombudsman found when tenants complained, and whether its safety checks were done.",
+    "Every figure links to the file it came from, so you can check it yourself. We never change a publisher’s figures. Where we work something out, such as which landlords are similar, we say so, and the [Methodology](method/) page explains how.",
   ]],
-  ["Limits", [
-    "It gives information to help you decide, and never tells anyone to turn down an offer: saying no to an offer can affect your place on the housing register.",
-    "It never changes the publishers’ figures. Where we work something out, such as how a landlord compares with similar landlords, we say so and explain how on the [Methodology](method/) page.",
+  ["Before you decide", [
+    "This site is here to help you decide, and it never tells anyone to turn down an offer. Check your council’s rules first: saying no to an offer can affect your place on the housing register. [Your rights](rights/) explains offers, reviews, repairs and complaints, from official sources.",
   ]],
-  ["Running the site", [
-    "{site} is a Where They Stand project. Where They Stand is applying to register as a charity in England and Wales ([wheretheystand.uk](https://wheretheystand.uk/)). Until it is registered, the site is run by its founder, {operator}; once it is registered, the charity will run it.",
-    "Where Landlords Stand is independent. It is not affiliated with or endorsed by the Regulator of Social Housing, the Housing Ombudsman Service or any landlord. No landlord pays to be on it. It names landlords and shows no logos.",
-    "The code is open source, under the GNU Affero General Public License (AGPL-3.0). You can [read the source code](https://github.com/rj-mitchell/wherelandlordsstand).",
+  ["Where They Stand", [
+    "Rob Mitchell runs Where Landlords Stand for now, as a Where They Stand project. Where They Stand is applying to register as a charity in England and Wales; once it is registered, the charity will run the site. [Rob’s note](https://wheretheystand.uk/about#rob-mitchell) says why he makes these sites.",
+    "Where Landlords Stand is independent. It is not affiliated with or endorsed by the Regulator of Social Housing, the Housing Ombudsman Service or any landlord. No landlord pays to be on it, and it shows landlords’ names, never their logos.",
+    "It has four sister sites: [Where MPs Stand](https://wherempsstand.com/), on what MPs and peers have said and done in Parliament; [Where Councils Stand](https://wherecouncilsstand.com/), on what councils have decided; [Where Countries Stand](https://wherecountriesstand.com/), on what countries have said and how they have voted at the United Nations; and [Where Lives Stand](https://wherelivesstand.com/), on how life compares from one country to another. When a council is also on Where Councils Stand, its page here links to it there, and back again.",
+    "[wheretheystand.uk](https://wheretheystand.uk/) has more about the family of sites and the charity, and [how the sites are paid for](https://wheretheystand.uk/donate).",
+    "The code is open source, under the GNU Affero General Public License (AGPL-3.0): you can [read the source code](https://github.com/rj-mitchell/wherelandlordsstand). Our own work is under CC BY 4.0, so you can quote it, share it and use it: [Use it](use-it/) shows how to cite a page.",
   ]],
-  ["In the family", [
-    "{site} is a Where They Stand project. Its sister sites are [Where MPs Stand](https://wherempsstand.com/), [Where Councils Stand](https://wherecouncilsstand.com/), [Where Countries Stand](https://wherecountriesstand.com/) and [Where Lives Stand](https://wherelivesstand.com/); the charity’s own site is [wheretheystand.uk](https://wheretheystand.uk/).",
-    [
-      "Where MPs Stand shows what MPs and peers have said and done in Parliament.",
-      "Where Councils Stand shows what councils have decided and said in their meetings.",
-      "Where Countries Stand shows what countries have said and how they have voted at the United Nations.",
-      "Where Lives Stand shows how life compares from one country to another, using published figures.",
-    ],
-    "Each council’s page here, and each council area’s page, links to that council’s page on Where Councils Stand, where that site covers the council. Where Councils Stand links back here.",
-  ]],
-  ["Contact", [
-    "Email [{contact}](mailto:{contact}). To report a mistake, use the form on the [Corrections](corrections/) page.",
-    "Landlords this site names, and people acting for them, can read [If you’re named on this site](named/).",
-  ]],
-  ["More about the site", [
-    [
-      "[Terms of use](terms/) set out how you may use and reuse the site’s work.",
-      "[Download the data](data/) as CSV files, with each row’s source and licence.",
-      "The [Press](press/) page has facts in brief, how to cite a page, and logo files.",
-      "[Status](status/) says when the pages were last made and when the site last looked for new files.",
-    ],
+  ["Getting in touch", [
+    "Email [{contact}](mailto:{contact}). If something here is wrong, please tell us with the [report form](corrections/#report): we read every report, and put mistakes right in public.",
+    "If you speak for a landlord this site names, [If you’re named on this site](named/) explains how to put something right, or add a statement in your own words.",
+    "You can also [download the data](data/) as CSV files, see how up to date the pages are on the [Status](status/) page, and read [the small print](small-print/).",
   ]],
 ]
 
-[terms]
-heading = "Terms of use"
-description = "The terms for using Where Landlords Stand and reusing its work."
-short = "You may use the site and reuse its work, as long as you credit it. Check a figure against its source before you rely on it."
+[small_print]
+# The family glossary's "The small print" (the owner, 5 December 2026): the terms (#terms) and the accessibility
+# statement (#accessibility) on one page, opening with one plain sentence, with a short list of its contents. /terms/
+# and /accessibility/ are sent to these sections (src/landlords/api.py, MOVED). Each part is an id, a heading, its
+# paragraphs, and sections of [heading, paragraphs, id (optional)]; a paragraph that is a list of sentences is a
+# bulleted list. Change `updated` whenever the words change.
+heading = "The small print"
+description = "The terms for using and reusing Where Landlords Stand, and how well it works for everyone."
+short = "The short version: use the site and its figures as you like, just say where they came from. It doesn’t track you. Check a figure against its source before you rely on it, and if something doesn’t work for you, tell us and we’ll fix it."
+contents = "On this page"
 updated = "2026-12-05"
+# Filled in from the latest accessibility test (scripts/a11y.mjs; docs/DESIGN.md, "Interaction and accessibility").
+tested = "2026-12-05"
+tested_how = "Every kind of page (a landlord, a council, a merged landlord, one with no survey results, an area, the lists, compare with three landlords, search with and without results, rights, method, downloads, corrections, “If you’re named” with its form, a landlord’s page and an area’s page with a statement from the landlord, privacy, about, use it, this page and “not found”) was checked with the axe-core automated checker against WCAG 2.2 AA, at phone and desktop sizes, in light and dark modes, with no failures. Keyboard use was checked by script."
+
+[[small_print.part]]
+id = "terms"
+heading = "Terms"
+text = [
+  "{site} is a Where They Stand project. Where They Stand is applying to register as a charity in England and Wales. Until it is registered, the site is run by its founder, {operator}; once it is registered, the charity will run it. By using the site you agree to these terms. Contact: [{contact}](mailto:{contact}).",
+]
 sections = [
-  ["About these terms", [
-    "{site} is a Where They Stand project. Where They Stand is applying to register as a charity in England and Wales. Until it is registered, the site is run by its founder, {operator}; once it is registered, the charity will run it. By using the site you agree to these terms. Contact: [{contact}](mailto:{contact}).",
-  ]],
-  ["The service", [
-    "The site shows figures published by the Regulator of Social Housing and the Housing Ombudsman, and where each landlord comes among similar landlords. Every figure links to the file it comes from. Always check the source before relying on a figure.",
-    "It is general information only. It does not give legal or housing advice, or recommend bidding for, accepting or refusing any home.",
+  ["The site", [
+    "It shows what the Regulator of Social Housing and the Housing Ombudsman publish, and where each landlord comes among similar landlords. Every figure links to the file it comes from: check the source before you rely on a figure. The [Status](status/) page says when the pages were last made.",
+    "It’s general information only. It doesn’t give legal or housing advice, or recommend bidding for, accepting or refusing any home.",
     "Where Landlords Stand is independent. It is not affiliated with or endorsed by the Regulator of Social Housing, the Housing Ombudsman Service or any landlord.",
-    "The service is free and provided “as is”. It may change, be paused or stop.",
+    "It’s free and provided “as is”. It may change, be paused or stop.",
   ]],
   ["Reusing our work", [
-    "You may copy, share and adapt our own work for any purpose, including commercially, as long as you credit {site}, link to the page, and say if you changed it. Our own work is the text we write, the bands, the peer groups, the homes by council area, and the method, and it is licensed under the Creative Commons Attribution 4.0 International licence (CC BY 4.0). For example: “Bands from {site} ({url}), CC BY 4.0.”",
-    "You may reuse the regulator’s figures too, under the Open Government Licence v3.0: say they come from the Regulator of Social Housing. The Housing Ombudsman’s figures are © Housing Ombudsman Service, and we are confirming its terms for reuse. The name {site} and its mark are not covered by the CC licence: please don’t use them in a way that suggests the site endorses you or your work.",
-  ]],
-  ["Fair use of the service", [
-    "Please don’t send automated requests in bulk: everything is in the data downloads. Please don’t try to break, overload or gain unauthorised access to the site, or present its figures as saying something they do not. Access may be limited or blocked to protect the service.",
+    "You can copy, share and adapt our own work for any purpose, commercial included: credit {site}, link to the page, and say if you changed it. Our own work is the text we write, the bands, the peer groups, the homes by council area and the method, and it’s licensed under the [Creative Commons Attribution 4.0 International licence (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). For example: “Bands from {site} ({url}), CC BY 4.0.”",
+    "You can reuse the regulator’s figures too, under the Open Government Licence v3.0: say they come from the Regulator of Social Housing. The Housing Ombudsman’s figures are © Housing Ombudsman Service, and we’re still confirming its terms for reuse. The name {site} and its mark aren’t covered by the CC licence: please don’t use them in a way that suggests the site endorses you or your work. [Use it](use-it/) shows how to cite a page.",
+  ], "reuse"],
+  ["Fair use", [
+    "Please don’t send automated requests in bulk: everything is in the [data downloads](data/). Please don’t try to break, overload or gain unauthorised access to the site, or present its figures as saying something they don’t. Access may be limited or blocked to protect the site.",
   ]],
   ["Responsibility", [
     "We check the site against its sources, and correct our mistakes when we find them; each correction is listed on the [Corrections](corrections/) page. To the extent the law allows, {parent} is not liable for any loss arising from use of, or reliance on, the site. Nothing in these terms limits liability that cannot be limited by law.",
   ]],
   ["Changes and law", [
-    "These terms may be updated; the date above shows when. They are governed by the law of England and Wales, and the courts of England and Wales have jurisdiction, without affecting any rights you have where you live.",
+    "These terms may be updated; the date at the foot of this page shows when. They are governed by the law of England and Wales, and the courts of England and Wales have jurisdiction, without affecting any rights you have where you live.",
   ]],
 ]
 
-[accessibility]
+[[small_print.part]]
+id = "accessibility"
 heading = "Accessibility"
-description = "How Where Landlords Stand meets WCAG 2.2 AA, how it was tested, and how to report a problem."
-# The opening paragraph (wts-lede), before the first heading
-short = "This statement says how well Where Landlords Stand works for everyone, including people who use a screen reader or a keyboard, how it was tested, and how to tell us about a problem."
-# Filled in from the latest accessibility test (scripts/a11y.mjs; docs/DESIGN.md, "Interaction and accessibility").
-tested = "2026-11-12"
-tested_how = "Every kind of page (a landlord, a council, a merged landlord, one with no survey results, an area, the lists, compare with three landlords, search with and without results, rights, method, downloads, corrections, “If you’re named” with its form, a landlord’s page and an area’s page with a statement from the landlord, privacy, about, terms, this page and “not found”) was checked with the axe-core automated checker against WCAG 2.2 AA, at phone and desktop sizes, in light and dark modes, with no failures. Keyboard use was checked by script."
+text = [
+  "The site should work for everyone, including people who use a screen reader, a keyboard, voice control or magnification.",
+]
 sections = [
-  ["Using the site", [
-    "{site} should be usable by everyone, including people who use a screen reader, a keyboard, voice control or magnification.",
-    "Text can be enlarged to 200% or more without loss of content, and the layout fits small screens without scrolling sideways. Every part of the site can be used with a keyboard alone; a “Skip to main content” link is the first stop. Pages follow your device’s light or dark setting. Bands are shown in words as well as with shaded boxes, so colour is never the only way to tell them apart.",
-    "Landlords’ pages, area pages and the rights page work without JavaScript. Search and compare need it; without it, the list of all landlords and each landlord’s page give the same information.",
-    "The site uses no cookies and needs no account. Its sentences aim for a reading age of about 9.",
+  ["What works", [
+    [
+      "Text can be enlarged to 200% or more without loss of content, and the layout fits small screens without scrolling sideways.",
+      "Every part of the site can be used with a keyboard alone; a “Skip to main content” link is the first stop.",
+      "Pages follow your device’s light or dark setting.",
+      "Bands are shown in words as well as with shaded boxes, so colour is never the only way to tell them apart.",
+      "Landlords’ pages, area pages and the rights page work without JavaScript. Search and compare need it; without it, the list of all landlords and each landlord’s page give the same information.",
+      "The site uses no cookies and needs no account. Its sentences aim for a reading age of about 9.",
+    ],
   ]],
   ["Standard and testing", [
-    "The site aims to meet the Web Content Accessibility Guidelines (WCAG) 2.2 at level AA. It was last tested on {tested}. {tested_how}",
-    "Automated checks find only some problems, so testing with people who use assistive technology is still to do. If something does not work for you, please tell us.",
+    "The site aims to meet the [Web Content Accessibility Guidelines (WCAG) 2.2](https://www.w3.org/TR/WCAG22/) at level AA. It was last tested on {tested}. {tested_how}",
+    "Automated checks find only some problems, and testing with people who use assistive technology is still to do. If something doesn’t work for you, please tell us.",
   ]],
   ["Known limitations", [
-    "Links to the regulator’s and the Ombudsman’s files go to sites we do not run; some are spreadsheets, which can be hard to use with a screen reader.",
+    "Links to the regulator’s and the Ombudsman’s files go to sites we don’t run; some are spreadsheets, which can be hard to use with a screen reader.",
   ]],
   ["Reporting a problem", [
-    "If you find something hard to use, or need information in a different format, email {contact} or use the form on the [Corrections](corrections/) page. We reply within 5 working days, and decide within 20 working days.",
+    "If you find something hard to use, or need information in a different format, email [{contact}](mailto:{contact}) or use the [report form](corrections/#report). We reply within 5 working days, and decide within 20 working days.",
   ]],
 ]
 
@@ -214,18 +217,23 @@ text = [
   "A statement is published with your name and role, as you wrote them. The email address you give is used only to confirm who you are, and to let you update or withdraw your statement. It is never shown. We keep it while the statement is waiting or shown, and delete it three months after the statement is withdrawn, declined or removed. The [privacy page](privacy/) says more.",
 ]
 
-[press]
-heading = "Press"
-description = "For journalists: facts about Where Landlords Stand, how to cite a landlord’s page, and logo files."
+[use_it]
+# "Use it" (the family glossary's "Use it" and "Use and quote"; the owner, 5 December 2026), at use-it/: the owner's
+# paragraph straight after the heading, then how to cite a page, facts in brief and the logo files. /press/ is sent
+# here (src/landlords/api.py, MOVED), its logo files with it.
+heading = "Use it"
+description = "Quote, cite and reuse Where Landlords Stand: how to cite a landlord’s page, facts in brief, and logo files."
 # The opening paragraph (wts-lede), right after the heading: the owner's words on using the site (docs/DECISIONS.md, 31)
 short = "Use it. Quote it, cite it, screenshot it and share it, in print, on air or online, commercial or not. That’s what it’s for. Just say where it came from: credit Where Landlords Stand and link to the page."
 # Paragraphs after the lede, before the first heading
-intro = ["For journalists: facts about Where Landlords Stand, how to cite a landlord’s page, and the logo files."]
+intro = ["Here’s how to cite a landlord’s page, the site in brief, and our logo files. If you’re writing about the site, email [{contact}](mailto:{contact}) and we’ll reply as soon as we can."]
 # {profiles}, {areas}, {today} and the example landlord ({example_name}, {example_url}) are filled in by the build.
 sections = [
-  ["Contact", [
-    "If you are writing about {site}, email [{contact}](mailto:{contact}). We will reply as soon as we can.",
-    "To tell us about a mistake on a page, use the form on the [Corrections](corrections/) page.",
+  ["Citing a landlord’s page", [
+    "Give the landlord’s name, the site’s name, the page’s address and the day you looked at it. For example:",
+    "{example_name}. {site}. {example_url} (seen on {today}).",
+    "You can reuse the bands and the groups of similar landlords, which are our own work, under CC BY 4.0: credit {site} and link to the page. You can reuse the regulator’s figures under the Open Government Licence v3.0: say they come from the Regulator of Social Housing. The Housing Ombudsman’s figures are © Housing Ombudsman Service, and we’re still confirming its terms for reuse. [The small print](small-print/#reuse) says more.",
+    "Pages change when new figures come out. The [Status](status/) page says when they were last made.",
   ]],
   ["Facts in brief", [
     [
@@ -233,29 +241,21 @@ sections = [
       "It has a page for each of {profiles} councils, housing associations and for-profit landlords with 1,000 or more homes, and a page for each of {areas} council areas.",
       "A landlord’s page shows the regulator’s grade, how its tenants’ answers compare with similar landlords, what the Ombudsman found about complaints, and safety checks.",
       "Every figure links to the published file it comes from. We never change a published figure.",
-      "It is free, has no adverts, sets no cookies and needs no account.",
-      "It is in beta: it is still being improved.",
-      "It is a Where They Stand project. Where They Stand is applying to register as a charity in England and Wales.",
+      "It’s free, has no adverts, sets no cookies and needs no account.",
+      "It’s in beta: it’s still being improved.",
+      "It’s a Where They Stand project. Where They Stand is applying to register as a charity in England and Wales.",
+      "Where Landlords Stand is independent. It is not affiliated with or endorsed by the Regulator of Social Housing, the Housing Ombudsman Service or any landlord.",
       "Its code is open source (AGPL-3.0), and our own work on it is under the CC BY 4.0 licence.",
     ],
-  ]],
-  ["Citing a landlord’s page", [
-    "Give the landlord’s name, the site’s name, the page’s address and the day you looked at it. For example:",
-    "{example_name}. {site}. {example_url} (seen on {today}).",
-    "You can reuse the bands and the groups of similar landlords, which are our own work, under CC BY 4.0: credit {site} and link to the page. You can reuse the regulator’s figures under the Open Government Licence v3.0: say they come from the Regulator of Social Housing. The Housing Ombudsman’s figures are © Housing Ombudsman Service, and we are confirming its terms for reuse. The [terms](terms/) say more.",
-    "Pages change when new figures come out. The [Status](status/) page says when they were last made.",
   ]],
   ["Logo files", [
     "You can use these to show the site in a story about it. Please don’t change them, or use them in a way that suggests the site supports you or your work.",
     [
-      "[The site’s mark, a front door open on a lit hall (SVG)](press/mark.svg), and [for dark backgrounds](press/mark-dark.svg)",
-      "[The mark simplified for 16 to 32 pixels (SVG)](press/mark-small.svg), and [for dark backgrounds](press/mark-small-dark.svg)",
-      "[Its icon, the mark as a browser tab shows it (SVG)](press/where-landlords-stand-icon.svg), and [as a picture, 512 by 512 pixels (PNG)](press/where-landlords-stand-icon-512.png)",
-      "[Its link card, 1200 by 630 pixels (PNG)](press/where-landlords-stand-card.png)",
+      "[The site’s mark, a front door open on a lit hall (SVG)](use-it/mark.svg), and [for dark backgrounds](use-it/mark-dark.svg)",
+      "[The mark simplified for 16 to 32 pixels (SVG)](use-it/mark-small.svg), and [for dark backgrounds](use-it/mark-small-dark.svg)",
+      "[Its icon, the mark as a browser tab shows it (SVG)](use-it/where-landlords-stand-icon.svg), and [as a picture, 512 by 512 pixels (PNG)](use-it/where-landlords-stand-icon-512.png)",
+      "[Its link card, 1200 by 630 pixels (PNG)](use-it/where-landlords-stand-card.png)",
     ],
-  ]],
-  ["Independence", [
-    "Where Landlords Stand is independent. It is not affiliated with or endorsed by the Regulator of Social Housing, the Housing Ombudsman Service or any landlord.",
   ]],
 ]
 
@@ -290,10 +290,10 @@ stock = "Homes each landlord owns"
 ombudsman = "Housing Ombudsman’s figures"
 
 [not_found]
-# The family glossary's words ("404 page"): its sentence, the site's main links, then the sentence that links to the
-# report form. A link is [words, address from the site's root].
+# The owner's words (5 December 2026: kind, and no joke here on purpose), then the site's main links, then the family
+# glossary's sentence that links to the report form ("404 page"). A link is [words, address from the site's root].
 heading = "Page not found"
-text = "There is no page at this address. It may have been mistyped, or the page may have moved."
+text = "Sorry, there’s no page here."
 links = [
   ["Find a landlord", ""],
   ["Council areas", "areas/"],

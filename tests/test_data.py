@@ -131,13 +131,14 @@ def test_every_page_carries_the_family_binding():
     """The Where They Stand family's binding (docs/DESIGN.md): the endorsement under the name, the footer shelf with
     the charity's line and every sister site, the kit's icons and link card, headings in Source Serif 4, and the
     footer's links in the family's order (kit 2.5.0: the kit's base, column, skip link and footer, and the site's
-    cloth on <body>)."""
+    cloth on <body>; kit 2.8.0: the phase tag beside the name, the footer's new pages and the maker's credit)."""
     from landlords.site import FAMILY
 
     footer = (FAMILY / "footer.html").read_text()
     independence = re.search(r'<p class="wts-foot__notices">([^<]*?) <!-- wts:notices -->', footer)[1]
     labels = re.findall(r'<li><a href="[^"]*">([^<]+)</a></li>', footer)
-    assert labels == ["About", "Methodology", "Corrections", "Accessibility", "Privacy", "Source code"]
+    assert labels == ["About", "Methodology", "Use it", "Corrections", "Privacy", "The small print", "Status",
+                      "Source code"]
     pages = sorted(SITE.rglob("*.html"))
     assert len(pages) > 600
     for path in pages:
@@ -154,7 +155,11 @@ def test_every_page_carries_the_family_binding():
         assert independence in text and "<!-- wts:notices -->" not in text, path
         # the owner's sentence on reuse first, then the licence sentence (docs/DECISIONS.md, 31)
         assert f"{independence} Quote it, share it, use it: just say where it came from. The code is under" in text, path
-        assert '<strong class="wts-phase__tag">Beta</strong> This site is still being improved.' in text, path
+        assert ('<span class="wts-phase-tag__word">Beta</span><span class="wts-visually-hidden">. This site is still '
+                'being improved. Report a problem</span>') in text, path
+        assert "wts-phase\"" not in text and 'class="wts-phase ' not in text, path      # the old strip is gone
+        assert '<p class="wts-foot__maker">Made by <a href="https://wheretheystand.uk/about#rob-mitchell">' in text, path
+        assert "<!-- Hello. You’re reading the source of Where Landlords Stand." in text, path
         found = [text.find(f">{label}</a></li>") for label in labels]
         assert all(i > 0 for i in found) and found == sorted(found), (path, found)
     assert (SITE / "favicon.ico").is_file()
@@ -297,7 +302,8 @@ def test_the_launch_switch(tmp_path):
     assert '"item":"https://example.org/areas/leeds/"' in (live / "areas" / "leeds" / "index.html").read_text()
     data = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>',
                                 (live / "data" / "index.html").read_text())[1])
-    assert data["license"] == "https://example.org/terms/"  # the terms page, which gives each part's licence
+    # the small print's "Reusing our work", which gives each part's licence
+    assert data["license"] == "https://example.org/small-print/#reuse"
     licences = {d["name"]: d.get("license") for d in data["distribution"]}
     assert licences == {"landlords.csv": OGL, "bands.csv": CC_BY, "tenant-satisfaction-measures.csv": OGL,
                         "ombudsman.csv": None, "regulatory-judgements.csv": OGL, "homes-by-area.csv": CC_BY}
@@ -469,9 +475,9 @@ def test_a_hidden_landlord_is_hidden_in_the_real_pages_and_put_back_exactly(tmp_
     assert len(json.loads(before["names.json"])) - len(json.loads(hidden["names.json"])) == gone and abri["n"]
     assert b"362 social landlords" in hidden["index.html"] and b"363 social landlords" in before["index.html"]
     # what an edit cannot reach, and docs/OPERATIONS.md says so: another landlord's page that names it (a merger), and
-    # the press page, which counts it and gives it as the example
+    # "Use it", which counts it and gives it as the example
     still = sorted(name for name, text in hidden.items() if name.endswith(".html") and b"Abri" in text)
-    assert still == ["landlords/abri-group/index.html", "landlords/octavia-housing/index.html", "press/index.html"]
+    assert still == ["landlords/abri-group/index.html", "landlords/octavia-housing/index.html", "use-it/index.html"]
     assert hidden["landlords/octavia-housing/index.html"] == before["landlords/octavia-housing/index.html"]
 
     site.build(s, out)                          # new pages, built while it is hidden: hidden in them the same way

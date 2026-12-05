@@ -238,11 +238,12 @@ def family_parts(names: dict[str, str]) -> dict[str, str]:
     if "/family/" in head:
         raise RuntimeError(f"the kit's head.html names a file the build doesn't copy: {head}")
     parts = {"head": head}
-    for part in ("publisher", "endorsement", "shelf", "footer"):
+    for part in ("publisher", "endorsement", "phase", "shelf", "footer"):
         parts[part] = (FAMILY / f"{part}.html").read_text().strip()
         if "/family/" in parts[part]:
             raise RuntimeError(f"the kit's {part}.html names a file the build doesn't copy")
-    parts["footer"] = re.sub(r'href="/([^"]*)"', lambda m: f'href="{UP}{m[1]}"', parts["footer"])
+    for part in ("phase", "footer"):
+        parts[part] = re.sub(r'href="/([^"]*)"', lambda m: f'href="{UP}{m[1]}"', parts[part])
     if "<!-- wts:notices -->" not in parts["footer"]:
         raise RuntimeError("the kit's footer.html has no place for the site's notices")
     return parts
@@ -279,19 +280,14 @@ def rich(text: str, up: str = "") -> str:
     return re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", link, esc(text))
 
 
-def phase_banner(words: dict, up: str) -> str:
-    """The phase banner under the header band for the phase [site] stage names ("beta"), in the words config/wording.toml
-    gives that phase in [site]: its label (the word before the colon) as a tag, a space, one sentence, then a link to
-    the report form on the corrections page. It is inside the page's banner landmark, drawn by the family kit
-    (wts-phase), its sentence in the site's column. No stage, or one with no words, shows no banner."""
-    stage = _SITE.get("stage") or ""
-    if stage not in ("alpha", "beta") or not words.get(stage):
+def phase_tag(up: str) -> str:
+    """The phase tag beside the site's name (the family kit's phase.html, kit 2.8.0): the word "Beta", linking to the
+    report form on the corrections page, whose words for a screen reader are the family's phase banner ("Beta. This
+    site is still being improved. Report a problem"). Shown while [site] stage in config/settings.toml names a phase;
+    set it to "" to take the tag down."""
+    if not _SITE.get("stage"):
         return ""
-    label, _, rest = words[stage].partition(":")
-    rest = rest.strip()
-    rest = rest[:1].upper() + rest[1:]
-    text = fill_html(rest, report=f'<a href="{up}corrections/#report">{esc(words["phase_report"])}</a>')
-    return f'<div class="wts-phase"><p class="wts-wrap"><strong class="wts-phase__tag">{esc(label)}</strong> {text}</p></div>'
+    return _PARTS.get("phase", "").replace(UP, up)
 
 
 # The site's own mark, the front door swung wide towards you, the hall lit behind it, on a tile of roof slate with a
@@ -367,7 +363,9 @@ def page(title: str, body: str, w: dict, depth: int, description: str = "", scri
     if url and path is not None:
         card = f'<link rel="canonical" href="{esc(url)}/{esc(path)}"><meta property="og:url" content="{esc(url)}/{esc(path)}">' + card
     return f"""<!doctype html>
-<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en-GB"><head><meta charset="utf-8">
+<!-- {esc(hello(w))} -->
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark"><title>{esc(title)}</title><meta name="description" content="{esc(description)}">
 {'<meta name="robots" content="noindex">' if noindex or not live else ""}{card}{json_ld(data) if url else ""}
 {_PARTS.get("head", "").replace(UP, up)}
@@ -377,12 +375,23 @@ def page(title: str, body: str, w: dict, depth: int, description: str = "", scri
 <header><div class="wts-masthead"><div class="wts-wrap wts-masthead__inner"><div class="wts-masthead__brand">
 <a href="{to(up, "")}" class="wts-masthead__mark" tabindex="-1" aria-hidden="true">{MARK}</a>
 <a class="wts-masthead__name" href="{to(up, "")}">{esc(site['name'])}</a>
+{phase_tag(up)}
 {_PARTS.get("endorsement", "")}</div>
-<nav class="wts-nav" aria-label="Main">{nav}</nav></div></div>{phase_banner(site, up)}</header>
+<nav class="wts-nav" aria-label="Main">{nav}</nav></div></div></header>
 <main id="main" class="wts-wrap">{body}</main>
 {footer(w, up)}
 </body></html>
 """
+
+
+def hello(w: dict) -> str:
+    """The note at the top of every page's source ([site] hello in config/wording.toml), safe inside an HTML comment."""
+    return w["site"]["hello"].format(source=w["site"]["source"]).replace("--", "-")
+
+
+def humans_txt(w: dict) -> str:
+    """/humans.txt ([site] humans in config/wording.toml): who makes the site, and what it's made from."""
+    return "\n".join(line.format(source=w["site"]["source"]) for line in w["site"]["humans"]) + "\n"
 
 
 def json_ld(data: list[dict] | None) -> str:
@@ -523,7 +532,7 @@ def profile_html(p: dict, w: dict, area_slugs: dict[str, str] | None = None,
                    + "</p>")
 
     # The card
-    card = [f'<section class="card" aria-labelledby="card"><h2 id="card">{esc(w["card"]["heading"])}</h2>']
+    card = [f'<section class="card wts-panel" aria-labelledby="card"><h2 id="card">{esc(w["card"]["heading"])}</h2>']
     card.append(f'<p class="warn">{esc(w["card"]["refusal"])}</p>')
     if p["homes"]:
         card.append(f'<section class="homes"><p>{fill(w["card"]["homes"], homes=f"{p["homes"]["homes"]:,.0f}")} '

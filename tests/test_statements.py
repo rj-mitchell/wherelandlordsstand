@@ -672,7 +672,7 @@ def test_the_named_page(settings, client):
 def test_the_named_page_is_linked_from_corrections_about_and_pages_that_name_landlords(settings, monkeypatch,
                                                                                          tmp_path):
     """The family glossary: "If you're named" is linked from the Corrections and About pages and beside anything that
-    names a landlord, and not from the footer (the kit's), whose six links end with Corrections' neighbours."""
+    names a landlord, and not from the footer (the kit's), whose links (kit 2.8.0) end with Corrections' neighbours."""
     from landlords import site
     from landlords.site import page
 
@@ -687,7 +687,7 @@ def test_the_named_page_is_linked_from_corrections_about_and_pages_that_name_lan
     footer = page("T", "", W, depth=1).split("<footer>")[1]
     assert "named/" not in footer
     assert re.findall(r'<li><a href="[^"]+">([^<]+)</a></li>', footer.split('<div class="wts-foot">')[1]) == [
-        "About", "Methodology", "Corrections", "Accessibility", "Privacy", "Source code"]
+        "About", "Methodology", "Use it", "Corrections", "Privacy", "The small print", "Status", "Source code"]
 
 
 # The list of what has been put right, on the corrections page (src/landlords/corrections.py)
@@ -703,7 +703,8 @@ def test_a_public_note_on_a_closed_report_joins_the_list_of_fixes_at_once(client
     (site / "corrections").mkdir()
     built = corrections_html(W)
     (site / "corrections" / "index.html").write_text(built)
-    assert '<h2 id="log">Corrections log</h2><p>None so far.</p></main>' in built
+    assert ('<h2 id="log">Corrections log</h2><p>Nothing yet. When we put something right, it’s listed here with the '
+            "date.</p></main>") in built
     client.post("/api/corrections", json={"kind": "wrong", "page": "Canary Road, tel 01632 960000",
                                           "message": "The grade for Canary Housing is wrong",
                                           "email": "canary@example.org"})
@@ -725,7 +726,8 @@ def test_a_public_note_on_a_closed_report_joins_the_list_of_fixes_at_once(client
     for typed in ("Canary", "01632", "canary@example.org", "fixed the alias", "loaded word"):
         assert typed not in page, typed                                        # never what a reporter typed, nor
     assert page.replace(page[page.index('<h2 id="log">'):page.index("</main>")],   # the owner's private note
-                        '<h2 id="log">Corrections log</h2><p>None so far.</p>') == built   # nothing else moved
+                        '<h2 id="log">Corrections log</h2><p>Nothing yet. When we put something right, it’s listed '
+                        "here with the date.</p>") == built   # nothing else moved
     # a report with no kind (an older form), and the rows kept by hand beside them, newest first
     assert CliRunner().invoke(app, ["reports", "close", "3", "--outcome", "resolved", "--public-note",
                                     "A band was a year out of date."]).exit_code == 0

@@ -8,18 +8,33 @@ tagline = "What social landlords in England are like, from what the regulator an
 # The home page's title, in search results and browser tabs (the family glossary's "Home page title"). Every other
 # page's title ends " | {name}", whatever its length (site.titled; docs/DECISIONS.md, 28).
 home_title = "Where Landlords Stand: social landlords in England compared"
-# The phase banner under the header, for the phase [site] stage names (config/settings.toml), in the family's words, as
-# on Where MPs Stand (docs/DECISIONS.md, 31): the tag (the word before the colon), a space, the sentence for the
-# phase, then {report}, a link to the report form on the corrections page with phase_report as its words.
-beta = "Beta: This site is still being improved. {report}"
-phase_report = "Report a problem"
+# The phase tag beside the site's name is the family kit's (src/landlords/family/phase.html, kit 2.8.0): "Beta",
+# linking to the report form, shown while [site] stage in config/settings.toml names a phase (docs/DECISIONS.md, 32).
+# Where the code is, for the note at the top of every page's source and for /humans.txt (the owner, 5 December 2026)
+source = "https://github.com/rj-mitchell/wherelandlordsstand"
+# A note for anyone who reads a page's source, at the top of every page, as an HTML comment ({source} is filled in)
+hello = "Hello. You’re reading the source of Where Landlords Stand. All of it is at {source} (AGPL-3.0). Made by Rob Mitchell: https://wheretheystand.uk/about#rob-mitchell. Found a bug, or want to help? admin@wheretheystand.uk"
+# /humans.txt, line by line ({source} is filled in)
+humans = [
+  "/* TEAM */",
+  "Maker: Rob Mitchell",
+  "LinkedIn: https://www.linkedin.com/in/rj-mitchell",
+  "Contact: admin@wheretheystand.uk",
+  "",
+  "/* SITE */",
+  "Part of Where They Stand: https://wheretheystand.uk",
+  "Typefaces: Source Serif 4 and Source Sans 3",
+  "Data: the Regulator of Social Housing and the Housing Ombudsman",
+  "Source code: {source}",
+]
 
 [footer]
-# The footer is the family kit's (src/landlords/family/shelf.html, then footer.html): the shelf, then the six links
-# in the family glossary's order (About, Methodology, Corrections, Accessibility, Privacy, Source code, from the
-# charity's projects.json) in a <nav> named "About this site", then the short form of the independence line. Terms,
-# Data, Press, Status, "If you're named" and the contact address are linked from the About page. The full
-# independence line is on the about and terms pages (config/pages.toml).
+# The footer is the family kit's (src/landlords/family/shelf.html, then footer.html; kit 2.8.0): the shelf, then the
+# links in the family glossary's order (About, Methodology, Use it, Corrections, Privacy, The small print, Status,
+# Source code, from the charity's projects.json) in a <nav> named "About this site", the short form of the
+# independence line with the notices below after it, and last "Made by Rob Mitchell". Data, "If you're named" and the
+# contact address are linked from the About page. The full independence line is on the About page and in the small
+# print (config/pages.toml).
 # While measurement is on ([ads] in config/settings.toml), a line of its own after the notices, which opens the
 # family kit's banner again (docs/DECISIONS.md, 20)
 measure_choices = "Measurement choices"
@@ -159,7 +174,7 @@ intro = "Each figure on this page is taken unchanged from one of these published
 
 [search]
 heading = "Find a landlord"
-intro = "Look up a social landlord named on a home you could bid for, and see what the Regulator of Social Housing and the Housing Ombudsman publish about it."
+intro = "Look up the landlord named on a home you could bid for, and see what the Regulator of Social Housing and the Housing Ombudsman have published about it."
 label = "Landlord’s name"
 placeholder = "For example, Clarion or Leeds City Council"
 hint = "We cover social landlords in England with 1,000 or more homes. You can use the name on the advert, a short name or an old name."
@@ -167,6 +182,9 @@ hint = "We cover social landlords in England with 1,000 or more homes. You can u
 personal = "Please don’t type personal details, such as your own name or address."
 noscript = "Search needs JavaScript. Without it, use the list of all landlords below."
 none = "We couldn’t find that name. We cover social landlords in England with 1,000 or more homes. If the advert shows only a logo, try the list of council areas."
+# After "none", once the server has kept the words searched for (search.js; [privacy], "Searches": kept 90 days, and
+# the names most searched for are in the owner's weekly email)
+noted = "We’ve noted the name, so we can add it if it’s one we should cover."
 # Only for a landlord the regulator's figures show to have fewer than 1,000 homes (site_pages.search_facts)
 small = "{name} is a registered social landlord with fewer than 1,000 homes. We don’t cover landlords that small, because they don’t have to publish the same figures."
 # A registered landlord with no page, no group we cover and no figure that shows its size: nothing is said about its size
@@ -176,6 +194,16 @@ unlisted_areas = "You can still see the landlords we cover in the council area w
 # A company in the group of a landlord we cover, from the regulator's group structure; {group} links to its page
 part = "{name} is part of {group}."
 group = "{name} is in the same group of companies as {group}."
+# Beside the search box (the family kit's wts-live strip, kit 2.8.0): how new the figures are, from what the build
+# read (status.snapshot), with the day the pages were made and a link to the Status page. Each item is [the set of
+# files in config/sources.toml, its name here, what is shown]; {period} is the newest year read in, as "2025/26".
+live_label = "Latest figures"
+live_items = [
+  ["tsm", "Tenants’ survey", "{period}, from the Regulator of Social Housing"],
+  ["ombudsman", "Complaints", "{period}, from the Housing Ombudsman"],
+]
+live_made = "We look for new figures every week. These pages were made on {date}."
+live_more = "How up to date the site is"
 areas_link = "Find landlords by council area"
 areas_note = "Use this if the advert shows only a logo, or no landlord’s name."
 # Read out by screen readers half a second after typing stops (search.js), in place of the whole list of results
@@ -275,7 +303,7 @@ attribution = [
   "Use these files, share them and build on them: just say where each figure came from, as below.",
   "Tenant Satisfaction Measures, regulatory judgements and stock figures: Regulator of Social Housing. Contains public sector information licensed under the Open Government Licence v3.0.",
   "Complaints figures: © Housing Ombudsman Service. We are confirming the Ombudsman’s terms for reuse.",
-  "Bands, peer groups and homes by area are worked out by Where Landlords Stand from the published figures, as set out on the Methodology page. They are licensed under CC BY 4.0: credit Where Landlords Stand and link to the site (see the terms page).",
+  "Bands, peer groups and homes by area are worked out by Where Landlords Stand from the published figures, as set out on the Methodology page. They are licensed under CC BY 4.0: credit Where Landlords Stand and link to the site (see the small print).",
 ]
 
 [downloads.files]
@@ -297,7 +325,7 @@ text = "This page is hidden while a concern about it is decided."
 heading = "Corrections"
 description = "Report a mistake or something unfair on Where Landlords Stand, and see the corrections log."
 intro = [
-  "If something on this site is wrong or unfair, tell us and we will put it right. This covers everything we say about a landlord: its figures, the grade as we show it, its bands among similar landlords, which landlords we compare it with, how we match its names and group its companies, what we say when landlords merge, and the homes we list in each council area. What we fixed is listed in the corrections log below.",
+  "If something on this site is wrong or unfair, tell us and we’ll put it right. This covers everything we say about a landlord: its figures, the grade as we show it, its bands among similar landlords, which landlords we compare it with, how we match its names and group its companies, what we say when landlords merge, and the homes we list in each council area. What we fixed is listed in the corrections log below.",
   "We never change a publisher’s figures. If you think a figure from the regulator or the Ombudsman is wrong, tell them too: we show what they publish.",
 ]
 times = "We reply within 5 working days, and decide within 20 working days."
@@ -305,6 +333,9 @@ times_note = "We can only reply if you give your email. A fix goes on the site w
 # {named} becomes a link to the "If you're named" page, with named_link as its words (the family glossary)
 named = "If you speak for a landlord this site names, {named} explains how to put something right, or how to add a statement in your own words."
 named_link = "If you’re named on this site"
+# The first words of the report form, where the phase tag in the header leads: the family glossary's "Phase banner"
+# has the form's introduction start with the sentence a screen reader hears in the tag
+form_intro = "This site is still being improved. If something here is wrong, unfair or hard to use, please tell us."
 kind = "What is wrong?"
 # The report form's options: [value, label, hint]. The values are kept in the reports table; ?kind= in a link to the
 # page picks one (src/landlords/api.py, KINDS). The first is chosen unless a link says otherwise. The legend, the
@@ -328,9 +359,11 @@ email_hint = "Only if you want a reply. We delete it when we close your report."
 honeypot = "Leave this empty"
 send = "Send report"
 log_heading = "Corrections log"
-log_empty = "None so far."
+log_empty = "Nothing yet. When we put something right, it’s listed here with the date."
 thanks_heading = "Report sent"
-thanks = "Thank you. We have your report."
+# The second sentence is true because every report is kept for the owner, who is told of those waiting in each weekly
+# email and reads them with `landlords reports list` (docs/OPERATIONS.md) (the owner's words, 5 December 2026)
+thanks = "Thank you. We have your report. Every report is read by a person, and spotting mistakes is how the record stays right."
 
 [privacy]
 # The privacy page, on the family glossary's skeleton ("The privacy page"): the heading, the first sentence, "Last

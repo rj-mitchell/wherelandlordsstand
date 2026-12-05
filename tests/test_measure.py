@@ -125,8 +125,8 @@ def test_on_every_page_loads_measure_js_with_the_tag_and_the_footer_has_measurem
         assert re.search(r'Housing Ombudsman Service\.</p>\s*<p class="wts-foot__notices"><a href="'
                          + re.escape(up) + r'privacy/#measurement" data-wts-measure-open>Measurement choices</a></p>',
                          html.split("<footer>")[1])
-        # still six footer links, in the family's order: "Measurement choices" is a line of its own
-        assert len(re.findall(r'<li><a href="[^"]*">[^<]*</a></li>', html.split('<ul class="wts-foot__links">')[1].split("</ul>")[0])) == 6
+        # still the kit's eight footer links (kit 2.8.0), in the family's order: "Measurement choices" is a line of its own
+        assert len(re.findall(r'<li><a href="[^"]*">[^<]*</a></li>', html.split('<ul class="wts-foot__links">')[1].split("</ul>")[0])) == 8
         assert "googletagmanager" not in html     # only measure.js loads it, and only after Accept
 
 

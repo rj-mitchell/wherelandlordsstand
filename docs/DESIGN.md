@@ -87,7 +87,7 @@ Colours come from the kit's tokens (`--wts-*` in `family.css`), with a few of th
 | Token | Use | Light | Dark |
 |---|---|---|---|
 | `--page` (kit `--wts-paper-light`) | the page | `#FFFFFF` | `#111517` |
-| `--panel` (kit `--wts-paper`) | panels, the alpha banner, the card, notes, the footer | `#F2F4F4` | `#1A2023` |
+| `--panel` (kit `--wts-paper`) | panels, the phase banner, the card, notes, the footer | `#F2F4F4` | `#1A2023` |
 | `--ink`, `--muted` | text, and hints and source lines | `#1C2427`, `#4F5A5E` | `#E6EAEA`, `#A9B4B7` |
 | `--cloth` (kit `--wts-cloth-landlords`) | the header band, buttons, selected radio buttons | `#40484D` | `#5B666D` |
 | `--link` (kit `--wts-link`, from `wts-cloth--landlords`) | links, the focus ring, filled buttons | `#40484D` | `#B3BEC5` |
@@ -108,10 +108,11 @@ the kit's scale (h1 32px to 44px, h2 24px to 30px).
   On a phone the menu is one line under the name, all four links in view at 360px and wider; on a narrower screen
   it wraps to a second line and never runs off the edge. It needs no script. Methodology and About are in the
   footer, not the menu (docs/DECISIONS.md, 21).
-- The alpha banner sits under the band while `[site] stage` is "alpha": the kit's grey strip with an "Alpha" tag,
-  the family glossary's sentence and the link "Report a problem" to the report form (`[site] alpha` in
-  `config/wording.toml`; docs/DECISIONS.md, 22).
-- The home page puts the search beside a panel, then lists every landlord from A to Z in columns, each letter in a
+- The beta banner sits under the band while `[site] stage` is "beta": the kit's grey strip with a "Beta" tag, the
+  sentence "This site is still being improved." and the link "Report a problem" to the report form, as on Where MPs
+  Stand (`[site] beta` in `config/wording.toml`; docs/DECISIONS.md, 31).
+- The home page puts the search beside a panel, then a line of links to a few well-known landlords to try ("Or try
+  one: …"), then lists every landlord from A to Z in columns, each letter in a
   narrow column of its own beside its landlords, as in an index, with a row of links to each letter above the list.
   The list of council areas is set out the same way, and has two columns even on a phone, as their names are short.
 - Each of those two lists has a filter between its count and its row of letters (`filter.js`; docs/DECISIONS.md,

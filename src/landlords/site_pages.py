@@ -13,7 +13,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from landlords.config import Settings, load_toml
-from landlords.register import normalise, slugify, tidy_name
+from landlords.register import landlord_name, normalise, slugify, tidy_name
 from landlords.score import rules
 from landlords.sisters import council_url, councils_covered
 from landlords.site import (
@@ -70,7 +70,8 @@ def names_json(profiles: list[dict], reg: dict, aliases: list[dict], w: dict, pa
             in_group[reg[lid]["group_id"]].add(lid)
     for lid in rest:
         r = reg[lid]
-        e = {"n": tidy_name(r["legal_name"]), "k": sorted({normalise(n) for n in (r["legal_name"], *by_id[lid])} - {""})}
+        shown = landlord_name(r["legal_name"])
+        e = {"n": shown, "k": sorted({normalise(n) for n in (shown, r["legal_name"], *by_id[lid])} - {""})}
         pid, how = owners[lid][0], "part"
         mates = in_group.get(r.get("group_id") or lid, set())      # a group's top parent has no group_id of its own
         if not pid and len(mates) == 1:
@@ -98,12 +99,18 @@ def search_facts(settings: Settings) -> tuple[dict[str, str], set[str]]:
     return parents, small
 
 
+def filed_as(name: str) -> str:
+    """The words a name is filed under in an A to Z: without a leading "The", or "Royal Borough of", so the Royal
+    Borough of Greenwich is under G with the other London boroughs (docs/DECISIONS.md, 31)."""
+    return re.sub(r"^(the|royal borough of) ", "", name.lower())
+
+
 def by_letter(items: list, name) -> dict[str, list]:
-    """Items under the first letter of their name (``name(item)``), leaving out a leading "The", in A to Z order
-    (apostrophes ignored, so "King’s Lynn" comes before "Kingston")."""
+    """Items under the first letter of their name (``name(item)``), leaving out a leading "The" or "Royal Borough
+    of", in A to Z order (apostrophes ignored, so "King’s Lynn" comes before "Kingston")."""
     out: dict[str, list] = {}
-    for x in sorted(items, key=lambda x: re.sub(r"['’]", "", name(x).lower().removeprefix("the "))):
-        letter = name(x).lower().removeprefix("the ")[:1].upper()
+    for x in sorted(items, key=lambda x: re.sub(r"['’]", "", filed_as(name(x)))):
+        letter = filed_as(name(x))[:1].upper()
         out.setdefault(letter if letter.isalpha() else "#", []).append(x)
     return out
 
@@ -134,6 +141,15 @@ def type_filter(profiles: list[dict], w: dict) -> str:
             '<p id="type-status" class="wts-hint filter-status" role="status" aria-live="polite"></p>')
 
 
+def examples_html(profiles: list[dict], s: dict) -> str:
+    """A line of links to a few well-known landlords, above the list of all landlords, so a visitor with no advert to
+    hand can see a landlord's page in one click ([search] example_landlords). Plain links: it needs no script."""
+    slugs = {p["slug"] for p in profiles}
+    links = [f'<a href="landlords/{esc(slug)}/">{esc(label)}</a>' for label, slug in s["example_landlords"]
+             if slug in slugs]
+    return f'<p class="examples">{esc(s["examples"])} {", ".join(links)}</p>' if links else ""
+
+
 def index_html(profiles: list[dict], w: dict) -> str:
     s = w["search"]
     letters = by_letter(profiles, lambda p: p["name"])
@@ -151,6 +167,7 @@ def index_html(profiles: list[dict], w: dict) -> str:
              f'<noscript><p>{esc(s["noscript"])}</p></noscript></div>',
              f'<div class="wts-panel lead-side"><p><a href="areas/">{esc(s["areas_link"])}</a></p>'
              f'<p>{esc(s["areas_note"])}</p><p>{esc(w["card"]["refusal"])}</p></div></div>',
+             examples_html(profiles, s),
              f"<h2>{esc(s['all'])}</h2><p>{fill(s['count'], count=len(profiles))}</p>",
              type_filter(profiles, w), letters_nav(letters, s["letters"]) if letters else ""]
     for letter, ps in letters.items():
@@ -645,6 +662,7 @@ def text_page(settings: Settings, w: dict, key: str, extra: dict | None = None) 
     parts = [f"<h1>{esc(t['heading'])}</h1>"]
     if t.get("short"):
         parts.append(f'<p class="wts-lede">{esc(t["short"])}</p>')
+    parts += [para(x) for x in t.get("intro", [])]
     if t.get("updated"):
         parts.append(f'<p class="hint">Last updated {esc(nice_date(t["updated"]))}.</p>')
     for heading, paras in t["sections"]:

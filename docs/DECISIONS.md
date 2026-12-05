@@ -76,7 +76,7 @@ Our own work (the text we write, the bands, peer groups, homes by council area a
 as on Where MPs Stand. Publishers' figures stay under their own terms. The name and mark are not covered (owner,
 3 November 2026).
 
-## 12. Public alpha
+## 12. Public alpha, then beta
 
 The site is public at wherelandlordsstand.com, in alpha, and says so with a banner on every page (owner,
 6 November 2026). New pages from the weekly update go live only when the owner approves them by email. Beta needs
@@ -84,10 +84,15 @@ three gates: a review of the method, testing with applicants and an adviser's si
 (docs/BETA.md). The launch switch (`[site] launched`) only lets search engines in, and was turned on in November 2026
 (docs/DEPLOY.md, "The launch switch").
 
-## 13. The alpha banner's wording
+The owner moved the site to beta on 5 December 2026, with every Where They Stand site, without waiting for the three
+gates (the owner, 5 December 2026; 31). The gates are still to be done, as a to-do list in docs/BETA.md. The approval
+of new pages by email is unchanged.
+
+## 13. The phase banner's wording
 
 The banner follows the family's shape: one sentence, then a link to the report form (17 November 2026, with family
-kit 2.0).
+kit 2.0). Since 5 December 2026 it is the beta banner, in Where MPs Stand's words: the tag "Beta", a space, "This
+site is still being improved." and the link "Report a problem" (the owner, 5 December 2026; 31).
 
 ## 14. The mark
 
@@ -223,7 +228,7 @@ the glossary disagree, the site changes. Here:
   how long as they were, "Your rights" (a copy, correction, deletion, objection) and a link to the Information
   Commissioner's Office. The page for when measurement is on (20) has the same sections in the same order.
 - The alpha banner is the tag, a space, "This site is new and still being tested." and the link "Report a problem",
-  which goes to the report form (`corrections/#report`). The clause about checking a figure against its source left
+  which goes to the report form (`corrections/#report`). (Beta since 5 December 2026, in Where MPs Stand's words: 31.) The clause about checking a figure against its source left
   the banner; the terms still say it.
 - The report form: the legend "What is wrong?", the choices "An error", "An unfair description", "Remove a private
   person's details" and "Something else", the button "Send report", and the thank-you "Thank you. We have your
@@ -235,7 +240,8 @@ the glossary disagree, the site changes. Here:
   within 20 working days.", where it said 10 working days); "Running the site" on About and the terms' first
   paragraph say that the charity will run the site once it is registered; the page not found has the glossary's
   sentences, the site's three main links and a link to the report form; the footer's licence sentence comes first
-  ("The code is under AGPL-3.0 and our own work under CC BY 4.0."); the status page is "Status".
+  ("The code is under AGPL-3.0 and our own work under CC BY 4.0."; since 31 the owner's sentence on reuse comes before
+  it); the status page is "Status".
 - The charity's corrections page moved on 1 December 2026 to https://wheretheystand.uk/corrections (the old address,
   /right-of-reply, redirects there). "Unfair descriptions" on "If you're named" now links to it, with link text that
   says where it goes ("Where They Stand's corrections page", which summarises the impartiality policy) in place of a
@@ -466,3 +472,69 @@ had two (`fonts.css` and `family.css`); the build copies it into `assets/` with 
 as it did `fonts.css`. And it gives each font stand-ins sized to it, so a page keeps its lines when the fonts arrive
 instead of rewrapping and moving. The approval page uses `kit.css` too, or a live build's older two files until the
 next build. CI's kit job names 2.7.0.
+
+## 31. Beta, examples to try, councils' names and reuse (the owner, 5 December 2026)
+
+The owner's decisions:
+
+1. Beta, not alpha. Every Where They Stand site goes to beta now, with the same banner, without waiting for the
+   three gates in docs/BETA.md. The phase banner is what Where MPs Stand shows: the tag "Beta", a space, "This site is
+   still being improved." and the link "Report a problem", to the report form as before. Every mention of alpha (the
+   banner, the Press page, the Methodology page, the settings and docs) now says beta. This replaces the alpha in 12
+   and 13. The rule that new pages from the weekly update go live only once the owner approves them by email is
+   separate, and unchanged.
+2. Examples above the list. The home page has one line above "All landlords" linking a few well-known landlords, so
+   a visitor without an advert to hand can see a landlord's page in one click. It works without JavaScript.
+3. London boroughs' names. Tenants know a London borough by the name on its letters and adverts, almost always
+   "<Borough> Council". Every London borough is shown as "<Borough> Council", filed under its borough's letter;
+   Westminster as "Westminster City Council"; the City of London Corporation keeps its name. Display only, as in 28:
+   matching and addresses are unchanged, the old names still find the landlord in search, and the landlord's page
+   gives the name it is registered under. Other councils with "Council" twice are fixed too.
+4. Make it obvious that people can use and quote the site: "that's the point of the site". The footer's licence
+   paragraph opens "Quote it, share it, use it: just say where it came from.", before "The code is under …". The Press
+   page opens, right after its heading, with "Use it. Quote it, cite it, screenshot it and share it, in print, on air
+   or online, commercial or not. That's what it's for. Just say where it came from: credit Where Landlords Stand and
+   link to the page." Anywhere else the site talks about reuse, it leads with the permission.
+
+How they were carried out. These are the implementer's choices, not the owner's:
+
+- The banner: `[site] stage` in `config/settings.toml` is "beta", and the banner's words are `[site] beta` in
+  `config/wording.toml` (`site.phase_banner` shows the words for whichever phase `stage` names, and nothing when it
+  is empty). The comments that said new pages wait for approval because the site is "in alpha" now give decision 12
+  as the reason; the rule itself did not change. `tests/test_parity.py` names the phase as the second intended
+  difference from the settings recorded on 13 November 2026.
+- The examples: "Or try one: Clarion, Peabody, Places for People, Leeds City Council" (`[search] examples` and
+  `example_landlords`), two of the largest housing associations, a national one, and a large council whose page has
+  every part of the card (a grade, bands that are not the bottom quarter, and the Ombudsman's figures). Birmingham
+  City Council was considered, but it has no grade from the regulator yet, so its card is the least complete of the
+  large councils. Each is a plain link with the short name people use; one whose page is hidden is left out.
+- Names: `landlord_name` in `src/landlords/register.py`, used for a landlord's own name wherever a page shows it
+  (its page, the A to Z, search, the compare page, the downloads' `name` column, group and successor names). It is
+  `tidy_name`, then "London Borough of X", "London Borough of X Council" and "X London Borough Council" as "X
+  Council"; "City of Westminster Council" as "Westminster City Council"; and "Royal Borough of Kingston upon Thames"
+  as "Kingston Council", the name its own news uses. The Royal Boroughs of Greenwich and of Kensington and Chelsea
+  call themselves that on their own sites ("Royal Borough of Kensington and Chelsea" in its title and footer; "Royal
+  Borough of Greenwich", branded "Royal Greenwich", on its letters and pages), so they keep those names, and the A to
+  Z files them under G and K by leaving out a leading "Royal Borough of", as it leaves out "The". Other names
+  (aliases) and areas' names are as `tidy_name` leaves them, and an alias the same as the page's name is not given
+  again as "also known as".
+- No other council in the register had "Council" twice. Two had the hyphens of their own names missing, and are
+  shown with them, as their areas already were: "Southend-on-Sea City Council" and "Stoke-on-Trent City Council"
+  (`tidy_name`). "City of Doncaster Council", "City of Lincoln Council", "City of Wolverhampton Council" and "City of
+  York Council" are those councils' own names, and stay under C.
+- A landlord's page gives its registered name under its heading, after its type ("Council; registered as London
+  Borough of Camden Council."; `[profile] registered_as`), where the name shown is not the registered name less
+  "Limited" and the like. That is 26 pages: Westminster, Kingston, the 23 other London boroughs renamed by the rule,
+  and Teign Housing (registered as Teign Homes).
+- Search: each landlord's entry still holds its registered name and every alias, so "London Borough of Camden"
+  finds Camden Council; a registered council without a page (Bexley, Bromley, Merton, Richmond upon Thames) is shown
+  and found by the same rule.
+- Reuse: the Press page's lede is the owner's paragraph; its old lede ("For journalists: …") follows it as an
+  ordinary paragraph. Checked against the licences: our own work is CC BY 4.0, which allows any use, commercial
+  included, with credit (and, strictly, a link to the licence and a note of changes, which the terms page asks for);
+  the regulator's figures are under the Open Government Licence v3.0, which also allows commercial use with an
+  acknowledgement of the source. The Housing Ombudsman's figures are © Housing Ombudsman Service and its terms for
+  reuse are still being confirmed (9), so the Press page's "Citing a landlord's page", the terms and the data page
+  still say so, after the permission. The terms' "Reusing our work" now opens with what you may do, then the licence;
+  the Press page's citing section and the data page's "Using this data" open with the permission too. The terms say
+  "Last updated 5 December 2026".

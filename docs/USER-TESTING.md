@@ -1,6 +1,6 @@
 # Testing with applicants
 
-The plan for testing the site with people who bid for social homes, one of the gates to beta (docs/BETA.md). It
+The plan for testing the site with people who bid for social homes, still to be done (docs/BETA.md). It
 needs people, so the owner runs it, ideally with an advice service or a housing association's tenant panel.
 
 ## Participants

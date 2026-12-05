@@ -16,10 +16,10 @@ Ombudsman Service or any landlord.
 
 ## Status
 
-Public alpha: open to everyone and to search engines, and working, but still being tested (November 2026). New
-pages from the weekly update go live only once the owner has approved them by email. Beta needs three things: a
-review of the method by a housing-data reviewer, testing with people who bid for social homes, and an adviser's
-sign-off of the wording. [docs/BETA.md](docs/BETA.md) tracks them and the other open items.
+Beta: open to everyone and to search engines, working, and still being improved (since 5 December 2026; it was a
+public alpha from November 2026). New pages from the weekly update go live only once the owner has approved them by
+email. Still to do: a review of the method by a housing-data reviewer, testing with people who bid for social homes,
+and an adviser's sign-off of the wording. [docs/BETA.md](docs/BETA.md) tracks them and the other open items.
 
 Known limitations:
 
@@ -87,7 +87,7 @@ come from the Where They Stand family kit, copied into `src/landlords/family/`.
   database
 - [docs/DEPLOY.md](docs/DEPLOY.md): setting up and running the site on the server
 - [docs/DECISIONS.md](docs/DECISIONS.md): the product decisions
-- [docs/BETA.md](docs/BETA.md): the gates to beta and the other open items
+- [docs/BETA.md](docs/BETA.md): what is still to do, and the other open items
 - [docs/USER-TESTING.md](docs/USER-TESTING.md): the plan for testing with people who bid for social homes
 
 ## Running it locally
@@ -139,5 +139,5 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). To report a mistake on the site, use its
 
 ## Licence
 
-The code is licensed under the AGPL-3.0 ([LICENSE](LICENSE)). The site's own text and work (the bands, peer
+Quote it, share it, use it: just say where it came from. The code is licensed under the AGPL-3.0 ([LICENSE](LICENSE)). The site's own text and work (the bands, peer
 groups, homes by council area and the method) are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Data stays under each publisher's terms. The name and mark are not covered by either licence.

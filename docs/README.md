@@ -10,7 +10,7 @@ An index of Where Landlords Stand's documents. The [README](../README.md) gives 
 | [OPERATIONS.md](OPERATIONS.md) | Fetching, loading, matching names, building and publishing pages; readers' reports, statements and hiding a page; the state database and the way back from wts-core | The maintainer |
 | [DEPLOY.md](DEPLOY.md) | Setting up and running the site on the charity's shared server: the launch switch, the routine, new code and backups | The maintainer |
 | [DECISIONS.md](DECISIONS.md) | The product decisions, numbered, with who made each and when | Everyone |
-| [BETA.md](BETA.md) | The gates to beta and the other open items | The owner and the maintainer |
+| [BETA.md](BETA.md) | What is still to do, and the other open items | The owner and the maintainer |
 | [USER-TESTING.md](USER-TESTING.md) | The plan for testing the site with people who bid for social homes | Whoever runs the testing |
 
 Contributing, with the checks to run before a pull request, is in [CONTRIBUTING.md](../CONTRIBUTING.md).

@@ -15,7 +15,7 @@ from datetime import date
 
 from landlords.config import Settings
 from landlords.load.common import read_table
-from landlords.register import aliases, landlords, tidy_name
+from landlords.register import aliases, landlord_name, landlords, normalise, tidy_name
 from landlords.score import rules
 from landlords.sisters import council_url
 
@@ -75,7 +75,7 @@ def grade_for(data: Data, lid: str) -> dict:
             g = max(consumer, key=lambda x: x["grade_date"] or date.min)
             out = {"grade": g["grade"], "date": g["grade_date"], "change": g["change"],
                    "publication": g["publication_type"], "source": g["source_file"],
-                   "by": who, "by_name": tidy_name(data.reg.get(who, {}).get("display_name") or g["name_published"])}
+                   "by": who, "by_name": landlord_name(data.reg.get(who, {}).get("display_name") or g["name_published"])}
             break
     own = data.index["grades"][lid]
     under = [g for g in own if g["table"] == "under-review"]
@@ -228,21 +228,32 @@ def reporting_for(data: Data, lid: str) -> dict | None:
         return None
     other = data.reg.get(row["reported_by"] or "", {})
     return {"reason": row["reason"], "from_period": row["from_period"],
-            "other": {"name": tidy_name(other.get("display_name") or other.get("legal_name")), "slug": other.get("slug")}
+            "other": {"name": landlord_name(other.get("display_name") or other.get("legal_name")), "slug": other.get("slug")}
             if other else None}
+
+
+def registered_as(name: str, legal_name: str) -> str:
+    """The landlord's registered name, tidied, where the name its page shows is not that name less "Limited" and the
+    like ("London Borough of Camden Council" for Camden Council); otherwise ""."""
+    legal = tidy_name(legal_name)
+    return legal if normalise(legal) != normalise(name) else ""
 
 
 def build_profile(data: Data, lid: str) -> dict:
     reg = data.reg[lid]
     al = data.aliases.get(lid, [])
     successor = data.reg.get(reg.get("successor_id") or "", {})
+    name = landlord_name(reg["display_name"] or reg["legal_name"])
     p = {
-        "id": lid, "name": tidy_name(reg["display_name"] or reg["legal_name"]), "legal_name": reg["legal_name"],
+        "id": lid, "name": name, "legal_name": reg["legal_name"],
+        # the name it is registered under, where the page shows another (docs/DECISIONS.md, 31)
+        "registered_as": registered_as(name, reg["legal_name"]),
         "slug": reg["slug"], "type": reg["type"], "status": reg["status"],
-        "successor": {"name": tidy_name(successor.get("display_name") or successor.get("legal_name")),
+        "successor": {"name": landlord_name(successor.get("display_name") or successor.get("legal_name")),
                       "slug": successor.get("slug"), "date": reg.get("successor_date")} if successor else None,
         # not a name with a `valid_to`, such as a body that no longer manages the council's homes: search still finds it
-        "also_known_as": sorted({tidy_name(a["alias"]) for a in al if a["kind"] in ALSO_KNOWN and not a.get("valid_to")}),
+        "also_known_as": sorted({tidy_name(a["alias"]) for a in al if a["kind"] in ALSO_KNOWN and not a.get("valid_to")}
+                                - {name}),
         "formerly": sorted({tidy_name(a["alias"]) for a in al if a["kind"] == "former"})[:6],
         "homes": homes_for(data, lid), "grade": grade_for(data, lid), "bands": bands_for(data, lid),
         "survey_note": survey_note(data, lid), "safety": safety_for(data, lid),

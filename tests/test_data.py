@@ -83,7 +83,7 @@ def test_search_never_calls_a_large_landlord_or_a_covered_groups_company_small()
     import json
 
     from landlords.load.common import read_table
-    from landlords.register import landlords, normalise, tidy_name
+    from landlords.register import landlord_name, landlords, normalise
 
     names = json.loads((SITE / "names.json").read_text())
     by_name = {e["n"]: e for e in names if e.get("g") or not e.get("s")}     # the landlords without a page
@@ -91,7 +91,7 @@ def test_search_never_calls_a_large_landlord_or_a_covered_groups_company_small()
     owner = {o["landlord_id"]: o["profile_id"] for o in read_table(settings, "owners")}
     reg = {lid: r for lid, r in landlords().items() if r["status"] == "active" and r["profiled"] != "yes"}
     for lid, r in reg.items():
-        e = by_name[tidy_name(r["legal_name"])]
+        e = by_name[landlord_name(r["legal_name"])]
         if owner.get(lid):
             assert "z" not in e and e["r"] == "part" and e["s"], (lid, e)
         if size.get(lid) == "Large":
@@ -152,6 +152,9 @@ def test_every_page_carries_the_family_binding():
         assert 'name="theme-color" content="#40484D"' in text, path
         assert "/family/" not in text, path                         # every kit file at its address under assets/
         assert independence in text and "<!-- wts:notices -->" not in text, path
+        # the owner's sentence on reuse first, then the licence sentence (docs/DECISIONS.md, 31)
+        assert f"{independence} Quote it, share it, use it: just say where it came from. The code is under" in text, path
+        assert '<strong class="wts-phase__tag">Beta</strong> This site is still being improved.' in text, path
         found = [text.find(f">{label}</a></li>") for label in labels]
         assert all(i > 0 for i in found) and found == sorted(found), (path, found)
     assert (SITE / "favicon.ico").is_file()
@@ -188,6 +191,36 @@ def test_names_are_shown_tidied_at_the_addresses_made_from_the_published_names()
     mosscare = (SITE / "landlords" / "mosscare-st-vincent-s-housing-group" / "index.html").read_text()
     assert "<h1>Mosscare St Vincent’s Housing Group</h1>" in mosscare
     assert "Bristol, City of" in (SITE / "data" / "homes-by-area.csv").read_text()
+
+
+@pytest.mark.skipif(not (SITE / "index.html").exists(), reason="pages not built (`landlords build`)")
+def test_london_boroughs_are_shown_as_their_tenants_know_them_and_found_by_their_registered_names():
+    """docs/DECISIONS.md, 31: "Camden Council" under C on the home page, at the address it always had, its page saying
+    it is registered as London Borough of Camden Council; search finds it by either name; no landlord in the A to Z is
+    named "London Borough of" or has "Council" twice."""
+    import json
+
+    from landlords.register import normalise
+
+    home = (SITE / "index.html").read_text()
+    c = re.search(r'<h3 id="letter-c">C</h3><ul class="az">(.*?)</ul>', home)[1]
+    g = re.search(r'<h3 id="letter-g">G</h3><ul class="az">(.*?)</ul>', home)[1]
+    h = re.search(r'<h3 id="letter-h">H</h3><ul class="az">(.*?)</ul>', home)[1]
+    assert '<a href="landlords/london-borough-of-camden-council/">Camden Council</a>' in c
+    assert '<a href="landlords/royal-borough-of-greenwich/">Royal Borough of Greenwich</a>' in g
+    for name in ("Hackney Council", "Haringey Council", "Havering Council", "Hammersmith and Fulham Council"):
+        assert f">{name}</a>" in h, name
+    shown = re.findall(r'<li data-type="[^"]*"><a href="landlords/[^"]+/">([^<]+)</a>', home)
+    assert len(shown) >= 360 and "Westminster City Council" in shown and "Kingston Council" in shown
+    assert not [n for n in shown if "London Borough" in n or n.count("Council") > 1]
+    camden = (SITE / "landlords" / "london-borough-of-camden-council" / "index.html").read_text()
+    assert '<h1>Camden Council</h1><p class="sub">Council; registered as London Borough of Camden Council. ' in camden
+    names = json.loads((SITE / "names.json").read_text())
+    entry = next(e for e in names if e.get("s") == "london-borough-of-camden-council" and not e.get("g"))
+    assert entry["n"] == "Camden Council" and "Camden Council" not in entry["a"]
+    assert {normalise("Camden Council"), normalise("London Borough of Camden Council")} <= set(entry["k"])
+    hackney = next(e for e in names if e.get("s") == "london-borough-of-hackney" and not e.get("g"))
+    assert normalise("London Borough of Hackney") in hackney["k"]
 
 
 @pytest.mark.skipif(not (SITE / "index.html").exists(), reason="pages not built (`landlords build`)")
@@ -322,8 +355,8 @@ def test_the_measurement_switch_on_every_real_page(tmp_path, monkeypatch):
 
 @pytest.mark.skipif(not (settings.raw_dir / "tsm").exists(), reason="data not fetched")
 def test_the_weekly_update_publishes_the_first_pages_and_asks_for_the_rest(tmp_path, monkeypatch):
-    """The site is public, in alpha (docs/DECISIONS.md, 12): once pages are live, new ones wait for the owner's
-    approval, whether or not the launch switch is on."""
+    """Once pages are live, new ones wait for the owner's approval, whether or not the launch switch is on
+    (docs/DECISIONS.md, 12)."""
     import dataclasses
     import shutil
 

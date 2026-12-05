@@ -25,7 +25,7 @@ def plain(value, tmp: Path):
     return json.loads(json.dumps(value).replace(str(tmp), "<tmp>").replace(str(REPO_ROOT), "<root>"))
 
 
-# settings: no difference but the measurement switch, [ads] (below)
+# settings: no difference but the measurement switch, [ads], and the phase, beta since 5 December 2026 (below)
 
 
 @pytest.mark.parametrize("case", shared.read("settings.json"), ids=lambda case: case["name"])
@@ -45,9 +45,16 @@ def test_settings_resolve_as_before(case, tmp_path):
     # 20), after the recording. It ships off with no tag, and a file without it reads as an empty table, as [site] does.
     raw = dict(s.raw)
     assert raw.pop("ads") == ({"measurement": False, "tag": ""} if case["config"] == "real" else {})
+    # The second: the real settings' phase, "alpha" when recorded, is "beta" since the owner moved the site to beta on
+    # 5 December 2026 (docs/DECISIONS.md, 31).
+    gives = json.loads(json.dumps(case["gives"]))
+    if case["config"] == "real":
+        for site in (gives["raw"]["site"], gives["site"]):
+            assert site["stage"] == "alpha"
+            site["stage"] = "beta"
     assert plain({"raw": raw, "data_dir": str(s.data_dir), "config_path": str(s.config_path), "fetch": s.fetch,
                   "raw_dir": str(s.raw_dir), "staging_dir": str(s.staging_dir), "site": s.section("site"),
-                  "no_such_section": s.section("no_such_section")}, tmp) == case["gives"]
+                  "no_such_section": s.section("no_such_section")}, tmp) == gives
 
 
 def test_the_environment_settings_are_read_from_the_real_environment_too(monkeypatch, tmp_path):

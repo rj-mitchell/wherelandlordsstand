@@ -279,17 +279,18 @@ def rich(text: str, up: str = "") -> str:
     return re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", link, esc(text))
 
 
-def alpha_banner(words: dict, up: str) -> str:
-    """The phase banner under the header band while [site] stage = "alpha", as the family glossary sets it: its label
-    (the word before the colon) as a tag, a space, one sentence, then a link to the report form on the corrections
-    page. It is inside the page's banner landmark, drawn by the family kit (wts-phase), its sentence in the site's
-    column."""
-    if _SITE.get("stage") != "alpha" or not words.get("alpha"):
+def phase_banner(words: dict, up: str) -> str:
+    """The phase banner under the header band for the phase [site] stage names ("beta"), in the words config/wording.toml
+    gives that phase in [site]: its label (the word before the colon) as a tag, a space, one sentence, then a link to
+    the report form on the corrections page. It is inside the page's banner landmark, drawn by the family kit
+    (wts-phase), its sentence in the site's column. No stage, or one with no words, shows no banner."""
+    stage = _SITE.get("stage") or ""
+    if stage not in ("alpha", "beta") or not words.get(stage):
         return ""
-    label, _, rest = words["alpha"].partition(":")
+    label, _, rest = words[stage].partition(":")
     rest = rest.strip()
     rest = rest[:1].upper() + rest[1:]
-    text = fill_html(rest, report=f'<a href="{up}corrections/#report">{esc(words["alpha_report"])}</a>')
+    text = fill_html(rest, report=f'<a href="{up}corrections/#report">{esc(words["phase_report"])}</a>')
     return f'<div class="wts-phase"><p class="wts-wrap"><strong class="wts-phase__tag">{esc(label)}</strong> {text}</p></div>'
 
 
@@ -377,7 +378,7 @@ def page(title: str, body: str, w: dict, depth: int, description: str = "", scri
 <a href="{to(up, "")}" class="wts-masthead__mark" tabindex="-1" aria-hidden="true">{MARK}</a>
 <a class="wts-masthead__name" href="{to(up, "")}">{esc(site['name'])}</a>
 {_PARTS.get("endorsement", "")}</div>
-<nav class="wts-nav" aria-label="Main">{nav}</nav></div></div>{alpha_banner(site, up)}</header>
+<nav class="wts-nav" aria-label="Main">{nav}</nav></div></div>{phase_banner(site, up)}</header>
 <main id="main" class="wts-wrap">{body}</main>
 {footer(w, up)}
 </body></html>
@@ -508,6 +509,8 @@ def profile_html(p: dict, w: dict, area_slugs: dict[str, str] | None = None,
     name = p["name"]
     out = [f"<h1>{esc(name)}</h1>"]
     sub = [w["types"].get(p["type"], p["type"].capitalize())]
+    if p.get("registered_as"):
+        sub.append(w["profile"]["registered_as"].format(legal_name=p["registered_as"]))
     if p["also_known_as"]:
         sub.append("also known as " + ", ".join(p["also_known_as"]))
     out.append(f'<p class="sub">{esc("; ".join(sub))}. <a href="../../compare/?l={esc(p["slug"])}">'
@@ -711,7 +714,7 @@ def method_html(settings: Settings, w: dict) -> str:
     groups_html = "".join(f"<li>{esc(k)}: {v}</li>" for k, v in sorted(groups.items()))
     body = f"""<h1>Methodology</h1>
 <div class="prose">
-<p>This page sets out every step. This site is in alpha, which means it is still being tested. A housing data expert
+<p>This page sets out every step. This site is in beta, which means it is still being improved. A housing data expert
 has not checked the method yet.</p>
 <h2>1. Similar landlords</h2>
 <p>We compare each landlord only with landlords of the same type (councils, or housing associations) and a similar

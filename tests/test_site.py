@@ -160,11 +160,15 @@ def test_the_header_is_the_family_kits_with_four_links_and_methodology_in_the_fo
     # the band, the links and the focus ring are the site's cloth, from the kit's class on <body>
     assert '<body class="wts-base wts-headings wts-cloth--landlords">' in plain
     assert "--wts-band" not in (site.STATIC / "styles.css").read_text()
-    # the phase banner is the kit's strip, in the family glossary's words: the tag, a space, the sentence, the link
-    monkeypatch.setattr(site, "_SITE", {"stage": "alpha"})
-    assert re.search(r'<div class="wts-phase"><p class="wts-wrap"><strong class="wts-phase__tag">Alpha</strong> '
-                     r'This site is new and still being tested\. <a href="\.\./corrections/#report">Report a problem</a>'
+    # the phase banner is the kit's strip, in Where MPs Stand's words for beta: the tag, a space, the sentence, the link
+    # (docs/DECISIONS.md, 31)
+    assert site.load_toml("settings.toml")["site"]["stage"] == "beta"
+    monkeypatch.setattr(site, "_SITE", {"stage": "beta"})
+    assert re.search(r'<div class="wts-phase"><p class="wts-wrap"><strong class="wts-phase__tag">Beta</strong> '
+                     r'This site is still being improved\. <a href="\.\./corrections/#report">Report a problem</a>'
                      r'</p></div></header>', page("T", "", w, depth=1))
+    monkeypatch.setattr(site, "_SITE", {"stage": ""})
+    assert "wts-phase" not in page("T", "", w, depth=1)
 
 
 # Search's list of names (site_pages.names_json) and what search.js says about each
@@ -705,3 +709,76 @@ def test_the_pages_say_what_they_hold_first_and_keep_the_familys_words():
 
     lede = inspect.getsource(method_html).split("<h1>Methodology</h1>")[1].split("</p>")[0]
     assert "This page sets out every step." in lede and "scoring.toml" not in lede
+
+
+def test_a_councils_page_shows_the_name_tenants_know_and_the_name_it_is_registered_under():
+    """docs/DECISIONS.md, 31: Camden Council's page says it is registered as London Borough of Camden Council; a page
+    whose name is its registered name less "Limited" says nothing more, and an other name the same as the page's name
+    isn't given again as "also known as"."""
+    from landlords.config import load_toml
+    from landlords.profile import registered_as
+    from landlords.site import profile_html
+
+    w = load_toml("wording.toml")
+    assert registered_as("Camden Council", "London Borough of Camden Council") == "London Borough of Camden Council"
+    assert registered_as("Example Housing", "Example Housing Limited") == ""
+    assert registered_as("Royal Borough of Greenwich", "Royal Borough of Greenwich") == ""
+    camden = _page_profile(name="Camden Council", type="council", registered_as="London Borough of Camden Council")
+    assert ('<h1>Camden Council</h1><p class="sub">Council; registered as London Borough of Camden Council. '
+            in profile_html(camden, w))
+    assert '<p class="sub">Housing association. ' in profile_html(_page_profile(registered_as=""), w)
+
+
+def test_the_a_to_z_files_a_london_borough_under_its_boroughs_letter():
+    """docs/DECISIONS.md, 31: "Camden Council" under C, and the Royal Borough of Greenwich under G, as "The" is
+    left out (decision 28)."""
+    from landlords.site_pages import by_letter
+
+    names = ["Royal Borough of Greenwich", "Camden Council", "The Guinness Partnership", "Gateshead Council",
+             "Royal Borough of Kensington and Chelsea", "Kingston Council", "Reading Borough Council"]
+    letters = by_letter(names, lambda n: n)
+    assert letters == {"C": ["Camden Council"],
+                       "G": ["Gateshead Council", "Royal Borough of Greenwich", "The Guinness Partnership"],
+                       "K": ["Royal Borough of Kensington and Chelsea", "Kingston Council"],
+                       "R": ["Reading Borough Council"]}
+
+
+def test_the_home_page_offers_a_few_landlords_to_try_above_the_list(monkeypatch):
+    """docs/DECISIONS.md, 31: one line of plain links (no script) to well-known landlords, above "All landlords"; each
+    is a landlord we profile; one whose page is hidden (left out of the list) is left out here too."""
+    from landlords.config import load_toml
+    from landlords.register import landlords
+    from landlords.site_pages import index_html
+
+    w = load_toml("wording.toml")
+    examples = w["search"]["example_landlords"]
+    assert 3 <= len(examples) <= 4
+    by_slug = {r["slug"]: r for r in landlords().values() if r.get("slug")}
+    types = set()
+    for _, slug in examples:
+        assert by_slug[slug]["profiled"] == "yes", slug
+        types.add(by_slug[slug]["type"])
+    assert types == {"council", "housing association"}
+    people = [{"name": label, "slug": slug, "type": by_slug[slug]["type"]} for label, slug in examples]
+    html = index_html(people, w)
+    links = ", ".join(f'<a href="landlords/{slug}/">{label}</a>' for label, slug in examples)
+    assert f'<p class="examples">Or try one: {links}</p><h2>All landlords</h2>' in html
+    assert '<a href="landlords/peabody-trust/">' not in index_html([p for p in people if p["slug"] != "peabody-trust"], w)
+    assert '<p class="examples">' not in index_html([], w)
+
+
+def test_the_site_says_first_that_people_can_use_and_quote_it():
+    """The owner, 5 December 2026 (docs/DECISIONS.md, 31): the footer's notices open with the permission, and the
+    press page's lede, right after its heading, says to use it and how to credit it."""
+    from landlords.config import load_settings, load_toml
+    from landlords.site_pages import text_page
+
+    w = load_toml("wording.toml")
+    assert w["footer"]["notices"][0].startswith("Quote it, share it, use it: just say where it came from. The code is "
+                                                "under AGPL-3.0")
+    press = text_page(load_settings(), w, "press", {"profiles": "1", "areas": "1", "today": "5 December 2026",
+                                                    "example_name": "Abri Group", "example_url": "https://example.org/"})
+    assert ('<h1>Press</h1><p class="wts-lede">Use it. Quote it, cite it, screenshot it and share it, in print, on air '
+            'or online, commercial or not. That’s what it’s for. Just say where it came from: credit Where Landlords '
+            'Stand and link to the page.</p><p>For journalists:') in press
+    assert "It is in beta: it is still being improved." in press

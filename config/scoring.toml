@@ -1,6 +1,6 @@
 # How each profiled landlord is placed among similar landlords (`landlords score`, src/landlords/score.py).
 # The method page is generated from this file, so every rule here is explained to readers in the words below.
-# These rules are waiting for review by a housing-data reviewer, one of the gates to beta (docs/BETA.md).
+# These rules are waiting for review by a housing-data reviewer (docs/BETA.md).
 
 # Peer groups
 [peer_groups]

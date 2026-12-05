@@ -76,7 +76,9 @@ def display_name(legal_name: str) -> str:
 # published name, so it never changes.
 _INVERTED = re.compile(r"^(?P<place>.+), (?:city|county) of$", re.I)    # "Bristol, City of": "Bristol"
 _SMALL_WORDS = re.compile(r"(?<= )(Of|And|Upon)(?= )")                  # "East Riding Of Yorkshire"
-SHOWN_AS = {"Bournemouth Christchurch and Poole": "Bournemouth, Christchurch and Poole"}   # the council's own name
+SHOWN_AS = {"Bournemouth Christchurch and Poole": "Bournemouth, Christchurch and Poole",   # the councils' own names
+            "Southend on Sea City Council": "Southend-on-Sea City Council",
+            "Stoke on Trent City Council": "Stoke-on-Trent City Council"}
 
 
 def tidy_name(name: str) -> str:
@@ -89,6 +91,28 @@ def tidy_name(name: str) -> str:
     s = re.sub(r"\bSt\. ", "St ", s)
     s = _SMALL_WORDS.sub(lambda m: m[1].lower(), s)
     return s.replace("'", "’")
+
+
+# Councils as their tenants know them (docs/DECISIONS.md, 31): a London borough by the name on its letters and adverts,
+# "Camden Council", where the register has "London Borough of Camden Council", "London Borough of Hackney" or
+# "Haringey London Borough Council"; Westminster and Kingston as they call themselves. The Royal Boroughs of Greenwich
+# and of Kensington and Chelsea keep the names they use, and the A to Z files them under their borough's letter
+# (``site_pages.by_letter``). For a landlord's own name only: other names (aliases) and areas are as ``tidy_name``
+# leaves them, and the register's names are still matched, stored, downloaded and searched as published.
+_LONDON_BOROUGH = (re.compile(r"^London Borough of (?P<borough>.+?)(?: Council)?$"),
+                   re.compile(r"^(?P<borough>.+) London Borough Council$"))
+COUNCILS_SHOWN_AS = {"City of Westminster Council": "Westminster City Council",
+                     "Royal Borough of Kingston upon Thames": "Kingston Council"}
+
+
+def landlord_name(name: str) -> str:
+    """A landlord's name as the pages show it: ``tidy_name``, and a London borough as "<Borough> Council"."""
+    s = tidy_name(name)
+    s = COUNCILS_SHOWN_AS.get(s, s)
+    for rule in _LONDON_BOROUGH:
+        if m := rule.match(s):
+            return f"{m['borough']} Council"
+    return s
 
 
 def slugify(name: str) -> str:

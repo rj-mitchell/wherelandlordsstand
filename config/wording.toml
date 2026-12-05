@@ -1,6 +1,6 @@
 # Every sentence the pages generate comes from this file (or config/pages.toml and config/rights.toml).
 # {placeholders} are filled from the data. Aim for a reading age of about 9: short sentences, everyday words.
-# To be signed off by an adviser before beta (docs/BETA.md).
+# To be signed off by an adviser (docs/BETA.md).
 
 [site]
 name = "Where Landlords Stand"
@@ -8,12 +8,11 @@ tagline = "What social landlords in England are like, from what the regulator an
 # The home page's title, in search results and browser tabs (the family glossary's "Home page title"). Every other
 # page's title ends " | {name}", whatever its length (site.titled; docs/DECISIONS.md, 28).
 home_title = "Where Landlords Stand: social landlords in England compared"
-# The phase banner under the header while [site] stage = "alpha" (config/settings.toml), in the family glossary's
-# words ("Phase banner"), which must stay as they are: the tag (the word before the colon), a space, the glossary's
-# sentence for the phase, then {report}, a link to the report form on the corrections page with alpha_report as its
-# words.
-alpha = "Alpha: This site is new and still being tested. {report}"
-alpha_report = "Report a problem"
+# The phase banner under the header, for the phase [site] stage names (config/settings.toml), in the family's words, as
+# on Where MPs Stand (docs/DECISIONS.md, 31): the tag (the word before the colon), a space, the sentence for the
+# phase, then {report}, a link to the report form on the corrections page with phase_report as its words.
+beta = "Beta: This site is still being improved. {report}"
+phase_report = "Report a problem"
 
 [footer]
 # The footer is the family kit's (src/landlords/family/shelf.html, then footer.html): the shelf, then the six links
@@ -24,10 +23,10 @@ alpha_report = "Report a problem"
 # While measurement is on ([ads] in config/settings.toml), a line of its own after the notices, which opens the
 # family kit's banner again (docs/DECISIONS.md, 20)
 measure_choices = "Measurement choices"
-# After the kit's independence line, in the same paragraph: the family glossary's licence sentence, then the source
-# notice
+# After the kit's independence line, in the same paragraph: the owner's sentence on reuse (docs/DECISIONS.md, 31), the
+# family glossary's licence sentence, then the source notice
 notices = [
-  "The code is under AGPL-3.0 and our own work under CC BY 4.0. Contains public sector information from the Regulator of Social Housing, licensed under the Open Government Licence v3.0. Complaints figures © Housing Ombudsman Service.",
+  "Quote it, share it, use it: just say where it came from. The code is under AGPL-3.0 and our own work under CC BY 4.0. Contains public sector information from the Regulator of Social Housing, licensed under the Open Government Licence v3.0. Complaints figures © Housing Ombudsman Service.",
 ]
 
 [card]
@@ -45,6 +44,9 @@ compare_top = "Compare with another landlord"
 # A landlord's page in search results: its title, and a description made from the figures the page shows, as many of
 # these sentences as fit in 160 characters, in this order (site.profile_description). {date} is a month and year.
 title = "{name}: tenant satisfaction and complaints"
+# Under a landlord's name, after its type, where the page shows a name other than the one it is registered under
+# ("Camden Council" for London Borough of Camden Council; docs/DECISIONS.md, 31)
+registered_as = "registered as {legal_name}"
 merged = "Joined {successor} in {date}."
 grade = "Grade {grade} ({date})."
 group_grade = "Its group’s grade: {grade} ({date})."
@@ -182,6 +184,15 @@ found = "{count} landlords found"
 found_none = "No landlord has that name"
 found_small = "That landlord is too small for this site to cover"
 found_unlisted = "This site doesn’t have a page for that landlord"
+# Above the list of all landlords: a few well-known landlords, each a link to its page, for someone with no advert to
+# hand (docs/DECISIONS.md, 31). Each is [words shown, the landlord's slug]; one whose page is hidden is left out.
+examples = "Or try one:"
+example_landlords = [
+  ["Clarion", "clarion-housing-group"],
+  ["Peabody", "peabody-trust"],
+  ["Places for People", "places-for-people-group"],
+  ["Leeds City Council", "leeds-city-council"],
+]
 all = "All landlords"
 # The name of the row of links to each letter of the list of all landlords, for screen readers
 letters = "All landlords from A to Z"
@@ -261,6 +272,7 @@ description = "Download the figures on Where Landlords Stand as CSV files, with 
 dataset_name = "Social landlords in England: grades, tenant satisfaction, complaints and homes by area"
 attribution_heading = "Using this data"
 attribution = [
+  "Use these files, share them and build on them: just say where each figure came from, as below.",
   "Tenant Satisfaction Measures, regulatory judgements and stock figures: Regulator of Social Housing. Contains public sector information licensed under the Open Government Licence v3.0.",
   "Complaints figures: © Housing Ombudsman Service. We are confirming the Ombudsman’s terms for reuse.",
   "Bands, peer groups and homes by area are worked out by Where Landlords Stand from the published figures, as set out on the Methodology page. They are licensed under CC BY 4.0: credit Where Landlords Stand and link to the site (see the terms page).",

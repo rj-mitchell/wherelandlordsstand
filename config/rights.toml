@@ -2,7 +2,7 @@
 # and a date to check it again (`recheck`), which only `landlords check` and the weekly email use: the page doesn't show
 # it, so a date that has passed never makes the advice look neglected (docs/DECISIONS.md, 26). Written from official
 # sources on 3 November 2026 (GOV.UK, legislation.gov.uk, the Housing Ombudsman, the Regulator of Social Housing). To be
-# signed off by an adviser before beta (docs/BETA.md). Reading age about 9.
+# signed off by an adviser (docs/BETA.md). Reading age about 9.
 #
 # Not yet verified: the ICO's own pages (its site refused automated requests). Check them by hand (docs/BETA.md).
 

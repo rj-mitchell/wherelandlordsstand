@@ -52,7 +52,7 @@ sections = [
 heading = "Terms of use"
 description = "The terms for using Where Landlords Stand and reusing its work."
 short = "You may use the site and reuse its work, as long as you credit it. Check a figure against its source before you rely on it."
-updated = "2026-12-01"
+updated = "2026-12-05"
 sections = [
   ["About these terms", [
     "{site} is a Where They Stand project. Where They Stand is applying to register as a charity in England and Wales. Until it is registered, the site is run by its founder, {operator}; once it is registered, the charity will run it. By using the site you agree to these terms. Contact: [{contact}](mailto:{contact}).",
@@ -64,8 +64,8 @@ sections = [
     "The service is free and provided “as is”. It may change, be paused or stop.",
   ]],
   ["Reusing our work", [
-    "Our own work on the site is licensed under the Creative Commons Attribution 4.0 International licence (CC BY 4.0): the text we write, the bands, the peer groups, the homes by council area, and the method. You may copy, share and adapt it for any purpose, including commercially, as long as you credit {site}, link to the page, and say if you changed it. For example: “Bands from {site} ({url}), CC BY 4.0.”",
-    "Other material is under its own terms. The regulator’s figures are used under the Open Government Licence v3.0. The Housing Ombudsman’s figures are © Housing Ombudsman Service, and we are confirming its terms for reuse. The name {site} and its mark are not covered by the CC licence: please don’t use them in a way that suggests the site endorses you or your work.",
+    "You may copy, share and adapt our own work for any purpose, including commercially, as long as you credit {site}, link to the page, and say if you changed it. Our own work is the text we write, the bands, the peer groups, the homes by council area, and the method, and it is licensed under the Creative Commons Attribution 4.0 International licence (CC BY 4.0). For example: “Bands from {site} ({url}), CC BY 4.0.”",
+    "You may reuse the regulator’s figures too, under the Open Government Licence v3.0: say they come from the Regulator of Social Housing. The Housing Ombudsman’s figures are © Housing Ombudsman Service, and we are confirming its terms for reuse. The name {site} and its mark are not covered by the CC licence: please don’t use them in a way that suggests the site endorses you or your work.",
   ]],
   ["Fair use of the service", [
     "Please don’t send automated requests in bulk: everything is in the data downloads. Please don’t try to break, overload or gain unauthorised access to the site, or present its figures as saying something they do not. Access may be limited or blocked to protect the service.",
@@ -217,8 +217,10 @@ text = [
 [press]
 heading = "Press"
 description = "For journalists: facts about Where Landlords Stand, how to cite a landlord’s page, and logo files."
-# The opening paragraph (wts-lede), before the first heading
-short = "For journalists: facts about Where Landlords Stand, how to cite a landlord’s page, and the logo files."
+# The opening paragraph (wts-lede), right after the heading: the owner's words on using the site (docs/DECISIONS.md, 31)
+short = "Use it. Quote it, cite it, screenshot it and share it, in print, on air or online, commercial or not. That’s what it’s for. Just say where it came from: credit Where Landlords Stand and link to the page."
+# Paragraphs after the lede, before the first heading
+intro = ["For journalists: facts about Where Landlords Stand, how to cite a landlord’s page, and the logo files."]
 # {profiles}, {areas}, {today} and the example landlord ({example_name}, {example_url}) are filled in by the build.
 sections = [
   ["Contact", [
@@ -232,7 +234,7 @@ sections = [
       "A landlord’s page shows the regulator’s grade, how its tenants’ answers compare with similar landlords, what the Ombudsman found about complaints, and safety checks.",
       "Every figure links to the published file it comes from. We never change a published figure.",
       "It is free, has no adverts, sets no cookies and needs no account.",
-      "It is in alpha: it is new and still being tested.",
+      "It is in beta: it is still being improved.",
       "It is a Where They Stand project. Where They Stand is applying to register as a charity in England and Wales.",
       "Its code is open source (AGPL-3.0), and our own work on it is under the CC BY 4.0 licence.",
     ],
@@ -240,7 +242,7 @@ sections = [
   ["Citing a landlord’s page", [
     "Give the landlord’s name, the site’s name, the page’s address and the day you looked at it. For example:",
     "{example_name}. {site}. {example_url} (seen on {today}).",
-    "The figures belong to the publishers: the regulator’s are under the Open Government Licence v3.0. The bands and the groups of similar landlords are our own work, under CC BY 4.0: credit {site} and link to the page. The [terms](terms/) say more.",
+    "You can reuse the bands and the groups of similar landlords, which are our own work, under CC BY 4.0: credit {site} and link to the page. You can reuse the regulator’s figures under the Open Government Licence v3.0: say they come from the Regulator of Social Housing. The Housing Ombudsman’s figures are © Housing Ombudsman Service, and we are confirming its terms for reuse. The [terms](terms/) say more.",
     "Pages change when new figures come out. The [Status](status/) page says when they were last made.",
   ]],
   ["Logo files", [

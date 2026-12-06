@@ -605,7 +605,7 @@ How they were carried out. These are the implementer's choices, not the owner's:
 
 ## 33. Complaints, security headers, security.txt, the secret scan, restores and the measurement test (5 December 2026)
 
-The charity's privacy plan of December 2026, Part C, items 4 to 9, as Where MPs Stand did them (its decision 66).
+The charity's privacy plan of December 2026, Part C, items 4 to 9, as Where MPs Stand did them (its decision 71).
 
 **Complaints.** The report form on the corrections page gains the family glossary's choice "A complaint about how
 we handle your information", with its hint, after "Remove a private person's details" and before "Something else":
@@ -671,7 +671,7 @@ on both pages with no change to the site. Tests: `tests/test_security.py`, `test
 
 ## 34. The operations mailbox's address, and how long a closed report is kept (the owner, 6 December 2026)
 
-After the privacy plan's report, the owner asked for two things, as on Where MPs Stand (its decision 67).
+After the privacy plan's report, the owner asked for two things, as on Where MPs Stand (its decision 72).
 
 **The address.** The charity's operations Gmail address is no longer in this repository, which is public. It was in
 three places. `[publish] notify_to` in `config/settings.toml` named it as who gets the weekly email: the setting is

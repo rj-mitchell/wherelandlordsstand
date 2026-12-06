@@ -266,7 +266,7 @@ def test_only_a_landlords_page_can_be_hidden_whatever_way_its_address_is_typed(s
 def test_statements_beside_a_hidden_landlord_are_hidden_with_it_and_none_is_taken(settings, site):
     client = TestClient(create_app(settings))
     form = {"name": "Jane Example", "role": "Head of housing, Example Council", "link": "",
-            "text": "Our survey was carried out after a big change.", "email": "jane@example.gov.uk"}
+            "text": "Our survey was carried out after a big change.", "email": "jane@council.example"}
 
     def send(page: str, **more) -> int:
         r = client.post("/api/statements", json={**form, "page": page, **more})

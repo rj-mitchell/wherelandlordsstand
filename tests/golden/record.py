@@ -256,19 +256,19 @@ def old_state(tmp: Path) -> tuple[str, dict]:
     assert st.forget_old_emails(state) == 1
     state.add_report("landlords/x/", "Wrong grade", "reader@example.org", "wrong")
     state.add_report("areas/leeds/", "Please remove my name.", "", "takedown")
-    state.add_report("", "Loaded words", "c@d.org", "unfair")
-    closed = state.add_report("landlords/y/", "A merger you missed", "e@f.org", "wrong")
+    state.add_report("", "Loaded words", "c@d.example", "unfair")
+    closed = state.add_report("landlords/y/", "A merger you missed", "e@f.example", "wrong")
     blank = state.add_report("landlords/z/", "Closed with nothing said", "", "other")
     time.advance(3600)
     state.close_report(closed, "fixed alias")
     state.close_report(blank, "")
     shown = state.add_statement("Jane Example", "Chief executive, Example Housing", "landlords/example-housing/",
-                                "bands", shared.WORDS, "https://example.org/results", "jane@example-housing.org.uk",
+                                "bands", shared.WORDS, "https://example.org/results", "jane@example-housing.example",
                                 "example-housing")
     area = state.add_statement("Sam Officer", "Head of housing, Example Council", "areas/leeds/", "",
-                               "Our homes in Leeds are\nlisted rightly.\n\nThank you.", "", "sam@example.gov.uk", None)
+                               "Our homes in Leeds are\nlisted rightly.\n\nThank you.", "", "sam@council.example", None)
     waiting = state.add_statement("Pat Waiting", "Officer, Example Council", "areas/leeds/", "", "Still waiting "
-                                  "for a decision.", "", "pat@example.gov.uk", None)
+                                  "for a decision.", "", "pat@council.example", None)
     declined = state.add_statement("X  Y", "Z", "landlords/example-council/", "safety", "Never shown at all.", "",
                                    "x@example.org", "example-council")
     recent = state.add_statement("Recent Author", "Director", "landlords/example-council/", "", "Shown for a "

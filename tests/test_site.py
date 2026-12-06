@@ -89,7 +89,7 @@ def test_sentences_with_links():
         'Read &lt;this&gt; <a href="https://example.org/a?b=1&amp;c=2">the code</a>.')
     assert rich("Use the [form](corrections/).", "../") == (
         'Use the <a href="../corrections/">form</a>.')
-    assert rich("Email [a@b.org](mailto:a@b.org).") == 'Email <a href="mailto:a@b.org">a@b.org</a>.'
+    assert rich("Email [a@b.example](mailto:a@b.example).") == 'Email <a href="mailto:a@b.example">a@b.example</a>.'
     assert fill_html("It's {link}, or {x}.", link="<a>here</a>", x="<b>") == "It&#x27;s <a>here</a>, or <b>."
 
 

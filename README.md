@@ -135,7 +135,8 @@ backups on systemd timers. See [docs/DEPLOY.md](docs/DEPLOY.md).
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). To report a mistake on the site, use its
-[corrections page](https://wherelandlordsstand.com/corrections/).
+[corrections page](https://wherelandlordsstand.com/corrections/). To report a security problem, see
+[SECURITY.md](SECURITY.md).
 
 ## Licence
 

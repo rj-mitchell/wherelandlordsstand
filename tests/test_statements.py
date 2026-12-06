@@ -23,7 +23,7 @@ from landlords.statements import slot
 W = load_toml("wording.toml")
 WORDS = "Our survey was carried out after a big change to our repairs service, and we have published newer results."
 FORM = {"name": "Jane Example", "role": "Chief executive, Example Housing", "page": "landlords/example-housing/",
-        "part": "", "text": WORDS, "link": "https://example.org/results", "email": "jane@example-housing.org.uk"}
+        "part": "", "text": WORDS, "link": "https://example.org/results", "email": "jane@example-housing.example"}
 
 
 def landlord_page(slug: str, name: str, parts=PARTS) -> str:
@@ -351,7 +351,7 @@ def test_the_way_the_commands_were_typed_before_still_works(client, state, site,
     assert [json.loads(x)["status"] for x in run("--all")[1].splitlines()] == ["pending", "declined", "withdrawn"]
     from landlords.cli import app
 
-    client.post("/api/corrections", json={"kind": "wrong", "message": "Wrong grade", "email": "a@b.org"})
+    client.post("/api/corrections", json={"kind": "wrong", "message": "Wrong grade", "email": "a@b.example"})
     result = CliRunner().invoke(app, ["reports", "--close", "1", "--outcome", "fixed alias"])
     assert (result.exit_code, result.output) == (0, '{"closed": true}\n')
     [closed] = state.reports(open_only=False)
@@ -388,7 +388,7 @@ def test_the_nightly_housekeeping_deletes_what_is_due(client, settings, site):
     from landlords.cli import app
 
     post(client)
-    client.post("/api/corrections", json={"message": "Wrong grade", "email": "a@b.org"})
+    client.post("/api/corrections", json={"message": "Wrong grade", "email": "a@b.example"})
     state = open_replies(settings)
     state.decline(1, "breaks the rules")
     db = sqlite3.connect(settings.state_db)
@@ -400,8 +400,16 @@ def test_the_nightly_housekeeping_deletes_what_is_due(client, settings, site):
     old_copy.write_bytes(b"a copy of the database as it was")
     result = CliRunner().invoke(app, ["nightly"])
     # one line of JSON, then the shared package's line for the file written out afresh, last (wts-core 0.3.0:
-    # `cli.write_afresh` in place of the site's own VACUUM)
-    said, afresh = result.output.splitlines()
+    # `cli.write_afresh` in place of the site's own VACUUM). Between them, since 5 December 2026, the line about the
+    # record of erasures (src/landlords/erased.py; docs/DECISIONS.md, 31; tests/test_erased.py): nothing here was
+    # restored from a backup, and the report whose address went tonight is noted, so a restore could not bring the
+    # address back.
+    said, erased, afresh = result.output.splitlines()
+    assert re.fullmatch(r"Nothing erased had come back: no restore to make good\. \d new erasure\(s\) noted in "
+                        r"erased\.jsonl\.", erased), erased
+    from landlords.erased import read
+
+    assert ("report-contact", 1) in {(e["what"], e["id"]) for e in read(settings.state_db)}
     assert result.exit_code == 0 and json.loads(said) == {
         "emails_deleted": 1, "statements_lapsed": 0, "report_emails_deleted": 1, "searches_deleted": 0,
         "old_rows_cleared": 0,
@@ -429,7 +437,9 @@ def test_a_night_the_file_could_not_be_written_afresh_is_said_and_the_second_run
     def night(written: bool):
         monkeypatch.setattr(StateDB, "compact", lambda self: written)
         result = CliRunner().invoke(app, ["nightly"])
-        said, afresh = result.output.splitlines()
+        # the line between the two is the record of erasures' (docs/DECISIONS.md, 31): nothing to say on an empty site
+        said, erased, afresh = result.output.splitlines()
+        assert erased == "Nothing erased had come back: no restore to make good. 0 new erasure(s) noted in erased.jsonl."
         assert json.loads(said)["emails_deleted"] == 0
         return result.exit_code, afresh
 
@@ -568,7 +578,10 @@ def test_only_the_statements_module_and_the_api_read_the_statements_table():
     for path in src.rglob("*.py"):
         text = path.read_text()
         name = path.relative_to(src).as_posix()
-        if name != "state.py":                                 # the one-off import of the old rows (state.imports)
+        # state.py: the one-off import of the old rows (state.imports). erased.py: the record of erasures, which
+        # reads a statement's number, its times and how it ended, never a word of it, and ends again one a restore
+        # brought back (docs/DECISIONS.md, 31; tests/test_erased.py)
+        if name not in ("state.py", "erased.py"):
             assert not re.search(r"(from|into|update|table)\s+(wts_)?statements\b", text, re.I), name
             assert "wts_statement" not in text and "wts_reports" not in text, name
         if name not in ("statements.py", "cli.py", "api.py", "publish.py", "replies.py", "corrections.py",
@@ -595,9 +608,11 @@ def test_report_kinds_and_links_that_choose_one(client, settings):
     (settings.data_dir / "site" / "corrections").mkdir()
     html = corrections_html(W)
     (settings.data_dir / "site" / "corrections" / "index.html").write_text(html)
-    labels = re.findall(r'<label class="wts-choice"><input type="radio" id="kind-\w+"[^>]*> ([^<]+)</label>', html)
-    # the family glossary's words for the report form; a statement in your own words has its own form
-    assert labels == ["An error", "An unfair description", "Remove a private person’s details", "Something else"]
+    labels = re.findall(r'<label class="wts-choice"><input type="radio" id="kind-[\w-]+"[^>]*> ([^<]+)</label>', html)
+    # the family glossary's words for the report form; a statement in your own words has its own form. The fourth
+    # choice was added on 5 December 2026 (docs/DECISIONS.md, 31; the tests on it are further down)
+    assert labels == ["An error", "An unfair description", "Remove a private person’s details",
+                      "A complaint about how we handle your information", "Something else"]
     assert '<legend class="wts-label">What is wrong?</legend>' in html
     assert '<button class="wts-button" type="submit">Send report</button>' in html
     assert ('</fieldset><p class="hint">For a statement in your own words, use the <a href="../named/#send">statement '
@@ -605,10 +620,12 @@ def test_report_kinds_and_links_that_choose_one(client, settings):
     assert 'name="kind" value="wrong" checked>' in html
     assert '<p class="wts-note">We reply within 5 working days, and decide within 20 working days.' in html
     assert '<a href="../named/">If you’re named on this site</a>' in html
+    # "complaint" is the sister sites' older word for an unfair description, and stays so; "privacy" is no kind here
     for kind, chosen in (("unfair", "unfair"), ("takedown", "takedown"), ("complaint", "unfair"),
-                         ("correction", "wrong"), ("nonsense", "wrong")):
+                         ("correction", "wrong"), ("nonsense", "wrong"), ("data-protection", "data-protection"),
+                         ("Data-Protection", "data-protection"), ("privacy", "wrong")):
         page = client.get(f"/corrections/?kind={kind}").text
-        assert re.findall(r'name="kind" value="(\w+)" checked>', page) == [chosen], kind
+        assert re.findall(r'name="kind" value="([\w-]+)" checked>', page) == [chosen], kind
     page = client.get('/corrections/index.html?page="><script>x</script>').text
     assert 'value="&quot;&gt;&lt;script&gt;x&lt;/script&gt;"' in page and "<script>x" not in page
     assert client.get("/corrections/").text == html                     # no query: the page as built
@@ -619,6 +636,60 @@ def test_report_kinds_and_links_that_choose_one(client, settings):
     assert r.status_code == 303
     client.post("/api/corrections", data={"kind": "takedown", "message": "my name"})
     assert [r["kind"] for r in open_replies(settings).reports()] == ["takedown", "unfair"]  # first
+
+
+def test_a_complaint_about_how_information_is_handled_is_a_kind_of_report_of_its_own(client, settings):
+    """The electronic way to complain that the law asks for (Data Protection Act 2018, section 164A; the family
+    glossary, "The Corrections page"; docs/DECISIONS.md, 31): a choice on the report form, after "Remove a private
+    person's details" and before "Something else", with the glossary's hint, kept as the kind ``data-protection``."""
+    from landlords.replies import COMPLAINT, KINDS, OWNER_LABELS, RULES, open_complaints
+    from landlords.site_pages import corrections_html
+
+    html = corrections_html(W)
+    values = re.findall(r'name="kind" value="([\w-]+)"', html)
+    assert values == ["wrong", "unfair", "takedown", "data-protection", "other"] == list(KINDS)
+    assert ('<div class="choice"><label class="wts-choice"><input type="radio" id="kind-data-protection" '
+            'aria-describedby="kind-data-protection-hint" name="kind" value="data-protection"> A complaint about how '
+            'we handle your information</label><p class="wts-hint" id="kind-data-protection-hint">Tell us what '
+            "happened. We acknowledge every complaint within 30 days, keep you told of progress and tell you the "
+            "outcome.</p></div>") in html
+    assert COMPLAINT == "data-protection" and RULES.report_kinds["data-protection"] == "data-protection"
+    assert RULES.report_kinds["complaint"] == "unfair" and "privacy" not in RULES.report_kinds
+    assert OWNER_LABELS == {"data-protection": "A complaint about how information is handled (acknowledge within "
+                                               "30 days)"}
+
+    # accepted and kept, from the form and as JSON; a word that is no kind is still kept, with no kind
+    sent = client.post("/api/corrections", data={"kind": "data-protection", "message": "You kept my address.",
+                                                 "email": "reader@example.org"}, follow_redirects=False)
+    assert sent.status_code == 303 and sent.headers["location"] == "/corrections/thanks.html"
+    assert client.post("/api/corrections", json={"kind": "data-protection", "message": "And another."}).json()["ok"]
+    assert client.post("/api/corrections", json={"kind": "privacy", "message": "No such kind."}).json()["ok"]
+    assert client.post("/api/corrections", json={"kind": "complaint", "message": "A loaded word."}).json()["ok"]
+    desk = open_replies(settings)
+    assert sorted((r["kind"] or "", r["message"]) for r in desk.reports()) == [
+        ("", "No such kind."), ("data-protection", "And another."), ("data-protection", "You kept my address."),
+        ("unfair", "A loaded word.")]
+    assert open_complaints(desk) == 2
+
+    # the owner's list says what it is and the 30 days, beside the complaint and no other report
+    from landlords.cli import app
+
+    rows = [json.loads(line) for line in CliRunner().invoke(app, ["reports", "list"]).output.splitlines()]
+    assert [r.get("what") for r in rows if r["kind"] == "data-protection"] == [OWNER_LABELS["data-protection"]] * 2
+    assert all("what" not in r for r in rows if r["kind"] != "data-protection")
+    # closed, it is counted no longer; and its address is deleted, as any report's is
+    first = next(r["id"] for r in desk.reports() if r["contact"])
+    desk.close(first, outcome="resolved", note="Answered.")
+    assert open_complaints(open_replies(settings)) == 1
+
+    # the weekly email counts them apart, with the 30 days, and says nothing of them when there are none
+    from landlords.notify import report
+
+    _, body = report({"build": None}, None, {"open_reports": 3, "open_complaints": 1})
+    assert ("Of the reports waiting, complaints about how we handle someone's information: 1. Acknowledge each "
+            "within 30 days of the day it arrived") in body
+    assert "complaints about how we handle" not in report({"build": None}, None, {"open_reports": 3,
+                                                                                  "open_complaints": 0})[1]
 
 
 def test_the_hidden_field_robots_fill_in_keeps_no_report(client, settings):

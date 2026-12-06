@@ -132,7 +132,8 @@ docs/OPERATIONS.md explains each of these in full.
 
 Merge it into `main` on GitHub, then run `bash /opt/wherelandlordsstand/deploy/update.sh`. It builds the new image,
 restarts the site on it, waits for it to answer, and only then installs or refreshes the timers: if the build fails,
-nothing has changed. The next weekly update rebuilds the pages.
+nothing has changed. The next weekly update rebuilds the pages. `/.well-known/security.txt` (how to report a security
+problem; `SECURITY.md`) is answered from the code, so a renewed `Expires` is live as soon as `update.sh` has run.
 
 Whichever command first opens the state database on new code makes any change the new code needs to its tables. So:
 
@@ -191,13 +192,23 @@ To put a backup back, with the site stopped (one from B2 goes in `backups/` firs
 ```bash
 cd /opt/wherelandlordsstand/deploy && docker compose stop app
 docker compose run --rm --no-deps app landlords restore /backups/landlords-state-<time>.sqlite.gz
+docker compose run --rm --no-deps -T app landlords nightly
 docker compose up -d app
 ```
 
 `restore` asks first (`--yes` skips the question). It unpacks the backup beside the database and checks it (SQLite's
 integrity check, and that it is this site's database) before anything is replaced. The database it replaces is kept
 as `state.db.before-restore`, which must be moved or deleted before another restore. Delete it once the site is known
-to be right, as it holds email addresses as they stood.
+to be right, as it holds email addresses as they stood
+(`docker compose run --rm --no-deps -T app sh -c 'rm -f /data/state.db.before-restore*'`).
+
+A backup holds what was erased after it was made: the address of a report closed since, a statement withdrawn since.
+The restore must not bring those back, so the site keeps a record of erasures beside the database (`erased.jsonl`:
+numbers and times, never a name or an address). `landlords nightly`, the third command above, erases again whatever
+the record names, deletes again what is deleted by its age (old searches, old addresses) and writes the file out
+afresh; its second line says what was put back as erased. The site also erases again by itself when it starts, and
+`landlords reapply-erased` does it by hand. docs/OPERATIONS.md, "Restoring a backup", says what to check afterwards
+and what the record does not cover.
 
 ### The nightly check
 

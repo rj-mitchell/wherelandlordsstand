@@ -3,7 +3,7 @@
   "reports": [],
   "statements": [
    {
-    "email": "jane@example-housing.org.uk",
+    "email": "jane@example-housing.example",
     "id": 1,
     "landlord": "example-council",
     "link": "https://example.org/results",
@@ -16,7 +16,7 @@
     "text": "Our survey was carried out after a big change to our repairs service, and we have published newer results."
    },
    {
-    "email": "jane@example-housing.org.uk",
+    "email": "jane@example-housing.example",
     "id": 2,
     "landlord": null,
     "link": "https://example.org/results",
@@ -73,7 +73,7 @@
     "statements"
    ],
    "exit_code": 0,
-   "output": "{\"id\": 1, \"at\": \"2026-11-13T09:01:01+00:00\", \"name\": \"Jane Example\", \"role\": \"Chief executive, Example Housing\", \"page\": \"landlords/example-council/\", \"part\": \"\", \"text\": \"Our survey was carried out after a big change to our repairs service, and we have published newer results.\", \"link\": \"https://example.org/results\", \"email\": \"jane@example-housing.org.uk\", \"status\": \"pending\", \"landlord\": \"example-council\", \"checked\": null, \"reason\": null, \"published_at\": null, \"updated_at\": null, \"closed_at\": null, \"words\": 19}\n{\"id\": 2, \"at\": \"2026-11-13T09:02:02+00:00\", \"name\": \"Jane Example\", \"role\": \"Chief executive, Example Housing\", \"page\": \"areas/leeds/\", \"part\": \"\", \"text\": \"Our survey was carried out after a big change to our repairs service, and we have published newer results.\", \"link\": \"https://example.org/results\", \"email\": \"jane@example-housing.org.uk\", \"status\": \"pending\", \"landlord\": null, \"checked\": null, \"reason\": null, \"published_at\": null, \"updated_at\": null, \"closed_at\": null, \"words\": 19}\n"
+   "output": "{\"id\": 1, \"at\": \"2026-11-13T09:01:01+00:00\", \"name\": \"Jane Example\", \"role\": \"Chief executive, Example Housing\", \"page\": \"landlords/example-council/\", \"part\": \"\", \"text\": \"Our survey was carried out after a big change to our repairs service, and we have published newer results.\", \"link\": \"https://example.org/results\", \"email\": \"jane@example-housing.example\", \"status\": \"pending\", \"landlord\": \"example-council\", \"checked\": null, \"reason\": null, \"published_at\": null, \"updated_at\": null, \"closed_at\": null, \"words\": 19}\n{\"id\": 2, \"at\": \"2026-11-13T09:02:02+00:00\", \"name\": \"Jane Example\", \"role\": \"Chief executive, Example Housing\", \"page\": \"areas/leeds/\", \"part\": \"\", \"text\": \"Our survey was carried out after a big change to our repairs service, and we have published newer results.\", \"link\": \"https://example.org/results\", \"email\": \"jane@example-housing.example\", \"status\": \"pending\", \"landlord\": null, \"checked\": null, \"reason\": null, \"published_at\": null, \"updated_at\": null, \"closed_at\": null, \"words\": 19}\n"
   }
  ]
 }

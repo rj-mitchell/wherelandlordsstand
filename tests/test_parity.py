@@ -9,6 +9,7 @@ skipped.
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -45,6 +46,13 @@ def test_settings_resolve_as_before(case, tmp_path):
     # 20), after the recording. It ships off with no tag, and a file without it reads as an empty table, as [site] does.
     raw = dict(s.raw)
     assert raw.pop("ads") == ({"measurement": False, "tag": ""} if case["config"] == "real" else {})
+    # And one in the recording itself (5 December 2026; docs/DECISIONS.md, 31): it held the mailbox the weekly email
+    # goes to, as config/settings.toml names it ([publish] notify_to), and a real mailbox is not kept in the tests
+    # (scripts/check_fixtures.py). The recording now has a reserved address there, so the real file's is checked
+    # for being an address and the reserved one stood in its place before the two are compared.
+    if case["config"] == "real":
+        assert re.fullmatch(r"[^@\s]+@[^@\s]+\.[a-z]+", raw["publish"]["notify_to"])
+        raw["publish"] = {**raw["publish"], "notify_to": "weekly-email@example.org"}
     assert plain({"raw": raw, "data_dir": str(s.data_dir), "config_path": str(s.config_path), "fetch": s.fetch,
                   "raw_dir": str(s.raw_dir), "staging_dir": str(s.staging_dir), "site": s.section("site"),
                   "no_such_section": s.section("no_such_section")}, tmp) == case["gives"]

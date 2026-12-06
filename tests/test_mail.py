@@ -17,11 +17,13 @@ needs_bash = pytest.mark.skipif(not (shutil.which("bash") and shutil.which("floc
 
 
 def test_a_letter_is_left_in_the_outbox_as_mail_sh_reads_it(settings):
+    # to whoever config/settings.toml names ([publish] notify_to): the address itself is not kept in the tests
+    to = settings.section("publish")["notify_to"]
     result = notify.send(settings, "Where Landlords Stand: new pages to approve (b1)", "Approve them:  https://x/T\n")
-    assert result.startswith("queued for wheretheystanduk@gmail.com") and notify.delivered(result)
+    assert "@" in to and result.startswith(f"queued for {to}") and notify.delivered(result)
     [path] = (settings.data_dir / "outbox").glob("*.txt")
     assert path.name.startswith("landlords-") and "-update-" in path.name
-    assert path.read_text() == ("To: wheretheystanduk@gmail.com\nSubject: Where Landlords Stand: new pages to approve "
+    assert path.read_text() == (f"To: {to}\nSubject: Where Landlords Stand: new pages to approve "
                                 "(b1)\n\nApprove them:  https://x/T\n")
     assert stat.S_IMODE(path.stat().st_mode) == 0o600                # approval links publish pages
     assert (settings.data_dir / "outbox" / "sent").is_dir()
@@ -107,7 +109,8 @@ def test_send_mail_sends_each_letter_and_moves_it_to_sent(server):
     assert not list((settings.data_dir / "outbox").glob("*.txt"))
     assert {p.name for p in (settings.data_dir / "outbox" / "sent").glob("*.txt")} == {good.name, test.name}
     log = (tmp / "mail.log").read_text()
-    assert f"{good.name} wheretheystanduk@gmail.com Where Landlords Stand: weekly update" in log
+    to = settings.section("publish")["notify_to"]
+    assert f"{good.name} {to} Where Landlords Stand: weekly update" in log
 
 
 @needs_bash

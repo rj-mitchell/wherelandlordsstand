@@ -169,6 +169,11 @@ def report(info: dict, links: dict | None, extra: dict) -> tuple[str, str]:
         lines += [f"  - {x}" for x in extra["rights_due"]] + [""]
     if extra.get("open_reports"):
         lines += [f"Readers' reports of mistakes waiting: {extra['open_reports']} (landlords reports list)", ""]
+    if extra.get("open_complaints"):
+        # a complaint about how information is handled has a timetable of its own in law (replies.COMPLAINT)
+        lines += [f"Of the reports waiting, complaints about how we handle someone's information: "
+                  f"{extra['open_complaints']}. Acknowledge each within 30 days of the day it arrived, keep the "
+                  "person told of progress and tell them the outcome (docs/OPERATIONS.md).", ""]
     if extra.get("pending_statements"):
         lines += [f"Statements from landlords waiting for a decision: {extra['pending_statements']} "
                   "(landlords statements list). We reply within 5 working days, and decide within 20 working days.",

@@ -106,9 +106,11 @@ def test_the_email_by_smtp_for_development(settings, monkeypatch):
                                   {"open_reports": 2, "rights_due": ["Complaints (due 2026-11-10)"]})
     assert "to approve" in subject and "https://x/admin/approve/T" in body and "Publish button" in body
     assert "Readers' reports of mistakes waiting: 2" in body and "Complaints" in body
-    assert notify.send(settings, subject, body) == "sent to wheretheystanduk@gmail.com"
+    # to whoever config/settings.toml names ([publish] notify_to): the address itself is not kept in the tests
+    to = settings.section("publish")["notify_to"]
+    assert "@" in to and notify.send(settings, subject, body) == f"sent to {to}"
     msg = sent[-1]
-    assert msg["To"] == "wheretheystanduk@gmail.com" and "app-password" not in msg.as_string()
+    assert msg["To"] == to and "app-password" not in msg.as_string()
 
 
 def test_the_approval_page_uses_the_live_builds_stylesheet(site):

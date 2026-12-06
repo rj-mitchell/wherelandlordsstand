@@ -11,7 +11,7 @@ CREATE TABLE reports (id integer primary key, at text not null, page text, messa
 INSERT INTO "reports" VALUES(1,'2026-06-20T08:00:00+00:00',NULL,'From before kinds, with no page',NULL,NULL,NULL,NULL);
 INSERT INTO "reports" VALUES(2,'2026-11-03T09:00:00+00:00','landlords/x/','Wrong grade','reader@example.org',NULL,NULL,'wrong');
 INSERT INTO "reports" VALUES(3,'2026-11-03T09:00:00+00:00','areas/leeds/','Please remove my name.',NULL,NULL,NULL,'takedown');
-INSERT INTO "reports" VALUES(4,'2026-11-03T09:00:00+00:00','','Loaded words','c@d.org',NULL,NULL,'unfair');
+INSERT INTO "reports" VALUES(4,'2026-11-03T09:00:00+00:00','','Loaded words','c@d.example',NULL,NULL,'unfair');
 INSERT INTO "reports" VALUES(5,'2026-11-03T09:00:00+00:00','landlords/y/','A merger you missed',NULL,'2026-11-03T10:00:00+00:00','fixed alias','wrong');
 INSERT INTO "reports" VALUES(6,'2026-11-03T09:00:00+00:00','landlords/z/','Closed with nothing said',NULL,'2026-11-03T10:00:00+00:00','','other');
 CREATE TABLE statement_log (id integer primary key, statement integer not null, at text not null,
@@ -36,12 +36,12 @@ CREATE TABLE statements (id integer primary key, at text not null, name text not
   status text not null default 'pending', landlord text, checked text, reason text, published_at text,
   updated_at text, closed_at text);
 INSERT INTO "statements" VALUES(1,'2026-07-01T09:00:00+00:00','Old Author','Director, Example Housing','landlords/example-housing/','','Words withdrawn long ago.',NULL,NULL,'withdrawn','example-housing','phoned in July','withdrawn by the author','2026-07-02T09:00:00+00:00',NULL,'2026-07-03T09:00:00+00:00');
-INSERT INTO "statements" VALUES(2,'2026-11-03T10:00:00+00:00','Jane Example','Chief executive, Example Housing','landlords/example-housing/','bands','Our newer results are published every quarter.','https://example.org/results','jane@example-housing.org.uk','published','example-housing','replied from the landlord''s own address',NULL,'2026-11-04T10:00:00+00:00','2026-11-06T10:00:00+00:00',NULL);
+INSERT INTO "statements" VALUES(2,'2026-11-03T10:00:00+00:00','Jane Example','Chief executive, Example Housing','landlords/example-housing/','bands','Our newer results are published every quarter.','https://example.org/results','jane@example-housing.example','published','example-housing','replied from the landlord''s own address',NULL,'2026-11-04T10:00:00+00:00','2026-11-06T10:00:00+00:00',NULL);
 INSERT INTO "statements" VALUES(3,'2026-11-03T10:00:00+00:00','Sam Officer','Head of housing, Example Council','areas/leeds/','','Our homes in Leeds are
 listed rightly.
 
-Thank you.',NULL,'sam@example.gov.uk','published','example-council','phoned the council',NULL,'2026-11-04T10:00:00+00:00',NULL,NULL);
-INSERT INTO "statements" VALUES(4,'2026-11-03T10:00:00+00:00','Pat Waiting','Housing officer, Example Council','areas/leeds/','','Still waiting for a decision.',NULL,'pat@example.gov.uk','pending',NULL,NULL,NULL,NULL,NULL,NULL);
+Thank you.',NULL,'sam@council.example','published','example-council','phoned the council',NULL,'2026-11-04T10:00:00+00:00',NULL,NULL);
+INSERT INTO "statements" VALUES(4,'2026-11-03T10:00:00+00:00','Pat Waiting','Housing officer, Example Council','areas/leeds/','','Still waiting for a decision.',NULL,'pat@council.example','pending',NULL,NULL,NULL,NULL,NULL,NULL);
 INSERT INTO "statements" VALUES(5,'2026-11-03T10:00:00+00:00','X  Y','Z','landlords/example-council/','safety','Never shown at all.',NULL,'x@example.org','declined','example-council',NULL,'it is about a tenant',NULL,NULL,'2026-11-04T10:00:00+00:00');
 INSERT INTO "statements" VALUES(6,'2026-11-03T10:00:00+00:00','Recent Author','Director','landlords/example-council/','','Shown for a day only.','https://example.org/r?a=1&b=2','recent@example.org','withdrawn','example-council','letter','withdrawn by the author','2026-11-04T10:00:00+00:00',NULL,'2026-11-06T10:00:00+00:00');
 COMMIT;

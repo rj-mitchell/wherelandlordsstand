@@ -31,7 +31,7 @@
   ],
   "statements": [
    {
-    "email": "jane@example-housing.org.uk",
+    "email": "jane@example-housing.example",
     "id": 1,
     "landlord": "example-housing",
     "link": null,
@@ -44,7 +44,7 @@
     "text": "Our newer results are published every quarter on our website."
    },
    {
-    "email": "jane@example-housing.org.uk",
+    "email": "jane@example-housing.example",
     "id": 2,
     "landlord": "example-council",
     "link": null,
@@ -57,7 +57,7 @@
     "text": "Our survey was carried out after a big change to our repairs service, and we have published newer results."
    },
    {
-    "email": "jane@example-housing.org.uk",
+    "email": "jane@example-housing.example",
     "id": 3,
     "landlord": "example-housing",
     "link": null,
@@ -70,7 +70,7 @@
     "text": "Our survey was carried out after a big change to our repairs service, and we have published newer results."
    },
    {
-    "email": "jane@example-housing.org.uk",
+    "email": "jane@example-housing.example",
     "id": 4,
     "landlord": "example-council",
     "link": "https://example.org/results",
@@ -90,7 +90,7 @@
     "statements"
    ],
    "exit_code": 0,
-   "output": "{\"id\": 1, \"at\": \"2026-11-13T09:01:01+00:00\", \"name\": \"Jane Example\", \"role\": \"Chief executive, Example Housing\", \"page\": \"landlords/example-housing/\", \"part\": \"\", \"text\": \"Our survey was carried out after a big change to our repairs service, and we have published newer results.\", \"link\": \"https://example.org/results\", \"email\": \"jane@example-housing.org.uk\", \"status\": \"pending\", \"landlord\": \"example-housing\", \"checked\": null, \"reason\": null, \"published_at\": null, \"updated_at\": null, \"closed_at\": null, \"words\": 19}\n{\"id\": 2, \"at\": \"2026-11-13T09:02:02+00:00\", \"name\": \"Sam Officer\", \"role\": \"Head of housing, Example Council\", \"page\": \"areas/leeds/\", \"part\": \"\", \"text\": \"Our survey was carried out after a big change to our repairs service, and we have published newer results.\", \"link\": null, \"email\": \"jane@example-housing.org.uk\", \"status\": \"pending\", \"landlord\": null, \"checked\": null, \"reason\": null, \"published_at\": null, \"updated_at\": null, \"closed_at\": null, \"words\": 19}\n{\"id\": 3, \"at\": \"2026-11-13T09:03:03+00:00\", \"name\": \"Jane Example\", \"role\": \"Chief executive, Example Housing\", \"page\": \"landlords/example-housing/\", \"part\": \"bands\", \"text\": \"Our survey was carried out after a big change to our repairs service, and we have published newer results.\", \"link\": null, \"email\": \"jane@example-housing.org.uk\", \"status\": \"pending\", \"landlord\": \"example-housing\", \"checked\": null, \"reason\": null, \"published_at\": null, \"updated_at\": null, \"closed_at\": null, \"words\": 19}\n{\"id\": 4, \"at\": \"2026-11-13T09:04:04+00:00\", \"name\": \"Jane Example\", \"role\": \"Chief executive, Example Housing\", \"page\": \"landlords/example-council/\", \"part\": \"safety\", \"text\": \"Our survey was carried out after a big change to our repairs service, and we have published newer results.\", \"link\": \"https://example.org/results\", \"email\": \"jane@example-housing.org.uk\", \"status\": \"pending\", \"landlord\": \"example-council\", \"checked\": null, \"reason\": null, \"published_at\": null, \"updated_at\": null, \"closed_at\": null, \"words\": 19}\n",
+   "output": "{\"id\": 1, \"at\": \"2026-11-13T09:01:01+00:00\", \"name\": \"Jane Example\", \"role\": \"Chief executive, Example Housing\", \"page\": \"landlords/example-housing/\", \"part\": \"\", \"text\": \"Our survey was carried out after a big change to our repairs service, and we have published newer results.\", \"link\": \"https://example.org/results\", \"email\": \"jane@example-housing.example\", \"status\": \"pending\", \"landlord\": \"example-housing\", \"checked\": null, \"reason\": null, \"published_at\": null, \"updated_at\": null, \"closed_at\": null, \"words\": 19}\n{\"id\": 2, \"at\": \"2026-11-13T09:02:02+00:00\", \"name\": \"Sam Officer\", \"role\": \"Head of housing, Example Council\", \"page\": \"areas/leeds/\", \"part\": \"\", \"text\": \"Our survey was carried out after a big change to our repairs service, and we have published newer results.\", \"link\": null, \"email\": \"jane@example-housing.example\", \"status\": \"pending\", \"landlord\": null, \"checked\": null, \"reason\": null, \"published_at\": null, \"updated_at\": null, \"closed_at\": null, \"words\": 19}\n{\"id\": 3, \"at\": \"2026-11-13T09:03:03+00:00\", \"name\": \"Jane Example\", \"role\": \"Chief executive, Example Housing\", \"page\": \"landlords/example-housing/\", \"part\": \"bands\", \"text\": \"Our survey was carried out after a big change to our repairs service, and we have published newer results.\", \"link\": null, \"email\": \"jane@example-housing.example\", \"status\": \"pending\", \"landlord\": \"example-housing\", \"checked\": null, \"reason\": null, \"published_at\": null, \"updated_at\": null, \"closed_at\": null, \"words\": 19}\n{\"id\": 4, \"at\": \"2026-11-13T09:04:04+00:00\", \"name\": \"Jane Example\", \"role\": \"Chief executive, Example Housing\", \"page\": \"landlords/example-council/\", \"part\": \"safety\", \"text\": \"Our survey was carried out after a big change to our repairs service, and we have published newer results.\", \"link\": \"https://example.org/results\", \"email\": \"jane@example-housing.example\", \"status\": \"pending\", \"landlord\": \"example-council\", \"checked\": null, \"reason\": null, \"published_at\": null, \"updated_at\": null, \"closed_at\": null, \"words\": 19}\n",
    "pages_written": {}
   },
   {
@@ -112,7 +112,7 @@
     "replied from the landlord's own address, 14 Nov"
    ],
    "exit_code": 0,
-   "output": "{\"id\": 1, \"status\": \"published\", \"name\": \"Jane Example\", \"page\": \"landlords/example-housing/\", \"part\": \"\", \"landlord\": \"example-housing\", \"email\": \"jane@example-housing.org.uk\", \"pages_changed\": 1, \"shown\": 1}\n",
+   "output": "{\"id\": 1, \"status\": \"published\", \"name\": \"Jane Example\", \"page\": \"landlords/example-housing/\", \"part\": \"\", \"landlord\": \"example-housing\", \"email\": \"jane@example-housing.example\", \"pages_changed\": 1, \"shown\": 1}\n",
    "pages_written": {
     "landlords/example-housing/": "<h1>Example Housing</h1><section class=\"card\"><section><h3 id=\"grade\">grade</h3><p>Our words.</p><!--statements:grade--><!--/statements:grade--></section><section><h3 id=\"bands\">bands</h3><p>Our words.</p><!--statements:bands--><!--/statements:bands--></section><section><h3 id=\"ombudsman\">ombudsman</h3><p>Our words.</p><!--statements:ombudsman--><!--/statements:ombudsman--></section><section><h3 id=\"safety\">safety</h3><p>Our words.</p><!--statements:safety--><!--/statements:safety--></section></section><!--statements:page--><div class=\"statement\" role=\"note\" id=\"statement-1\" aria-labelledby=\"statement-1-h\"><h2 id=\"statement-1-h\">Statement from Jane Example, 13 November 2026</h2><p class=\"st-role\">Chief executive, Example Housing</p><blockquote class=\"st-words\"><p>Our survey was carried out after a big change to our repairs service, and we have published newer results.</p></blockquote><p class=\"st-link\"><a href=\"https://example.org/results\" rel=\"nofollow\">The record they point to</a></p><p class=\"st-note\">In their own words. Not checked or endorsed by Where Landlords Stand.</p></div><!--/statements:page--><h2>Figures</h2>"
    }
@@ -154,7 +154,7 @@
     "example-council"
    ],
    "exit_code": 0,
-   "output": "{\"id\": 2, \"status\": \"published\", \"name\": \"Sam Officer\", \"page\": \"areas/leeds/\", \"part\": \"\", \"landlord\": \"example-council\", \"email\": \"jane@example-housing.org.uk\", \"pages_changed\": 2, \"shown\": 2}\n",
+   "output": "{\"id\": 2, \"status\": \"published\", \"name\": \"Sam Officer\", \"page\": \"areas/leeds/\", \"part\": \"\", \"landlord\": \"example-council\", \"email\": \"jane@example-housing.example\", \"pages_changed\": 2, \"shown\": 2}\n",
    "pages_written": {
     "areas/leeds/": "<h1>Leeds</h1><p class=\"warn\">w</p><!--statements:page--><div class=\"statement\" role=\"note\" id=\"statement-2\" aria-labelledby=\"statement-2-h\"><h2 id=\"statement-2-h\">Statement from Sam Officer, 13 November 2026</h2><p class=\"st-role\">Head of housing, Example Council</p><blockquote class=\"st-words\"><p>Our survey was carried out after a big change to our repairs service, and we have published newer results.</p></blockquote><p class=\"st-note\">In their own words. Not checked or endorsed by Where Landlords Stand.</p></div><!--/statements:page-->",
     "landlords/example-council/": "<h1>Example Council</h1><section class=\"card\"><section><h3 id=\"grade\">grade</h3><p>Our words.</p><!--statements:grade--><!--/statements:grade--></section><section><h3 id=\"bands\">bands</h3><p>Our words.</p><!--statements:bands--><!--/statements:bands--></section><section><h3 id=\"ombudsman\">ombudsman</h3><p>Our words.</p><!--statements:ombudsman--><!--/statements:ombudsman--></section></section><!--statements:page--><div class=\"statement\" role=\"note\" id=\"statement-2\" aria-labelledby=\"statement-2-h\"><h2 id=\"statement-2-h\">Statement from Sam Officer, 13 November 2026</h2><p class=\"st-role\">Head of housing, Example Council</p><p class=\"st-about\">This statement is about <a href=\"../../areas/leeds/index.html\">what we say on the page for Leeds</a>.</p><blockquote class=\"st-words\"><p>Our survey was carried out after a big change to our repairs service, and we have published newer results.</p></blockquote><p class=\"st-note\">In their own words. Not checked or endorsed by Where Landlords Stand.</p></div><!--/statements:page--><h2>Figures</h2>"
@@ -171,7 +171,7 @@
     "the author's new version"
    ],
    "exit_code": 0,
-   "output": "{\"id\": 1, \"status\": \"published\", \"name\": \"Jane Example\", \"page\": \"landlords/example-housing/\", \"part\": \"\", \"landlord\": \"example-housing\", \"email\": \"jane@example-housing.org.uk\", \"pages_changed\": 1, \"shown\": 2}\n",
+   "output": "{\"id\": 1, \"status\": \"published\", \"name\": \"Jane Example\", \"page\": \"landlords/example-housing/\", \"part\": \"\", \"landlord\": \"example-housing\", \"email\": \"jane@example-housing.example\", \"pages_changed\": 1, \"shown\": 2}\n",
    "pages_written": {
     "landlords/example-housing/": "<h1>Example Housing</h1><section class=\"card\"><section><h3 id=\"grade\">grade</h3><p>Our words.</p><!--statements:grade--><!--/statements:grade--></section><section><h3 id=\"bands\">bands</h3><p>Our words.</p><!--statements:bands--><!--/statements:bands--></section><section><h3 id=\"ombudsman\">ombudsman</h3><p>Our words.</p><!--statements:ombudsman--><!--/statements:ombudsman--></section><section><h3 id=\"safety\">safety</h3><p>Our words.</p><!--statements:safety--><!--/statements:safety--></section></section><!--statements:page--><div class=\"statement\" role=\"note\" id=\"statement-1\" aria-labelledby=\"statement-1-h\"><h2 id=\"statement-1-h\">Statement from Jane Example, 13 November 2026</h2><p class=\"st-role\">Chief executive, Example Housing</p><blockquote class=\"st-words\"><p>Our newer results are published every quarter on our website.</p></blockquote><p class=\"st-link\"><a href=\"https://example.org/results\" rel=\"nofollow\">The record they point to</a></p><p class=\"st-note\">In their own words. Not checked or endorsed by Where Landlords Stand.</p></div><!--/statements:page--><h2>Figures</h2>"
    }
@@ -257,7 +257,7 @@
     "the link has gone"
    ],
    "exit_code": 0,
-   "output": "{\"id\": 1, \"status\": \"published\", \"name\": \"Jane Example\", \"page\": \"landlords/example-housing/\", \"part\": \"\", \"landlord\": \"example-housing\", \"email\": \"jane@example-housing.org.uk\", \"pages_changed\": 1, \"shown\": 2}\n",
+   "output": "{\"id\": 1, \"status\": \"published\", \"name\": \"Jane Example\", \"page\": \"landlords/example-housing/\", \"part\": \"\", \"landlord\": \"example-housing\", \"email\": \"jane@example-housing.example\", \"pages_changed\": 1, \"shown\": 2}\n",
    "pages_written": {
     "landlords/example-housing/": "<h1>Example Housing</h1><section class=\"card\"><section><h3 id=\"grade\">grade</h3><p>Our words.</p><!--statements:grade--><!--/statements:grade--></section><section><h3 id=\"bands\">bands</h3><p>Our words.</p><!--statements:bands--><!--/statements:bands--></section><section><h3 id=\"ombudsman\">ombudsman</h3><p>Our words.</p><!--statements:ombudsman--><!--/statements:ombudsman--></section><section><h3 id=\"safety\">safety</h3><p>Our words.</p><!--statements:safety--><!--/statements:safety--></section></section><!--statements:page--><div class=\"statement\" role=\"note\" id=\"statement-1\" aria-labelledby=\"statement-1-h\"><h2 id=\"statement-1-h\">Statement from Jane Example, 13 November 2026</h2><p class=\"st-role\">Chief executive, Example Housing</p><blockquote class=\"st-words\"><p>Our newer results are published every quarter on our website.</p></blockquote><p class=\"st-note\">In their own words. Not checked or endorsed by Where Landlords Stand.</p></div><!--/statements:page--><h2>Figures</h2>"
    }
@@ -271,7 +271,7 @@
     "letter"
    ],
    "exit_code": 0,
-   "output": "{\"id\": 3, \"status\": \"published\", \"name\": \"Jane Example\", \"page\": \"landlords/example-housing/\", \"part\": \"bands\", \"landlord\": \"example-housing\", \"email\": \"jane@example-housing.org.uk\", \"pages_changed\": 1, \"shown\": 3}\n",
+   "output": "{\"id\": 3, \"status\": \"published\", \"name\": \"Jane Example\", \"page\": \"landlords/example-housing/\", \"part\": \"bands\", \"landlord\": \"example-housing\", \"email\": \"jane@example-housing.example\", \"pages_changed\": 1, \"shown\": 3}\n",
    "pages_written": {
     "landlords/example-housing/": "<h1>Example Housing</h1><section class=\"card\"><section><h3 id=\"grade\">grade</h3><p>Our words.</p><!--statements:grade--><!--/statements:grade--></section><section><h3 id=\"bands\">bands</h3><p>Our words.</p><!--statements:bands--><div class=\"statement\" role=\"note\" id=\"statement-3\" aria-labelledby=\"statement-3-h\"><h4 id=\"statement-3-h\">Statement from Jane Example, 13 November 2026</h4><p class=\"st-role\">Chief executive, Example Housing</p><blockquote class=\"st-words\"><p>Our survey was carried out after a big change to our repairs service, and we have published newer results.</p></blockquote><p class=\"st-note\">In their own words. Not checked or endorsed by Where Landlords Stand.</p></div><!--/statements:bands--></section><section><h3 id=\"ombudsman\">ombudsman</h3><p>Our words.</p><!--statements:ombudsman--><!--/statements:ombudsman--></section><section><h3 id=\"safety\">safety</h3><p>Our words.</p><!--statements:safety--><!--/statements:safety--></section></section><!--statements:page--><div class=\"statement\" role=\"note\" id=\"statement-1\" aria-labelledby=\"statement-1-h\"><h2 id=\"statement-1-h\">Statement from Jane Example, 13 November 2026</h2><p class=\"st-role\">Chief executive, Example Housing</p><blockquote class=\"st-words\"><p>Our newer results are published every quarter on our website.</p></blockquote><p class=\"st-note\">In their own words. Not checked or endorsed by Where Landlords Stand.</p></div><!--/statements:page--><h2>Figures</h2>"
    }
@@ -295,7 +295,7 @@
     "withdrawn by the author"
    ],
    "exit_code": 0,
-   "output": "{\"id\": 3, \"status\": \"withdrawn\", \"name\": \"Jane Example\", \"page\": \"landlords/example-housing/\", \"part\": \"bands\", \"landlord\": \"example-housing\", \"email\": \"jane@example-housing.org.uk\", \"pages_changed\": 1, \"shown\": 2}\n",
+   "output": "{\"id\": 3, \"status\": \"withdrawn\", \"name\": \"Jane Example\", \"page\": \"landlords/example-housing/\", \"part\": \"bands\", \"landlord\": \"example-housing\", \"email\": \"jane@example-housing.example\", \"pages_changed\": 1, \"shown\": 2}\n",
    "pages_written": {
     "landlords/example-housing/": "<h1>Example Housing</h1><section class=\"card\"><section><h3 id=\"grade\">grade</h3><p>Our words.</p><!--statements:grade--><!--/statements:grade--></section><section><h3 id=\"bands\">bands</h3><p>Our words.</p><!--statements:bands--><!--/statements:bands--></section><section><h3 id=\"ombudsman\">ombudsman</h3><p>Our words.</p><!--statements:ombudsman--><!--/statements:ombudsman--></section><section><h3 id=\"safety\">safety</h3><p>Our words.</p><!--statements:safety--><!--/statements:safety--></section></section><!--statements:page--><div class=\"statement\" role=\"note\" id=\"statement-1\" aria-labelledby=\"statement-1-h\"><h2 id=\"statement-1-h\">Statement from Jane Example, 13 November 2026</h2><p class=\"st-role\">Chief executive, Example Housing</p><blockquote class=\"st-words\"><p>Our newer results are published every quarter on our website.</p></blockquote><p class=\"st-note\">In their own words. Not checked or endorsed by Where Landlords Stand.</p></div><!--/statements:page--><h2>Figures</h2>"
    }
@@ -331,7 +331,7 @@
     "it names a tenant"
    ],
    "exit_code": 0,
-   "output": "{\"id\": 4, \"status\": \"declined\", \"name\": \"Jane Example\", \"page\": \"landlords/example-council/\", \"part\": \"safety\", \"landlord\": \"example-council\", \"email\": \"jane@example-housing.org.uk\", \"pages_changed\": 0, \"shown\": 2}\n",
+   "output": "{\"id\": 4, \"status\": \"declined\", \"name\": \"Jane Example\", \"page\": \"landlords/example-council/\", \"part\": \"safety\", \"landlord\": \"example-council\", \"email\": \"jane@example-housing.example\", \"pages_changed\": 0, \"shown\": 2}\n",
    "pages_written": {}
   },
   {
@@ -372,7 +372,7 @@
     "--all"
    ],
    "exit_code": 0,
-   "output": "{\"id\": 1, \"at\": \"2026-11-13T09:01:01+00:00\", \"name\": \"Jane Example\", \"role\": \"Chief executive, Example Housing\", \"page\": \"landlords/example-housing/\", \"part\": \"\", \"text\": \"Our newer results are published every quarter on our website.\", \"link\": null, \"email\": \"jane@example-housing.org.uk\", \"status\": \"published\", \"landlord\": \"example-housing\", \"checked\": \"replied from the landlord's own address, 14 Nov\", \"reason\": null, \"published_at\": \"2026-11-13T09:10:10+00:00\", \"updated_at\": \"2026-11-13T09:21:21+00:00\", \"closed_at\": null, \"words\": 10}\n{\"id\": 2, \"at\": \"2026-11-13T09:02:02+00:00\", \"name\": \"Sam Officer\", \"role\": \"Head of housing, Example Council\", \"page\": \"areas/leeds/\", \"part\": \"\", \"text\": \"Our survey was carried out after a big change to our repairs service, and we have published newer results.\", \"link\": null, \"email\": \"jane@example-housing.org.uk\", \"status\": \"published\", \"landlord\": \"example-council\", \"checked\": \"phoned the council\", \"reason\": null, \"published_at\": \"2026-11-13T09:13:13+00:00\", \"updated_at\": null, \"closed_at\": null, \"words\": 19}\n{\"id\": 3, \"at\": \"2026-11-13T09:03:03+00:00\", \"name\": \"Jane Example\", \"role\": \"Chief executive, Example Housing\", \"page\": \"landlords/example-housing/\", \"part\": \"bands\", \"text\": \"Our survey was carried out after a big change to our repairs service, and we have published newer results.\", \"link\": null, \"email\": \"jane@example-housing.org.uk\", \"status\": \"withdrawn\", \"landlord\": \"example-housing\", \"checked\": \"letter\", \"reason\": \"withdrawn by the author\", \"published_at\": \"2026-11-13T09:22:22+00:00\", \"updated_at\": null, \"closed_at\": \"2026-11-13T09:24:24+00:00\", \"words\": 19}\n{\"id\": 4, \"at\": \"2026-11-13T09:04:04+00:00\", \"name\": \"Jane Example\", \"role\": \"Chief executive, Example Housing\", \"page\": \"landlords/example-council/\", \"part\": \"safety\", \"text\": \"Our survey was carried out after a big change to our repairs service, and we have published newer results.\", \"link\": \"https://example.org/results\", \"email\": \"jane@example-housing.org.uk\", \"status\": \"declined\", \"landlord\": \"example-council\", \"checked\": null, \"reason\": \"it names a tenant\", \"published_at\": null, \"updated_at\": null, \"closed_at\": \"2026-11-13T09:27:27+00:00\", \"words\": 19}\n",
+   "output": "{\"id\": 1, \"at\": \"2026-11-13T09:01:01+00:00\", \"name\": \"Jane Example\", \"role\": \"Chief executive, Example Housing\", \"page\": \"landlords/example-housing/\", \"part\": \"\", \"text\": \"Our newer results are published every quarter on our website.\", \"link\": null, \"email\": \"jane@example-housing.example\", \"status\": \"published\", \"landlord\": \"example-housing\", \"checked\": \"replied from the landlord's own address, 14 Nov\", \"reason\": null, \"published_at\": \"2026-11-13T09:10:10+00:00\", \"updated_at\": \"2026-11-13T09:21:21+00:00\", \"closed_at\": null, \"words\": 10}\n{\"id\": 2, \"at\": \"2026-11-13T09:02:02+00:00\", \"name\": \"Sam Officer\", \"role\": \"Head of housing, Example Council\", \"page\": \"areas/leeds/\", \"part\": \"\", \"text\": \"Our survey was carried out after a big change to our repairs service, and we have published newer results.\", \"link\": null, \"email\": \"jane@example-housing.example\", \"status\": \"published\", \"landlord\": \"example-council\", \"checked\": \"phoned the council\", \"reason\": null, \"published_at\": \"2026-11-13T09:13:13+00:00\", \"updated_at\": null, \"closed_at\": null, \"words\": 19}\n{\"id\": 3, \"at\": \"2026-11-13T09:03:03+00:00\", \"name\": \"Jane Example\", \"role\": \"Chief executive, Example Housing\", \"page\": \"landlords/example-housing/\", \"part\": \"bands\", \"text\": \"Our survey was carried out after a big change to our repairs service, and we have published newer results.\", \"link\": null, \"email\": \"jane@example-housing.example\", \"status\": \"withdrawn\", \"landlord\": \"example-housing\", \"checked\": \"letter\", \"reason\": \"withdrawn by the author\", \"published_at\": \"2026-11-13T09:22:22+00:00\", \"updated_at\": null, \"closed_at\": \"2026-11-13T09:24:24+00:00\", \"words\": 19}\n{\"id\": 4, \"at\": \"2026-11-13T09:04:04+00:00\", \"name\": \"Jane Example\", \"role\": \"Chief executive, Example Housing\", \"page\": \"landlords/example-council/\", \"part\": \"safety\", \"text\": \"Our survey was carried out after a big change to our repairs service, and we have published newer results.\", \"link\": \"https://example.org/results\", \"email\": \"jane@example-housing.example\", \"status\": \"declined\", \"landlord\": \"example-council\", \"checked\": null, \"reason\": \"it names a tenant\", \"published_at\": null, \"updated_at\": null, \"closed_at\": \"2026-11-13T09:27:27+00:00\", \"words\": 19}\n",
    "pages_written": {}
   },
   {

@@ -56,7 +56,7 @@ def test_a_pages_index_html_address_is_sent_for_good_to_its_folder(client, setti
 
 
 def test_a_report_from_the_form_is_kept_and_its_email_deleted_on_closing(client, settings):
-    r = client.post("/api/corrections", content="page=landlords%2Fx%2F&message=Wrong+grade&email=a%40b.org",
+    r = client.post("/api/corrections", content="page=landlords%2Fx%2F&message=Wrong+grade&email=a%40b.example",
                     headers={"content-type": "application/x-www-form-urlencoded"}, follow_redirects=False)
     assert r.status_code == 303 and r.headers["location"] == "/corrections/thanks.html"
     from landlords.replies import open_replies
@@ -64,7 +64,7 @@ def test_a_report_from_the_form_is_kept_and_its_email_deleted_on_closing(client,
     replies = open_replies(settings)
     [report] = replies.reports()
     assert (report["kind"], report["page"], report["message"], report["contact"]) == (
-        None, "landlords/x/", "Wrong grade", "a@b.org")                                       # an older form: no kind
+        None, "landlords/x/", "Wrong grade", "a@b.example")                                       # an older form: no kind
     replies.close(report["id"], outcome="resolved", note="fixed")
     assert sqlite3.connect(settings.data_dir / "state.db").execute(
         "select contact, status, resolution from wts_reports").fetchone() == (None, "resolved", "fixed")
@@ -268,9 +268,9 @@ def test_every_connection_to_the_state_database_is_closed_after_use(settings, mo
     monkeypatch.setattr(sqlite3, "connect", lambda *a, **k: opened.append(connect(*a, **k)) or opened[-1])
     db = open_state(settings)
     state, replies = State(db), open_replies(settings, db)
-    rid = replies.report(kind="wrong", page="landlords/x/", message="Wrong grade", contact="a@b.org")
+    rid = replies.report(kind="wrong", page="landlords/x/", message="Wrong grade", contact="a@b.example")
     sid = replies.submit(name="Jane Example", role="Chief executive", item="landlords/x/", text="Our own words.",
-                         link="", email="a@b.org")
+                         link="", email="a@b.example")
     replies.publish(sid, checked="phoned")
     token = state.add_approval("20261101-000000", 7)
     state.mark(token, "published_at")

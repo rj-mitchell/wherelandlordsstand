@@ -647,7 +647,7 @@
    },
    {
     "closed": 0,
-    "email": "a@b.org",
+    "email": "a@b.example",
     "id": 3,
     "kind": null,
     "message": "Wrong grade",
@@ -711,7 +711,7 @@
   ],
   "statements": [
    {
-    "email": "jane@example-housing.org.uk",
+    "email": "jane@example-housing.example",
     "id": 1,
     "landlord": "example-housing",
     "link": "https://example.org/results",
@@ -724,7 +724,7 @@
     "text": "Our survey was carried out after a big change to our repairs service, and we have published newer results."
    },
    {
-    "email": "jane@example-housing.org.uk",
+    "email": "jane@example-housing.example",
     "id": 2,
     "landlord": null,
     "link": "https://example.org/results",
@@ -737,7 +737,7 @@
     "text": "Our survey was carried out after a big change to our repairs service, and we have published newer results."
    },
    {
-    "email": "jane@example-housing.org.uk",
+    "email": "jane@example-housing.example",
     "id": 3,
     "landlord": "example-housing",
     "link": "https://example.org/results",
@@ -750,7 +750,7 @@
     "text": "Our survey was carried out after a big change to our repairs service, and we have published newer results."
    },
    {
-    "email": "jane@example-housing.org.uk",
+    "email": "jane@example-housing.example",
     "id": 4,
     "landlord": "example-housing",
     "link": "https://example.org/results",
@@ -763,7 +763,7 @@
     "text": "Our survey was carried out after a big change to our repairs service, and we have published newer results."
    },
    {
-    "email": "jane@example-housing.org.uk",
+    "email": "jane@example-housing.example",
     "id": 5,
     "landlord": "example-housing",
     "link": null,
@@ -776,7 +776,7 @@
     "text": "Line one <b>bold</b>\nline two\n\npara two & more"
    },
    {
-    "email": "jane@example-housing.org.uk",
+    "email": "jane@example-housing.example",
     "id": 6,
     "landlord": "example-housing",
     "link": "https://example.org/results",

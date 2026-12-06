@@ -52,6 +52,12 @@ def test_settings_resolve_as_before(case, tmp_path):
         for site in (gives["raw"]["site"], gives["site"]):
             assert site["stage"] == "alpha"
             site["stage"] = "beta"
+    # And one in the recording itself: it held the mailbox the weekly email goes to, as config/settings.toml named
+    # it ([publish] notify_to). Since 6 December 2026 the setting ships empty, which means the owner
+    # (src/landlords/notify.py; docs/DECISIONS.md, 34), and no file of the repository holds the address; so the
+    # recording has the empty setting there too, and the two are compared as they stand.
+    if case["config"] == "real":
+        assert raw["publish"]["notify_to"] == ""
     assert plain({"raw": raw, "data_dir": str(s.data_dir), "config_path": str(s.config_path), "fetch": s.fetch,
                   "raw_dir": str(s.raw_dir), "staging_dir": str(s.staging_dir), "site": s.section("site"),
                   "no_such_section": s.section("no_such_section")}, tmp) == gives

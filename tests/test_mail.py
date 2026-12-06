@@ -1,6 +1,7 @@
 """The weekly email goes through the server's shared mail.sh: the site leaves a letter in its outbox
 (src/landlords/notify.py), and deploy/send-mail.sh, run by deploy/run-update.sh after the update, sends it."""
 
+import dataclasses
 import os
 import shutil
 import stat
@@ -17,11 +18,16 @@ needs_bash = pytest.mark.skipif(not (shutil.which("bash") and shutil.which("floc
 
 
 def test_a_letter_is_left_in_the_outbox_as_mail_sh_reads_it(settings):
+    # The settings name no address ([publish] notify_to ships empty; docs/DECISIONS.md, 34), so the letter is
+    # addressed to the owner: the server's shared mail.sh sends "To: owner" to the alerts address in its own mail
+    # settings (Where MPs Stand's deploy/mail.sh and its tests/test_mail.py)
+    assert settings.section("publish")["notify_to"] == "" and notify.recipient(settings) == ""
     result = notify.send(settings, "Where Landlords Stand: new pages to approve (b1)", "Approve them:  https://x/T\n")
-    assert result.startswith("queued for wheretheystanduk@gmail.com") and notify.delivered(result)
+    assert result.startswith("queued for the owner (the server's alerts address): outbox/landlords-")
+    assert notify.delivered(result)
     [path] = (settings.data_dir / "outbox").glob("*.txt")
     assert path.name.startswith("landlords-") and "-update-" in path.name
-    assert path.read_text() == ("To: wheretheystanduk@gmail.com\nSubject: Where Landlords Stand: new pages to approve "
+    assert path.read_text() == ("To: owner\nSubject: Where Landlords Stand: new pages to approve "
                                 "(b1)\n\nApprove them:  https://x/T\n")
     assert stat.S_IMODE(path.stat().st_mode) == 0o600                # approval links publish pages
     assert (settings.data_dir / "outbox" / "sent").is_dir()
@@ -34,6 +40,29 @@ def test_each_letter_has_a_name_of_its_own_and_one_line_headers(settings, monkey
     b = notify.queue(settings, "two\nlines", "text")
     assert a != b                                                    # mail.sh skips a name it has sent before
     assert a.read_text().startswith("To: owner@example.org\nSubject: two lines\n\n")
+    # an address in the settings is used too; the environment's comes first
+    named = dataclasses.replace(settings, raw={**settings.raw, "publish": {**settings.section("publish"),
+                                                                           "notify_to": " other@example.org "}})
+    assert notify.recipient(named) == "owner@example.org"
+    monkeypatch.delenv("LANDLORDS_NOTIFY_TO")
+    assert notify.recipient(named) == "other@example.org"
+    assert notify.queue(named, "s", "b").read_text().startswith("To: other@example.org\n")
+    assert notify.send(named, "s", "b").startswith("queued for other@example.org: outbox/")
+
+
+def test_no_tracked_file_holds_a_gmail_address():
+    """The charity's operations mailbox is in the server's mail settings and the charity's own notes, never in this
+    repository, which is public (docs/DECISIONS.md, 34). The settings name nobody, and the documents and the record
+    of the letter to the Ombudsman say whose address it is, not what it is."""
+    repo = DEPLOY.parent
+    found = subprocess.run(["git", "-C", str(repo), "grep", "-l", "-I", "-i", "-E", r"[a-z0-9._-]+@gmail\.com"],
+                           capture_output=True, text=True)
+    assert found.returncode == 1 and found.stdout.split() == [], found.stdout + found.stderr
+    import tomllib
+
+    assert tomllib.loads((repo / "config" / "settings.toml").read_text())["publish"]["notify_to"] == ""
+    assert "\n[the charity's email address]\n" in (repo / "outreach" / "2026-11" / "ombudsman.txt").read_text()
+    assert "[the charity's email address]" in (repo / "outreach" / "README.md").read_text()
 
 
 def test_an_outbox_that_cant_be_written_is_not_sent(settings):
@@ -107,7 +136,7 @@ def test_send_mail_sends_each_letter_and_moves_it_to_sent(server):
     assert not list((settings.data_dir / "outbox").glob("*.txt"))
     assert {p.name for p in (settings.data_dir / "outbox" / "sent").glob("*.txt")} == {good.name, test.name}
     log = (tmp / "mail.log").read_text()
-    assert f"{good.name} wheretheystanduk@gmail.com Where Landlords Stand: weekly update" in log
+    assert f"{good.name} owner Where Landlords Stand: weekly update" in log      # to the owner, by no address
 
 
 @needs_bash

@@ -148,14 +148,16 @@ def update(settings: Settings, fetch: bool = True, notify: bool = True) -> dict:
     _prune(settings, int(cfg.get("keep_builds", 6)), {info["build"], live, current(settings)})
 
     # The weekly email
-    from landlords.replies import open_replies
+    from landlords.replies import open_complaints, open_replies
     from landlords.state import State, open_state
 
     db = open_state(settings)
     # asking what is waiting also deletes the email address of each statement withdrawn, declined or removed three
     # months ago, as every owner's command and `landlords nightly` do
-    waiting = open_replies(settings, db).waiting()
+    desk = open_replies(settings, db)
+    waiting = desk.waiting()
     extra = {"rights_due": rights.get("rows") or [], "open_reports": waiting.reports,
+             "open_complaints": open_complaints(desk),
              "pending_statements": waiting.statements, "missed": State(db).top_missed(7, 5)}
     changes_path = settings.staging_dir / "change-report.json"
     extra["changes"] = json.loads(changes_path.read_text()) if changes_path.exists() else {}

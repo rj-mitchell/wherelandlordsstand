@@ -38,10 +38,18 @@ PARTS = ("grade", "bands", "ombudsman", "safety")
 # The routes of the charity's impartiality policy (section 7.1) on the report form, by the family glossary's names
 # (config/wording.toml, [corrections] kinds). The third route, a statement, has its own form. "takedown" is a request to
 # remove a person's details, dealt with first. A report from an older copy of the form has no kind.
-KINDS = ("wrong", "unfair", "takedown", "other")
-# ?kind= and the posted value also accept the words the sister sites use, so a link made for one of them still works
+# A complaint about how the site handles someone's information is a report of a kind of its own, so that it can be
+# counted apart and acknowledged within the 30 days the law gives (Data Protection Act 2018, section 164A; the
+# family glossary, "The Corrections page"; docs/DECISIONS.md, 33).
+COMPLAINT = "data-protection"
+KINDS = ("wrong", "unfair", "takedown", COMPLAINT, "other")
+# ?kind= and the posted value also accept the words the sister sites use, so a link made for one of them still works.
+# "complaint" has always been the sister sites' word for "An unfair description", and stays so: it is not COMPLAINT.
 KIND_ALIASES = {"correction": "wrong", "error": "wrong", "mistake": "wrong", "complaint": "unfair",
                 "general": "other"}
+# What the owner is told a report is, where its kind asks something of them that the kind's own word does not say
+# (`landlords reports list`, and the weekly email)
+OWNER_LABELS = {COMPLAINT: "A complaint about how information is handled (acknowledge within 30 days)"}
 
 RULES = ReplyRules(
     min_words=3, max_words=150, max_chars=2000, name_max=120, role_max=200, link_max=300, email_max=200,
@@ -176,6 +184,13 @@ def landlord(settings: Settings, slug: str) -> str:
     if not (site_dir(settings) / "landlords" / slug / "index.html").is_file():
         raise ValueError(f"no landlord's page landlords/{slug}/ on the site")
     return slug
+
+
+def open_complaints(replies: Replies) -> int:
+    """How many open reports are complaints about how the site handles someone's information: a count, for the
+    charity's nightly check (``GET /api/check``, ``waiting.complaints``) and the weekly email, and never a word of
+    one."""
+    return sum(1 for report in replies.reports() if report.get("kind") == COMPLAINT)
 
 
 def open_replies(settings: Settings, db: StateDB | None = None, clock: Clock = SYSTEM_CLOCK) -> Replies:

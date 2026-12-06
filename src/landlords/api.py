@@ -16,8 +16,14 @@ Reports and statements are kept, and their rules applied, by the Where They Stan
 pages in src/landlords/statements.py. The limit on posts is the package's too (``wts_core.usage.RateLimiter``).
 
 ``GET /api/check`` answers the charity's nightly check of its sites, with counts and ages only (how many reports and
-statements are waiting and for how long, how old the newest backup is), and only to the family's check token
-(``LANDLORDS_CHECK_TOKEN`` in deploy/.env; wts-core docs/adr/0010). With no token set, the address isn't there.
+statements are waiting and for how long, how many of the reports are complaints about how information is handled,
+how old the newest backup is), and only to the family's check token (``LANDLORDS_CHECK_TOKEN`` in deploy/.env;
+wts-core docs/adr/0010). With no token set, the address isn't there.
+
+``GET /.well-known/security.txt`` says how to report a security problem (RFC 9116; SECURITY.md): the file kept with
+the code (src/landlords/static/security.txt), which every build also writes into its pages.
+
+When the site starts it erases again whatever a restore from a backup brought back (src/landlords/erased.py).
 
 No cookies, no logs of visits (uvicorn's access log is off), and a content security policy that allows nothing from
 other sites. While the measurement switch is on ([ads] in config/settings.toml; docs/DECISIONS.md, 20), the policy
@@ -42,19 +48,25 @@ from wts_core.ports import SYSTEM_CLOCK, Clock
 from wts_core.replies import Refused
 from wts_core.usage import RateLimiter, client_address
 
+from landlords import erased
 from landlords.config import SITE, Settings
 from landlords.publish import site_dir
 from landlords.register import normalise
-from landlords.replies import RULES, beside, open_replies, report_kind
-from landlords.state import BACKUPS, State, open_state
+from landlords.replies import RULES, beside, open_complaints, open_replies, report_kind
+from landlords.state import BACKUPS, State, erase_again, open_state
 
 MAX_BODY = 20000                    # bytes of a posted report or statement that are read
 log = logging.getLogger(__name__)
 PER_MINUTE = 10                     # posts a minute from one visitor
 FORGET_OVER = 50_000                # visitors remembered before those with nothing in the last minute are forgotten
 BACKUPS_DIR = Path("/backups")      # where the server's nightly backup is written (deploy/docker-compose.yml)
-CSP = ("default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; "
+# The family's policy (the charity's privacy plan of December 2026; docs/DECISIONS.md, 33), and stricter where this
+# site already was: everything from the site alone, no inline styles or scripts, no plug-ins (object-src), no <base>
+# at all, forms sent to the site only, and no other site may frame a page.
+CSP = ("default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; object-src 'none'; "
        "form-action 'self'; frame-ancestors 'none'; base-uri 'none'")
+# How to report a security problem (RFC 9116), kept with the site's other static files
+SECURITY_TXT = Path(__file__).parent / "static" / "security.txt"
 # The hosts the Google tag needs, by directive, while measuring: the family kit's list (never edited here)
 MEASURE_CSP = Path(__file__).parent / "family" / "measure-csp.json"
 
@@ -76,11 +88,17 @@ def csp(measure: bool) -> str:
     return "; ".join(directives)
 
 
+# What the site sends when it is run without the shared front door, which sends the family's set in place of these
+# (Where MPs Stand's deploy/Caddyfile). The same set, but for the two places this site was already stricter: no
+# referrer at all, where the family sends the site's name alone to another site, and base-uri 'none'.
 HEADERS = {
     "Content-Security-Policy": CSP,
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "no-referrer",
-    "Permissions-Policy": "interest-cohort=()",
+    # a year, and no preload; a browser takes it only over https, so it does nothing on a developer's computer
+    "Strict-Transport-Security": "max-age=31536000",
+    # nothing on the site uses these, so no page, and nothing a page loads, may ask for them
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
 }
 
 
@@ -92,7 +110,7 @@ def prefill(html: str, kind: str = "", page: str = "", part: str = "") -> str:
 
     kind = report_kind(kind)
     if kind and f'name="kind" value="{kind}"' in html:
-        html = re.sub(r'(name="kind" value="\w+") checked>', r"\1>", html)
+        html = re.sub(r'(name="kind" value="[\w-]+") checked>', r"\1>", html)
         html = html.replace(f'name="kind" value="{kind}">', f'name="kind" value="{kind}" checked>')
     if page:
         html = html.replace('id="page" name="page" value=""', f'id="page" name="page" value="{escape(page[:300])}"', 1)
@@ -208,6 +226,14 @@ def create_app(settings: Settings, behind_proxy: bool = False, clock: Clock = SY
     db = open_state(settings, clock)
     state = State(db)
     replies = open_replies(settings, db, clock)
+    # A restore from a backup must not bring back what was erased after the backup was made (src/landlords/erased.py):
+    # whatever the record of erasures says and this database does not is erased again before a request is served.
+    try:
+        put_back = erase_again(settings, clock)
+        if any(put_back.values()):
+            log.warning(erased.said(put_back))
+    except Exception:  # noqa: BLE001 - the site still starts; `landlords nightly` tries again and says so
+        log.exception("what was erased before a restore could not be erased again at start")
     # at most ten posts a minute from one visitor, counted in memory only (the shared package's limiter)
     limiter = RateLimiter(PER_MINUTE, forget_over=FORGET_OVER, clock=clock)
 
@@ -308,8 +334,8 @@ def create_app(settings: Settings, behind_proxy: bool = False, clock: Clock = SY
         return RedirectResponse("/named/thanks.html", status_code=303)
 
     # The report form and the statement form, with a choice made by the link that led there: ?kind= picks the kind of
-    # report ("wrong", "unfair", "takedown", "other", or the sister sites' words for them) and ?page= fills in the
-    # page, so "If you're named" can start each route. Without a query the page is served as it was built. Their
+    # report ("wrong", "unfair", "takedown", "data-protection", "other", or the sister sites' words for them) and
+    # ?page= fills in the page, so "If you're named" can start each route. Without a query the page is served as it was built. Their
     # ".../index.html" addresses are sent here with the query (one_address).
     def prefilled(page: str, request: Request):
         path = site_dir(settings) / page / "index.html"
@@ -507,7 +533,19 @@ def create_app(settings: Settings, behind_proxy: bool = False, clock: Clock = SY
             if not limiter.allow(visitor(request)):
                 return JSONResponse({}, status_code=429)
             status, body = check(request.headers.get("authorization"))
+            if status == 200 and isinstance(body.get("waiting"), dict):
+                # how many of the open reports are complaints about how information is handled, which the law says
+                # are acknowledged within 30 days: a count, as the rest are (Where MPs Stand's deploy/waiting-alert.sh
+                # reads it, for every site on the server)
+                body["waiting"]["complaints"] = open_complaints(replies)
             return JSONResponse(body, status_code=status, headers={"Cache-Control": "no-store"})
+
+    # How to report a security problem (RFC 9116; SECURITY.md). Answered from the file kept with the code, which every
+    # build also writes into its pages (src/landlords/site.py, write_assets): so it is there from the moment new code
+    # is running, and a renewed Expires does not wait for the next pages to be approved.
+    @app.api_route("/.well-known/security.txt", methods=["GET", "HEAD"])
+    def security_txt():
+        return FileResponse(SECURITY_TXT, media_type="text/plain; charset=utf-8")
 
     # /landlords/ is the folder of every landlord's page, but the list of them is the home page
     @app.api_route("/landlords/", methods=["GET", "HEAD"])

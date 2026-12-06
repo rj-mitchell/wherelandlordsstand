@@ -11,6 +11,7 @@ it. Here the site as it is now opens that database, and must read the same.
 from __future__ import annotations
 
 import json
+import re
 import sqlite3
 import stat
 import sys
@@ -87,7 +88,7 @@ def test_every_old_row_is_brought_across_and_the_old_tables_are_left_as_they_wer
          None, None, None),
         (3, "2026-11-03T09:00:00+00:00", "takedown", "areas/leeds/", "Please remove my name.", None, "open", None,
          None, None, None),
-        (4, "2026-11-03T09:00:00+00:00", "unfair", None, "Loaded words", "c@d.org", "open", None, None, None, None),
+        (4, "2026-11-03T09:00:00+00:00", "unfair", None, "Loaded words", "c@d.example", "open", None, None, None, None),
         (5, "2026-11-03T09:00:00+00:00", "wrong", "landlords/y/", "A merger you missed", None, "resolved",
          "2026-11-03T10:00:00+00:00", "fixed alias", None, None),
         (6, "2026-11-03T09:00:00+00:00", "other", "landlords/z/", "Closed with nothing said", None, "resolved",
@@ -195,7 +196,7 @@ def test_what_has_waited_three_months_lapses_at_the_first_tidy(old, monkeypatch)
     con.close()
     clock = FixedClock(NOW)
     replies = open_replies(old, clock=clock)
-    assert (replies.statement(4)["status"], replies.statement(4)["email"]) == ("pending", "pat@example.gov.uk")
+    assert (replies.statement(4)["status"], replies.statement(4)["email"]) == ("pending", "pat@council.example")
     # the owner can see it coming: `landlords lapsing` reads and does nothing
     from typer.testing import CliRunner
 
@@ -265,7 +266,7 @@ def test_going_back_carries_what_was_written_since_into_the_old_tables(old):
     got = rows(old.state_db, f"select id, kind, page, message, email, closed_at is not null, outcome from reports "
                              f"where id in (2, 4, 6, {rid}) order by id")
     assert got == [(2, "wrong", "landlords/x/", "Wrong grade", None, 1, "not ours to change"),
-                   (4, "unfair", "", "Loaded words", "c@d.org", 0, None),
+                   (4, "unfair", "", "Loaded words", "c@d.example", 0, None),
                    (6, "other", "landlords/z/", "Closed with nothing said", None, 1, ""),
                    (rid, "wrong", "", "Sent since the move", "since@example.org", 0, None)]
     assert rows(old.state_db, "select id, page, part, landlord, status, checked, reason, text from statements "
@@ -520,8 +521,15 @@ def nightly(monkeypatch, clock) -> dict:
     result = CliRunner().invoke(app, ["nightly"])
     assert result.exit_code == 0, result.output
     # what it did, as one line of JSON; then, last, the shared package's own line for writing the file out afresh
-    # (wts-core 0.3.0: the tidy's last step, `cli.write_afresh`, in place of the site's VACUUM)
-    said, afresh = result.output.splitlines()
+    # (wts-core 0.3.0: the tidy's last step, `cli.write_afresh`, in place of the site's VACUUM). Between the two,
+    # since 5 December 2026, a line about the record of erasures (src/landlords/erased.py; docs/DECISIONS.md, 33):
+    # no backup was restored here, so nothing had come back, and it says how many erasures it noted. Before that
+    # line, since 6 December 2026, one about reports closed more than six years ago (src/landlords/old_reports.py;
+    # docs/DECISIONS.md, 34; tests/test_old_reports.py): none here is that old.
+    said, old_reports, erased, afresh = result.output.splitlines()
+    assert old_reports == "Reports: 0 closed more than 6 years ago had what was written in them deleted."
+    assert re.fullmatch(r"Nothing erased had come back: no restore to make good\. \d+ new erasure\(s\) noted in "
+                        r"erased\.jsonl\.", erased), erased
     assert afresh == "Wrote the database out afresh: nothing deleted is left in the file."
     return json.loads(said)
 
@@ -581,8 +589,8 @@ def test_what_the_site_deletes_is_deleted_from_the_old_tables_the_file_and_the_b
     assert rows(old.state_db, "select id, email from reports where id in (2, 4)") == [(2, None), (4, None)]
     night = backup(old, clock, tmp_path / "backups")
     for where in (old.state_db, night):
-        assert holds(where, "reader@example.org", "c@d.org") == [], where       # gone from the bytes, not only the rows
-    assert holds(copy, "reader@example.org", "c@d.org")       # the copy made before the move still has them: it is
+        assert holds(where, "reader@example.org", "c@d.example") == [], where       # gone from the bytes, not only the rows
+    assert holds(copy, "reader@example.org", "c@d.example")       # the copy made before the move still has them: it is
     assert set(OLD_TABLES) <= open_state(old, clock).tables()  # kept as long as a backup is, and then deleted
 
     # three months after statement 6 ended: its address goes from the package's row and notes, and from the old ones

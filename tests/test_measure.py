@@ -89,8 +89,10 @@ def test_off_the_policy_is_unchanged_and_names_no_google_host(settings):
     r = TestClient(api.create_app(settings)).get("/")
     assert r.headers["content-security-policy"] == api.CSP
     assert not GOOGLE.search(r.headers["content-security-policy"])
+    # object-src 'none' joined it on 5 December 2026, with the family's set of headers (docs/DECISIONS.md, 33;
+    # tests/test_security.py): nothing else changed, and nothing was loosened
     assert api.CSP == ("default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; "
-                       "form-action 'self'; frame-ancestors 'none'; base-uri 'none'")
+                       "object-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'")
 
 
 def test_on_the_policy_adds_exactly_the_kits_hosts(settings):
@@ -104,7 +106,7 @@ def test_on_the_policy_adds_exactly_the_kits_hosts(settings):
     assert directives["img-src"] == ["'self'", "data:", *KIT_CSP["img-src"]]
     assert directives["connect-src"] == ["'self'", *KIT_CSP["connect-src"]]
     assert directives["frame-src"] == ["'self'", *KIT_CSP["frame-src"]]
-    for name in ("default-src", "style-src", "form-action", "frame-ancestors", "base-uri"):
+    for name in ("default-src", "style-src", "object-src", "form-action", "frame-ancestors", "base-uri"):
         assert directives[name] == {d.split()[0]: d.split()[1:] for d in api.CSP.split("; ")}[name]
     assert "unsafe" not in policy and "*" not in policy
 

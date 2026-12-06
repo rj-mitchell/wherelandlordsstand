@@ -121,7 +121,8 @@ points out where it matters; and search and compare need JavaScript.
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). To report a mistake on the site, use its
-[corrections page](https://wherelandlordsstand.com/corrections/).
+[corrections page](https://wherelandlordsstand.com/corrections/). To report a security problem, see
+[SECURITY.md](SECURITY.md).
 
 ## Licence
 

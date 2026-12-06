@@ -38,13 +38,15 @@ stylesheet, also run the accessibility check against a running `landlords serve`
 - Write in plain British English, in sentence case, with dates in the form 6 November 2026.
 - Every sentence a reader sees lives in `config/wording.toml`, `config/pages.toml` or `config/rights.toml`, written
   for a reading age of about 9. Wording shared across the sites follows the Where They Stand family style guide
-  (`family/GLOSSARY.md` in the charity's private repository).
+  (`family/GLOSSARY.md` in the charity's private repository). The parts of the privacy notice that every site
+  shares are worded in the family kit and copied into `config/privacy/`.
 - Page text has curly quotation marks and apostrophes (’ “ ”), as on every site of the family; straight ones only in
   code and comments. Names from the publishers' files are shown tidied ("Bristol, City of" as "Bristol", "St." as "St",
   curly apostrophes: `tidy_name` in `src/landlords/register.py`; a London borough as "Camden Council": `landlord_name`),
   but matched, stored, downloaded and used for addresses as published (docs/DECISIONS.md, 28 and 31).
 - Never change a publisher's figure. A figure shown on the site must trace to a source file and year.
-- Don't edit `src/landlords/family/`; it is a copy of the family kit (see [docs/DESIGN.md](docs/DESIGN.md)).
+- Don't edit `src/landlords/family/` or `config/privacy/`; they are copies of the family kit (see
+  [docs/DESIGN.md](docs/DESIGN.md)).
 - Code is checked with ruff (`pyproject.toml`). Keep comments short and about the code as it is.
 - A product decision goes in [docs/DECISIONS.md](docs/DECISIONS.md).
 

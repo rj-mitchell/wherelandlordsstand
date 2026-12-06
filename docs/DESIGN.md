@@ -1,6 +1,6 @@
 # Design
 
-Where Landlords Stand uses the Where They Stand family's design (family kit 2.8.2): white pages, no grey boxes
+Where Landlords Stand uses the Where They Stand family's design (family kit 2.9.0): white pages, no grey boxes
 (blocks are set apart by space, a rule, or a book's spine down their edge), large type, Source Serif 4 for headings
 and Source Sans 3 for everything else. Each family site has its own cloth colour, shown
 as a solid band across the top of every page. This site's cloth is roof slate, `#40484D`, on the United Kingdom
@@ -23,7 +23,10 @@ card) so that someone who has seen one site recognises the next. The pages thems
 ## The family kit
 
 The kit's files are copied into `src/landlords/family/` by the kit's own sync script and never edited here
-(docs/OPERATIONS.md, "Scoring and the pages"). To change them, change the kit and sync again.
+(docs/OPERATIONS.md, "Scoring and the pages"). To change them, change the kit and sync again. The same script, with
+`--privacy config/privacy`, writes the kit's wording for the blocks every site's privacy notice shares (kit 2.9.0)
+into `config/privacy/`, beside the site's own wording: the build reads `privacy.json` there as it writes the privacy
+page, and copies nothing from the folder into the pages (docs/DECISIONS.md, 35).
 
 - `head.html` gives every page its favicons, the web manifest (`site.webmanifest`), `theme-color` (roof slate),
   preloads for the two typefaces' main files, the kit's stylesheets and fonts, `og:site_name`, `og:locale`,

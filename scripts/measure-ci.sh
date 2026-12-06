@@ -6,9 +6,11 @@
 #
 # It makes a test build in a temporary folder: the family kit's files and the pages that need none of the publishers'
 # files (privacy, corrections, "If you're named", your rights, about, the small print), written by the build's
-# own functions with [ads] measurement on and a made-up tag. The measurement privacy notice is a draft in
-# config/wording.toml, and the build refuses to write it while it says NNNNNNN or "(draft": so the notice is finished
-# in a copy of config/ in the temporary folder, and the test build reads its wording from the copy. Then it serves
+# own functions with [ads] measurement on and a made-up tag. The measurement privacy notice is a draft: its date line
+# in config/wording.toml says "(draft", and the family kit's "Data controller" for it, in config/privacy/, says
+# "charity number NNNNNNN", and the build refuses to write it while it says either. So the notice is finished in a
+# copy of config/ in the temporary folder, and the test build reads its wording and the kit's blocks from the copy
+# (the kit's files in the repository are never edited). Then it serves
 # the build with `landlords serve` and runs scripts/measure-check.mjs against the privacy page and the corrections
 # page: nothing goes to Google before "Accept", the two buttons look the same, "Reject" stores only the choice, and
 # withdrawing deletes Google's cookies. The test answers every request to Google itself, so nothing leaves this
@@ -28,7 +30,8 @@ cleanup() {
 trap cleanup EXIT
 
 cp -R config "$tmp/config"
-sed -i -e 's/NNNNNNN/1234567/g' -e 's/ (draft, for when measurement is turned on)//' "$tmp/config/wording.toml"
+sed -i -e 's/ (draft, for when measurement is turned on)//' "$tmp/config/wording.toml"
+sed -i -e 's/NNNNNNN/1234567/g' "$tmp/config/privacy/privacy.json"
 
 export LANDLORDS_DATA_DIR="$tmp/data" LANDLORDS_ADS_MEASUREMENT=1 LANDLORDS_ADS_TAG=AW-123456789
 uv run python - "$tmp/config" <<'PY'
@@ -37,7 +40,7 @@ from pathlib import Path
 
 from landlords import config
 
-config.CONFIG_DIR = Path(sys.argv[1])     # the wording, with the measurement notice finished in the copy
+config.CONFIG_DIR = Path(sys.argv[1])     # the wording and the kit's blocks, with the notice finished in the copy
 
 from landlords import site, site_pages  # noqa: E402
 

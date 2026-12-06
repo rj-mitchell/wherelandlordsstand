@@ -140,9 +140,11 @@ def test_the_privacy_page_says_what_the_code_does():
 
     from landlords.config import load_toml
     from landlords.replies import RULES
+    from landlords.site_pages import privacy_notice
     from landlords.state import BACKUPS_KEPT_DAYS
 
-    sections = dict(load_toml("wording.toml")["privacy"]["sections"])
+    # the notice as it is shown: the family kit's blocks are in it (docs/DECISIONS.md, 35); these are the site's own
+    sections = dict(privacy_notice(load_toml("wording.toml"), measured=False)["sections"])
     assert ("is kept while the statement is waiting or shown, and deleted three months after it is withdrawn, "
             "declined or removed.") in sections["Statements from landlords"]
     assert RULES.email_kept_months == 3
@@ -177,25 +179,34 @@ def test_the_privacy_page_follows_the_familys_skeleton(monkeypatch):
     with the glossary's sentence, what is kept, "Outside the UK", "Legal basis", "Your rights" and "Complaints". The
     page while measuring has the same sections in the same order, with measurement's own added. The privacy audit of
     2 December 2026 (docs/DECISIONS.md, 25) added Cloudflare's part, hosting, email, transfers, restriction, the right
-    to object in a paragraph of its own, and complaints to us first and then the Information Commission."""
+    to object in a paragraph of its own, and complaints to us first and then the Information Commission.
+
+    Since kit 2.9.0 (docs/DECISIONS.md, 35) "Data controller", the paragraph about Cloudflare, "Outside the UK", "Your
+    rights" and "Complaints" are the family kit's blocks, put in as the page is built, so this reads each notice as it
+    is shown (``privacy_notice``), where it used to read the wording file. Three things it pinned changed with the
+    kit's words and are pinned as they are now: the paragraph about Cloudflare, which is the kit's, with the site's
+    own "We do not keep logs of visits." after it; "Outside the UK" while measuring, which gains the kit's sentence
+    about Google; and each of the kit's sections is a list of paragraphs."""
     from landlords import site
     from landlords.config import load_toml
-    from landlords.site_pages import privacy_html
+    from landlords.site_pages import privacy_html, privacy_notice
 
     w = load_toml("wording.toml")
-    plain, measured = w["privacy"], w["privacy_measurement"]
+    plain, measured = privacy_notice(w, measured=False), privacy_notice(w, measured=True)
     html = privacy_html(w)
     main = html.split('<main id="main" class="wts-wrap">')[1].split("</main>")[0]
     assert main.startswith("<h1>Privacy</h1><p>This site uses no cookies, advertising or tracking, and needs no "
                            'account. This page says what we keep, and for how long.</p><p class="hint">Last updated ')
     assert "<title>Privacy | Where Landlords Stand</title>" in html
     headings = [s[0] for s in plain["sections"]]
-    assert headings[0] == "Data controller" and headings[-4:] == [
-        "Outside the UK", "Legal basis", "Your rights", "Complaints"]
-    assert plain["sections"][0][1].startswith(
+    assert headings == ["Data controller", "Cookies and tracking", "Searches", "Reports of mistakes",
+                        "Statements from landlords", "Backups", "Visits, hosting and email", "Outside the UK",
+                        "Legal basis", "Your rights", "Complaints"]
+    assert plain["sections"][0][1] == [
         "Where Landlords Stand is a Where They Stand project. Where They Stand is applying to register as a charity "
         "in England and Wales. Until it is registered, the sites are run by its founder, Rob Mitchell, who is the "
-        "data controller for the personal information described here. Once it is registered, the charity will be.")
+        "data controller for the personal information described here. Once it is registered, the charity will be. "
+        "Contact: [admin@wherelandlordsstand.com](mailto:admin@wherelandlordsstand.com)."]
     for version in (plain, measured):
         sections = {s[0]: s[1] for s in version["sections"]}
         rights, objecting = sections["Your rights"]
@@ -208,18 +219,30 @@ def test_the_privacy_page_follows_the_familys_skeleton(monkeypatch):
                                     "basis of legitimate interests")
         assert "object" not in rights and "ico.org.uk" not in rights + objecting
         assert ("this does not affect measurement made before you withdrew it" in rights) is (version is measured)
-        assert sections["Complaints"].startswith("If you’re unhappy with how we have handled information about you, "
-                                                 "please tell us first at [admin@wherelandlordsstand.com]")
-        assert "We acknowledge every complaint within 30 days" in sections["Complaints"]
-        assert sections["Complaints"].endswith("[Information Commission (the ICO)]"
-                                               "(https://ico.org.uk/make-a-complaint/).")
+        (complaints,) = sections["Complaints"]
+        assert complaints.startswith("If you’re unhappy with how we have handled information about you, "
+                                     "please tell us first at [admin@wherelandlordsstand.com]")
+        assert "We acknowledge every complaint within 30 days" in complaints
+        assert complaints.endswith("[Information Commission (the ICO)](https://ico.org.uk/make-a-complaint/).")
         assert "security cookie" in sections["Cookies and tracking"]
+        # one address for everything, the owner's choice of 6 December 2026: the controller's, for rights, for complaints
+        (controller,) = sections["Data controller"]
+        assert controller.endswith("Contact: [admin@wherelandlordsstand.com](mailto:admin@wherelandlordsstand.com).")
+        # "Visits, hosting and email": the kit's paragraph about Cloudflare, then the site's own three
+        cloudflare, logs, hosting, email = sections["Visits, hosting and email"]
+        assert cloudflare.startswith("Cloudflare carries visits to wherelandlordsstand.com to the server, as our "
+                                     "processor, to shield the site from floods of automated requests.")
+        assert logs == "We do not keep logs of visits."
+        assert hosting.startswith("The site runs on a virtual server rented from Hostkey, in a London data centre.")
+        assert email.startswith("Email sent to admin@wherelandlordsstand.com passes through Cloudflare’s email routing")
     assert main.count("ico.org.uk") == 1 and "Commissioner" not in main
     assert '<a href="https://ico.org.uk/make-a-complaint/">Information Commission (the ICO)</a>' in main
     # Cloudflare, hosting and email; and the transfers outside the UK, with their safeguards
-    for words in ("Cloudflare sees each request as it passes, including your IP address.",
+    for words in ("It sees each request as it passes, including your IP address, possibly outside the UK, under "
+                  '<a href="https://www.cloudflare.com/privacypolicy/">Cloudflare’s privacy policy</a>.',
                   "Its analytics and visitor tracking are turned off.",
-                  "it may set a short-lived security cookie for that purpose only.",
+                  "it may set a short-lived security cookie for that purpose only.</p>"
+                  "<p>We do not keep logs of visits.</p>",
                   "virtual server rented from Hostkey, in a London data centre",
                   "passes through Cloudflare’s email routing to the charity’s email account at Google (Gmail).",
                   "UK Extension to the EU–US Data Privacy Framework",
@@ -233,11 +256,170 @@ def test_the_privacy_page_follows_the_familys_skeleton(monkeypatch):
     assert '<a href="https://wheretheystand.uk/corrections">Where They Stand’s corrections page</a>' in main
     # the two versions: the same headings in the same order, measurement's one section apart
     assert [s[0] for s in measured["sections"] if len(s) < 3] == headings
+    assert [s for s in measured["sections"] if len(s) > 2] == [measured["sections"][2]]
+    assert measured["sections"][2][0::2] == ["Measuring visits for Google’s advertising grant", "measurement"]
     same = dict((s[0], s[1]) for s in measured["sections"])
-    for heading in ("Statements from landlords", "Backups", "Visits, hosting and email", "Outside the UK",
-                    "Complaints"):
+    for heading in ("Statements from landlords", "Backups", "Visits, hosting and email", "Complaints"):
         assert same[heading] == dict(plain["sections"])[heading], heading
+    # "Outside the UK" was the same in both until kit 2.9.0: while measuring it now also says where the Google tag's
+    # information goes
+    google = ("If you accept measurement, what the Google tag sends goes to Google LLC in the United States, under "
+              "the same certification. ")
+    (outside,), (outside_measured,) = dict(plain["sections"])["Outside the UK"], same["Outside the UK"]
+    assert google not in outside and outside_measured == outside.replace("You can ask us", google + "You can ask us")
     assert site.measuring() == ""
+
+
+def plain_words(paragraph: str) -> str:
+    """A paragraph as a reader sees it: its links as their words."""
+    import re
+
+    return re.sub(r"\[([^\]]+)\]\([^)\s]+\)", r"\1", paragraph)
+
+
+@pytest.fixture
+def drawn(settings, tmp_path, monkeypatch):
+    """Each version of the privacy page as the build writes it, and the kit's blocks it was built from: "plain" with
+    the measurement switch off, as it ships, and "measurement" with it on. The draft's two placeholders are filled
+    for the second, as they will be before the switch is turned on, since the build refuses the draft."""
+    import dataclasses
+    import json
+
+    from landlords import site, site_pages
+    from landlords.config import load_kit_privacy, load_toml
+
+    saved = (site._LAUNCHED, site._SITE, dict(site._ASSETS), site._MEASURE, dict(site._PARTS))
+    kit = json.loads(json.dumps(load_kit_privacy()).replace("NNNNNNN", "1234567"))
+    monkeypatch.setattr(site_pages, "load_kit_privacy", lambda: kit)
+    w = load_toml("wording.toml")
+    w["privacy_measurement"] = {**w["privacy_measurement"], "updated": "Last updated 1 March 2027."}
+    pages = {}
+    for version, on in (("plain", False), ("measurement", True)):
+        s = dataclasses.replace(settings, raw={**settings.raw, "ads": {"measurement": on, "tag": "AW-123456789"}})
+        site.use_build(s, site.write_assets(tmp_path / version, measure=on), False)
+        assert bool(site.measuring()) is on
+        html = site_pages.privacy_html(w)
+        pages[version] = html.split('<main id="main" class="wts-wrap">')[1].split("</main>")[0]
+    yield pages, kit
+    site._LAUNCHED, site._SITE, site._ASSETS, site._MEASURE, site._PARTS = saved
+
+
+def test_each_notice_holds_each_of_the_kits_blocks_once(drawn):
+    """The blocks every site of the family shares are the family kit's (kit 2.9.0; docs/DECISIONS.md, 35): each
+    notice, as built, has every block of config/privacy/privacy.json for its version, each heading and each paragraph
+    once, in the kit's own markup (the folder's HTML files, which say the same as privacy.json), and the wording file
+    has no copy of its own left."""
+    import re
+    from html import unescape
+
+    from landlords.config import CONFIG_DIR
+
+    pages, kit = drawn
+    order = {"plain": ["controller", "cloudflare", "outsideUk", "rights", "complaints"],
+             "measurement": ["controller", "measurement", "cloudflare", "outsideUk", "rights", "complaints"]}
+    files = {"controller": "controller.html", "cloudflare": "cloudflare.html", "outsideUk": "outside-uk.html",
+             "rights": "rights.html", "complaints": "complaints.html", "measurement": "measurement.html"}
+    wording = (CONFIG_DIR / "wording.toml").read_text()
+    for version, main in pages.items():
+        blocks = kit[version]
+        assert sorted(blocks) == sorted(order[version])
+        text = unescape(re.sub(r"<[^>]+>", "", re.sub(r"</(h1|h2|p)>", "\n", main)))
+        at = []
+        for name in order[version]:
+            block = blocks[name]
+            if "heading" in block:
+                anchor = f' id="{block["id"]}"' if "id" in block else ""
+                assert main.count(f"<h2{anchor}>{block['heading']}</h2>") == 1, (version, name)
+                assert len(re.findall(rf"<h2[^>]*>{re.escape(block['heading'])}</h2>", main)) == 1, (version, name)
+            for paragraph in block["paragraphs"]:
+                assert text.count(plain_words(paragraph) + "\n") == 1, (version, name, paragraph)
+                # worded in the kit and nowhere here: not the paragraph, nor its first sentence
+                assert paragraph.split(". ")[0] not in wording, (version, name, paragraph)
+            # the kit's own HTML for the block, as it stands in the folder under its first line (a comment naming
+            # the kit), is in the page once, whole
+            folder = CONFIG_DIR / "privacy" / ("measurement" if version == "measurement" else "")
+            comment, markup = (folder / files[name]).read_text().split("\n", 1)
+            assert comment.startswith("<!-- Where They Stand family kit ") and comment.endswith(" -->")
+            markup = markup.replace("NNNNNNN", "1234567").replace("\n", "")
+            assert main.count(markup) == 1, (version, name)
+            at.append(main.index(markup))
+        assert at == sorted(at), version                            # and in the places they had
+        # the sections of the notice are the wording file's own and the kit's, each once
+        headings = re.findall(r"<h2[^>]*>(.*?)</h2>", main)
+        assert len(headings) == len(set(headings)) == (11 if version == "plain" else 12), headings
+    # what differs between the two: who the controller is, the kit's sentence about Google outside the UK, and
+    # withdrawing consent; the paragraph about Cloudflare and "Complaints" are the same in both
+    assert "(charity number 1234567)" in pages["measurement"] and "charity number" not in pages["plain"]
+    assert "Until it is registered" in pages["plain"] and "Until it is registered" not in pages["measurement"]
+    for name in ("cloudflare", "complaints"):
+        assert kit["plain"][name] == kit["measurement"][name]
+    assert "what the Google tag sends goes to Google LLC" not in pages["plain"]
+    # the wording that the kit's replaced is gone from both
+    for old in ("Visits pass through Cloudflare, which protects the site.",
+                "Cloudflare sees each request as it passes, including your IP address. Its analytics",
+                "Google receives this information as an independent controller"):
+        assert old not in pages["plain"] + pages["measurement"] and old not in wording, old
+
+
+def test_the_wording_file_must_name_each_of_the_kits_blocks_once():
+    """The build stops, saying why, if a notice leaves out one of the kit's blocks, names one twice, names one the kit
+    doesn't have, or puts one in the wrong kind of place: a notice can't go out without a block or with two."""
+    from landlords.config import load_kit_privacy, load_toml
+    from landlords.site_pages import privacy_sections
+
+    t, blocks = load_toml("wording.toml")["privacy"], load_kit_privacy()["plain"]
+    assert [s[0] for s in privacy_sections(t, blocks)][0] == "Data controller"
+    own = [s for s in t["sections"] if isinstance(s, list)]
+    kit = [s for s in t["sections"] if isinstance(s, dict)]
+    assert kit == [{"kit": "controller"}, {"kit": "outsideUk"}, {"kit": "rights"}, {"kit": "complaints"}]
+    for sections, why in (
+            (own, "must name each of the kit's blocks"),                              # none of them
+            ([s for s in t["sections"] if s != {"kit": "rights"}], "must name each"),  # one left out
+            ([*t["sections"], {"kit": "complaints"}], "must name each"),              # one twice
+            ([*t["sections"], {"kit": "measurement"}], "is no block of"),             # not in this version
+            ([*t["sections"], {"kit": "cloudflare"}], "has no heading"),              # a paragraph as a section
+            ([*t["sections"], ["More", [{"kit": "rights"}]]], "has a heading")):      # a section as a paragraph
+        with pytest.raises(RuntimeError, match=why):
+            privacy_sections({**t, "sections": sections}, blocks)
+    # the site's own sections come back exactly as the wording file has them
+    assert [s for s in privacy_sections(t, blocks) if s in own] == [
+        s for s in own if s[0] != "Visits, hosting and email"]
+
+
+def test_the_kits_privacy_folder_is_never_at_a_public_address(settings, tmp_path, drawn):
+    """config/privacy/ is read as the privacy page is built and never copied: the draft notice for when measurement
+    is on says "charity number NNNNNNN" and must not be fetched from the running site (docs/DECISIONS.md, 35). The
+    build's own step that copies the kit's files writes none of the folder's, with the switch off or on, and the site
+    answers none of the addresses it might have had. tests/test_data.py checks the same of the real pages."""
+    import hashlib
+
+    from landlords.config import CONFIG_DIR
+
+    folder = CONFIG_DIR / "privacy"
+    kit = {hashlib.sha256(p.read_bytes()).hexdigest() for p in folder.rglob("*") if p.is_file()}
+    assert b"NNNNNNN" in (folder / "privacy.json").read_bytes() and len(kit) >= 12
+    for version in ("plain", "measurement"):                        # the files `drawn` had the build copy
+        written = [p for p in (tmp_path / version).rglob("*") if p.is_file()]
+        assert len(written) > 10
+        for path in written:
+            assert path.name != "privacy.json" and hashlib.sha256(path.read_bytes()).hexdigest() not in kit, path
+            assert b"NNNNNNN" not in path.read_bytes(), path
+    # the notice as it ships, measurement off, served by the site
+    pages, _ = drawn
+    root = settings.data_dir / "site"
+    (root / "privacy").mkdir(parents=True)
+    (root / "index.html").write_text("<h1>home</h1>")
+    (root / "privacy" / "index.html").write_text(pages["plain"])
+    client = TestClient(api.create_app(settings))
+    served = client.get("/privacy/")
+    assert served.status_code == 200 and "<h2>Data controller</h2>" in served.text
+    assert "NNNNNNN" not in served.text and "charity number" not in served.text
+    for address in ("/privacy/privacy.json", "/privacy.json", "/config/privacy/privacy.json", "/family/privacy.json",
+                    "/assets/privacy.json", "/privacy/controller.html", "/privacy/measurement/controller.html",
+                    "/config/privacy/measurement/controller.html", "/family/measurement/controller.html",
+                    "/privacy/VERSION", "/../config/privacy/privacy.json", "/privacy/..%2f..%2fconfig/privacy/privacy.json"):
+        r = client.get(address)
+        assert r.status_code == 404 and "NNNNNNN" not in r.text and "charity number" not in r.text, address
 
 
 def test_searches_that_found_nothing_are_kept_for_90_days(settings, site, monkeypatch):

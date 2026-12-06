@@ -353,7 +353,7 @@ what is hidden, so a page is not left hidden by oversight.
 `data/state.db` (on the server, in the `landlords-data` volume) is the one thing that can't be rebuilt from the
 publishers' files. `src/landlords/state.py` opens it through the shared package, wts-core. It holds the package's
 tables, each named `wts_…` (reports, statements and their log), and this site's own two: `missed` (searches that
-found nothing, kept for 90 days) and `approvals` (the links in the weekly email). Until 1 February 2027 it also holds the site's old
+found nothing, kept for 90 days, never with words shaped like a postcode or an address) and `approvals` (the links in the weekly email). Until 1 February 2027 it also holds the site's old
 tables (below, "The move onto wts-core").
 
 ### Nightly housekeeping
@@ -364,7 +364,9 @@ tables (below, "The move onto wts-core").
 2. deletes the email address of each statement withdrawn, declined or removed three months ago, lapses what nobody
    has decided in three months, and deletes the email address of each report open that long;
 3. deletes the words of searches that found nothing once they are 90 days old (`state.MISSED_KEPT_DAYS`; the day
-   of the search is the first of the 90), as the privacy page ("Searches") says;
+   of the search is the first of the 90), as the privacy page ("Searches") says, and any whose words are shaped like
+   a postcode or a home's address (`state.looks_like_an_address`), which are never kept: the site refuses them, and
+   deletes any it finds when it starts too, such as those from before 6 December 2026 or put back by a restore;
 4. until 1 February 2027, deletes the addresses of step 2 from the site's old tables, and from the old copy of any note
    an address was written into; on 1 February 2027 it drops the old tables;
 5. deletes `state.pre-wts-core.<date>.db` once it is more than 60 days old (as long as off-site backups are

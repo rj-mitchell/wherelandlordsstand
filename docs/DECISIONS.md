@@ -760,3 +760,53 @@ kit's own markup, and the wording file has no copy; the build's refusals; nothin
 copies, and the site answers none of its addresses), `tests/test_data.py` (the real pages hold no `privacy.json`,
 no file of the folder and no "NNNNNNN", with measurement off or on), `tests/test_measure.py` and
 `scripts/measure-ci.sh` (the draft is finished in a copy, in both places it now has placeholders).
+
+## 36. Postcodes in missed searches, touch targets and the fixes from the UX audit of 6 December 2026
+
+The owner had the six live sites inspected on 6 December 2026, and the charity's plan of that day
+(`plans/2026-12-06-audit-plan.md` in wheretheystand-charity) kept the findings that held up. This site's:
+
+**Postcodes and addresses are never sent or kept (WLS-01; the owner, 6 December 2026, the plan's question 2).** A
+search that finds nothing is still sent automatically, as in 25 and 32.12, but never words shaped like where someone
+lives: a UK postcode, whole or anywhere in the words, or its first half alone (or with the start of the second, as it
+is typed), in any case and with or without its space; a house number and a street ("12 High Street", "3a The
+Avenue"); a flat or unit number. search.js doesn't send them (`personal`), and the server refuses them if they come
+(`state.looks_like_an_address`, run on the whole of the words before they are cut to 80 characters), answering
+`"noted": false`, so "We've noted the name" never shows for them. The two hold the same rules on the same normalised
+words, and a test runs both on the same list. A postcode is answered, in place of "We couldn't find that name", with
+"That looks like a postcode, so we haven't kept it. …", linking the hub's postcode finder
+(https://wheretheystand.uk/find, which lists the landlords in a postcode's council area) and the list of council
+areas (`[search] postcode`). Searches already kept with such words are deleted when the site starts and by
+`landlords nightly` (in its count `searches_deleted`); a second run finds nothing, and the nightly also catches any a
+restore puts back. The privacy notices' "Searches" says "Anything that looks like a postcode, or a house number and
+street, is never sent, and we wouldn't keep it if it were." Both stay dated 6 December 2026, already that day's (34).
+One registered landlord's name, J49 Ltd, has a postcode's shape: a search for it still finds it, but a miss on it is
+not counted.
+
+**Touch targets (WLS-02; the owner, 6 December 2026, the plan's question 4).** On a touch screen the search's result
+links reach 44px tall (with padding inside their rows, so the list looks the same), and the A to Z letters 44px
+square, closer together. A figure's source numbers ([1], [2]) are at least 24px square everywhere, with a little room
+between them, and 44px on a touch screen, the extra kept out of the line. With a mouse nothing else changes.
+
+These are the implementer's choices, from the plan, not the owner's:
+
+- **The Decent Homes figure (WLS-03).** RP01, the only banded figure where lower is better, says so beside its band
+  in the figures table: "lower middle (fewer homes below the standard is better)" (`[bands] lower_better`;
+  `profile.bands_for` now passes each measure's `better`). The four band names stay (2). The plan suggested "fewer is
+  better" for the complaints and anti-social behaviour counts too; that would contradict the method, which doesn't
+  compare them because a high count can mean tenants find it easy to complain or report (docs/METHOD.md). Their names
+  say that instead: "First-stage complaints per 1,000 homes (a high number can mean it's easy to complain)", and
+  "… easy to report" for anti-social behaviour (`[bands] volume`).
+- **Compare on a phone (WLS-04).** Its column headings' least width is 6.5rem, down from 8rem, and long words break,
+  so two landlords fit a 390px phone without clipping a word; the table's box takes the family kit's `wts-scroll`
+  (kit 2.10.0) for its shadow while there is more to see. The box is on the page's own background, so
+  `--wts-scroll-bg` is left as it is.
+- **Clear (WLS-05).** The message when nothing is found ends with a small edged "Clear" button that empties the box
+  and puts the cursor back in it (`[search] clear`).
+- **Addresses people guess.** `/methodology` goes for good to `/method/` and `/developers`, which was not found
+  before, to `/data/`, each with or without its slash and keeping its query (`MOVED` in `src/landlords/api.py`).
+
+Nothing here adds a `style` attribute or a `<style>` element, so the strict policy of 33 still holds. Tests:
+`tests/test_site.py` (the search page: postcodes and addresses not sent, the postcode line, Clear, search.js and the
+server agreeing; the figures table's words), `tests/test_privacy.py` (refused by the server, deleted at start and
+each night, the notices' words), `tests/test_api.py` (the two new addresses).

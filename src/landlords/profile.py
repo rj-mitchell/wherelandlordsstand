@@ -122,7 +122,9 @@ def bands_for(data: Data, lid: str) -> dict:
         measures = []
         for m in p["measures"]:
             s = by.get((latest, "measure", m))
+            # "better": which way the measure runs, so the page can say so where lower is better (RP01)
             measures.append({"key": m, "label": r["measures"][m]["label"], "unit": r["measures"][m]["unit"],
+                             "better": r["measures"][m]["better"],
                              "value": s["value"] if s else None, "band": s["band"] if s else None,
                              "note": s["note"] if s else ""})
         out["pillars"].append({"key": key, "label": p["label"], **item("pillar", key), "measures": measures})
@@ -138,8 +140,8 @@ def bands_for(data: Data, lid: str) -> dict:
         row = next((t for t in tsm_rows if t["measure"] == m and t["method"] == "all"
                     and t["stock_type"] in (stock, "ALL")), None)
         if row:
-            other.append({"key": m, "label": spec["label"], "unit": spec["unit"], "value": row["value"],
-                          "status": row["status"]})
+            other.append({"key": m, "label": spec["label"], "unit": spec["unit"], "better": spec["better"],
+                          "value": row["value"], "status": row["status"]})
     out["other"] = other
     return out
 

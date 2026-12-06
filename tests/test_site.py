@@ -317,7 +317,7 @@ def _run_search_page(names: list[dict], q: str, answer: dict | None = None) -> d
     js = Path(__file__).parents[1] / "src/landlords/static/search.js"
     script = f"""
       const shown = [], posts = [];
-      const input = {{ value: "", addEventListener() {{}} }};
+      const input = {{ value: "", focused: false, addEventListener() {{}}, focus() {{ this.focused = true; }} }};
       const els = {{
         search: {{ dataset: {{ root: "" }}, querySelector: () => input, addEventListener() {{}} }},
         results: {{ set innerHTML(v) {{ shown.length = 0; }}, append(el) {{ shown.push(el); }} }},
@@ -325,9 +325,16 @@ def _run_search_page(names: list[dict], q: str, answer: dict | None = None) -> d
         "search-text": {{ textContent: {json.dumps(text)} }},
       }};
       global.window = global;                                         // as in a browser, WLS is a global
-      global.document = {{ getElementById: (id) => els[id], createElement: () => {{
+      const buttons = [];
+      global.document = {{ getElementById: (id) => els[id], createElement: (tag) => {{
+        if (tag === "button") {{
+          const b = {{ textContent: "", addEventListener(ev, f) {{ this.click = f; }} }};
+          buttons.push(b);
+          return b;
+        }}
         const noted = {{ textContent: "" }};
-        return {{ innerHTML: "", noted, isConnected: true, querySelector: () => noted }};
+        return {{ innerHTML: "", noted, isConnected: true, querySelector: () => noted,
+                  append(x) {{ this.innerHTML += typeof x === "string" ? x : `<button class="${{x.className}}">${{x.textContent}}</button>`; }} }};
       }} }};
       const answer = {json.dumps(answer)};
       global.location = {{ search: "?q=" + encodeURIComponent({json.dumps(q)}) }};
@@ -337,7 +344,13 @@ def _run_search_page(names: list[dict], q: str, answer: dict | None = None) -> d
       require({json.dumps(str(js))});
       const items = () => shown.map((el) => el.innerHTML.replace('<span class="noted"></span>',
         el.noted.textContent ? `<span class="noted">${{el.noted.textContent}}</span>` : ""));
-      setTimeout(() => console.log(JSON.stringify({{ items: items(), posts, status: els["results-status"].textContent }})), 50);
+      setTimeout(() => {{
+        const found = {{ items: items(), posts, status: els["results-status"].textContent }};
+        if (!buttons.length) return console.log(JSON.stringify(found));
+        buttons.at(-1).click();                                       // "Clear": the box is emptied, and focused
+        setTimeout(() => console.log(JSON.stringify({{ ...found, cleared: {{ value: input.value, focused: input.focused,
+          items: shown.length, status: els["results-status"].textContent }} }})), 600);   // after the status's half second
+      }}, 50);
     """
     return json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
 
@@ -361,7 +374,7 @@ def test_the_search_page_counts_a_miss_when_it_finds_only_landlords_without_a_pa
     from landlords.config import load_toml
 
     s = load_toml("wording.toml")["search"]
-    areas = f' <a href="areas/">{s["areas_link"]}</a>'
+    areas = f' <a href="areas/">{s["areas_link"]}</a> <button class="clear">{s["clear"]}</button>'
     r = _run_search_page(_search_names(), "Tiny Homes")
     assert r["items"] == [s["small"].replace("{name}", "Tiny Homes Limited"), s["unlisted_areas"] + areas]
     assert r["status"] == s["found_small"] and r["posts"] == [{"q": "Tiny Homes"}]
@@ -380,6 +393,75 @@ def test_the_search_page_counts_a_miss_when_it_finds_only_landlords_without_a_pa
     assert r["items"][-1] == s["unlisted_areas"] + areas
     r = _run_search_page(_search_names(), "Example Council")
     assert r["posts"] == [] and r["items"][0].startswith('<a href="landlords/example-council/">')
+
+
+def test_the_search_page_never_sends_a_postcode_or_an_address_and_points_a_postcode_to_the_finder():
+    """Words shaped like a postcode or a home's address are never sent as a missed search (the owner, 6 December
+    2026; docs/DECISIONS.md, 36). A postcode is answered with the list of council areas and the hub's postcode
+    finder, in place of "We couldn't find that name"."""
+    from landlords.config import load_toml
+
+    s = load_toml("wording.toml")["search"]
+    clear = f' <button class="clear">{s["clear"]}</button>'
+    line = (s["postcode"].replace("{areas}", f'<a href="areas/">{s["postcode_areas"]}</a>')
+            .replace("{finder}", f'<a href="https://wheretheystand.uk/find">{s["postcode_finder"]}</a>'))
+    for q in ("SW1A 1AA", "sw1a1aa", "  m1   1ae ", "SW1A", "b33", "EC1A 1", "Flat 2, SW1A 1AA"):
+        r = _run_search_page(_search_names(), q, {"ok": True, "noted": True})
+        assert r["posts"] == [] and r["items"] == [line + clear], q
+    for q in ("12 High Street", "3a The Avenue", "Flat 4", "14-16 Acacia Road, Leeds"):
+        r = _run_search_page(_search_names(), q, {"ok": True, "noted": True})
+        areas = f' <a href="areas/">{s["areas_link"]}</a>'
+        assert r["posts"] == [] and r["items"] == [s["none"] + areas + clear], q    # nothing noted: nothing was sent
+    assert _run_search_page(_search_names(), "Nobody At All")["posts"] == [{"q": "Nobody At All"}]
+
+
+def test_the_search_pages_clear_button_empties_the_box_and_puts_the_cursor_in_it():
+    r = _run_search_page(_search_names(), "Nobody At All")
+    assert r["cleared"] == {"value": "", "focused": True, "items": 0, "status": ""}
+    assert "cleared" not in _run_search_page(_search_names(), "Example Council")   # only when nothing is found
+
+
+def test_search_js_and_the_server_agree_on_what_looks_like_an_address():
+    """search.js's ``personal`` and ``postcode`` are the server's ``looks_like_an_address`` and
+    ``looks_like_a_postcode``, on the same words."""
+    import json
+    import shutil
+    import subprocess
+    from pathlib import Path
+
+    import pytest
+
+    from landlords.register import normalise
+    from landlords.state import looks_like_a_postcode, looks_like_an_address
+
+    if not shutil.which("node"):
+        pytest.skip("node not installed")
+    words = [normalise(q) for q in ADDRESSES + NOT_ADDRESSES]
+    js = Path(__file__).parents[1] / "src/landlords/static/search.js"
+    script = (f"global.window = global; global.document = {{ getElementById: () => null }}; require({json.dumps(str(js))});"
+              f"console.log(JSON.stringify({json.dumps(words)}.map((q) => [WLS.personal(q), WLS.postcode(q)])));")
+    got = json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
+    assert got == [[looks_like_an_address(q), looks_like_a_postcode(q)] for q in words]
+    # and the same street words
+    import re
+
+    from landlords.state import STREETS
+
+    pieces = re.search(r"const STREETS = (.*?);", js.read_text(), re.S).group(1)
+    assert "".join(re.findall(r'"([^"]*)"', pieces)) == STREETS
+
+
+# Words shaped like a postcode or an address, and names (and other words) that aren't
+ADDRESSES = ["SW1A 1AA", "sw1a1aa", "M1 1AE", "m11ae", "B33 8TH", "CR2 6XH", "DN55 1PT", "W1A 0AX", "EC1A 1BB",
+             "SW1A", "b33", "M1", "EC1A 1", "ec1a 1b", "my postcode is LS1 4AP please", "12 High Street",
+             "12, High St.", "3a The Avenue", "221B Baker Street", "Flat 3", "flat no 3", "Apartment 12",
+             "14-16 Acacia Road, Leeds", "1 Church Lane", "Unit 5"]
+NOT_ADDRESSES = ["Clarion", "Peabody", "A2Dominion Housing", "Housing 21", "1st Choice Homes", "B3 Living",
+                 "L&Q", "Leeds City Council", "Places for People", "Stonewater", "Notting Hill Genesis", "Unity Housing",
+                 "Thirteen Group", "Settle", "abri", "Riverside", "Flagship Housing", "Moat", "Home Group", "One Vision",
+                 "Bromford", "Orbit", "Southern Housing", "Wrekin Housing", "Optivo", "Sanctuary", "Paradigm",
+                 "The Guinness Partnership", "Two Rivers", "Gentoo", "Livv", "Clarion Housing Group",
+                 "ForHousing", "Westminster", "Peabody Trust", "123", "x"]
 
 
 # Titles and descriptions in search results (19 November 2026: people search for a landlord's "reviews" and
@@ -920,3 +1002,29 @@ def test_the_small_print_holds_the_terms_and_the_accessibility_statement(setting
                   "It was last tested on 5 December 2026.", "the courts of England and Wales have jurisdiction",
                   '<a href="../status/">Status</a>', "Last updated 5 December 2026."):
         assert words in main, words
+
+
+def test_the_figures_table_says_which_way_the_decent_homes_figure_and_the_counts_run():
+    """The Decent Homes row (RP01) is the only banded figure where lower is better, and says so beside its band; the
+    counts per 1,000 homes aren't compared, and say how to read them in their names (docs/DECISIONS.md, 36). The
+    four band names stay (2)."""
+    from landlords.config import load_toml
+    from landlords.score import rules
+    from landlords.site import measure_band, measure_label
+
+    w = load_toml("wording.toml")
+    lower = [m for m, spec in rules()["measures"].items() if spec["better"] == "lower"]
+    assert lower == ["RP01"]
+    rp01 = {"key": "RP01", "better": "lower", "band": 1, "label": "Homes that don’t meet the Decent Homes Standard"}
+    assert measure_band(rp01, w) == "bottom quarter (fewer homes below the standard is better)"
+    assert measure_band({**rp01, "band": 4}, w) == "top quarter (fewer homes below the standard is better)"
+    assert measure_band({**rp01, "band": None}, w) == ""
+    assert measure_band({"key": "TP02", "better": "higher", "band": 2}, w) == "lower middle"
+    assert measure_label({"key": "CH01_1", "better": "volume", "label": "First-stage complaints per 1,000 homes"}, w) == (
+        "First-stage complaints per 1,000 homes (a high number can mean it’s easy to complain)")
+    assert measure_label({"key": "NM01_2", "better": "volume", "label": "Cases"}, w) == (
+        "Cases (a high number can mean it’s easy to report)")
+    assert measure_label({"key": "TP05", "better": "higher", "label": "Satisfied the home is safe"}, w) == (
+        "Satisfied the home is safe")
+    volumes = {m[:4] for m, spec in rules()["measures"].items() if spec["better"] == "volume"}
+    assert volumes == set(w["bands"]["volume"])                      # every count has its words

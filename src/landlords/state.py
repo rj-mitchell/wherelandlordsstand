@@ -7,7 +7,7 @@ its docs/adr/0005). Two kinds of table live in it:
   (``wts_reports``, ``wts_statements``, ``wts_statement_log`` and the two beside them; src/landlords/replies.py).
   The package makes them, and only it reads or writes them.
 * This site's own, made here: ``missed`` (searches that found nothing: the words and the day, as a count, kept for
-  90 days, ``MISSED_KEPT_DAYS``) and
+  90 days, ``MISSED_KEPT_DAYS``, and never words shaped like a postcode or an address, ``looks_like_an_address``) and
   ``approvals`` (the links in the weekly email; only a hash of each token is kept, so the database can't approve).
 
 Before wts-core the site kept reports and statements in tables of its own (``reports``, ``statements``,
@@ -28,6 +28,7 @@ names, when the site starts, each night and on `landlords reapply-erased` (docs/
 
 from __future__ import annotations
 
+import re
 import secrets
 import sqlite3
 from datetime import date, timedelta
@@ -62,6 +63,30 @@ OLD_TABLES = ("reports", "statements", "statement_log")
 # The words of a search that found nothing are kept for 90 days, then deleted by `landlords nightly`, as the privacy
 # page says ("Searches"; docs/DECISIONS.md, 25). The day a search was made counts as the first of the 90.
 MISSED_KEPT_DAYS = 90
+
+# Words shaped like where someone lives are never kept, even as a search that found nothing (the owner, 6 December
+# 2026; docs/DECISIONS.md, 36): a UK postcode, whole or anywhere in the words, or its first half alone (or with the
+# start of the second, as it is being typed), in any case and with or without its space; a house number and a street
+# ("12 High Street", "3a The Avenue"); a flat or unit number. search.js sends none of them (``personal`` there, the
+# same rules), and the server checks again. Both look at the words as ``register.normalise`` leaves them: lower case,
+# letters, digits and single spaces ("the" is dropped, so "3a The Avenue" is "3a avenue").
+STREETS = ("street st road rd avenue ave lane ln close cl drive dr way court ct place pl crescent cres grove gardens "
+           "gdns terrace walk row mews rise square sq hill park parade green view gate vale wharf yard fields meadow "
+           "meadows estate villas cottages")
+_POSTCODE = re.compile(r"\b[a-z]{1,2}\d[a-z\d]? ?\d[a-z]{2}\b")
+_OUTWARD = re.compile(r"[a-z]{1,2}\d[a-z\d]?(?: ?\d[a-z]?)?")
+_STREET = re.compile(rf"\b\d{{1,4}}[a-z]?(?: [a-z]+){{0,4}} (?:{'|'.join(STREETS.split())})\b")
+_FLAT = re.compile(r"\b(?:flat|apartment|apt|unit|room)(?: no)? ?\d")
+
+
+def looks_like_a_postcode(words: str) -> bool:
+    """Whether normalised words are, or hold, a UK postcode, or are its first half alone."""
+    return bool(_POSTCODE.search(words) or _OUTWARD.fullmatch(words))
+
+
+def looks_like_an_address(words: str) -> bool:
+    """Whether normalised words are shaped like a postcode or a home's address, and so are never kept."""
+    return looks_like_a_postcode(words) or bool(_STREET.search(words) or _FLAT.search(words))
 
 
 def _reports(con: sqlite3.Connection) -> list[str]:
@@ -202,16 +227,31 @@ class State:
         self.db = db
         self.path = db.path
 
-    def missed(self, query: str) -> None:
+    def missed(self, query: str) -> bool:
+        """Count a search that found nothing (normalised words); whether it was kept. Words shaped like a postcode or
+        an address never are (``looks_like_an_address``)."""
+        if looks_like_an_address(query):
+            return False
         with self.db.connect() as con:
             con.execute("insert into missed (day, query, count) values (?, ?, 1) on conflict (day, query) "
                         "do update set count = count + 1", (self.db.clock.now().date().isoformat(), query))
+        return True
 
     def forget_old_missed(self) -> int:
-        """Delete the searches that found nothing made more than ``MISSED_KEPT_DAYS`` days ago; how many rows went."""
+        """Delete the searches that found nothing made more than ``MISSED_KEPT_DAYS`` days ago, and any shaped like a
+        postcode or an address (``forget_addresses``); how many rows went."""
         since = (self.db.clock.now().date() - timedelta(days=MISSED_KEPT_DAYS - 1)).isoformat()
         with self.db.connect() as con:
-            return con.execute("delete from missed where day < ?", (since,)).rowcount
+            old = con.execute("delete from missed where day < ?", (since,)).rowcount
+        return old + self.forget_addresses()
+
+    def forget_addresses(self) -> int:
+        """Delete the searches that found nothing whose words are shaped like a postcode or an address: those kept
+        before 6 December 2026, when the site started refusing them, or brought back by a restore. Run when the site
+        starts and each night (``forget_old_missed``); a second run finds nothing. How many rows went."""
+        with self.db.connect() as con:
+            found = [q for (q,) in con.execute("select distinct query from missed") if looks_like_an_address(q)]
+            return sum(con.execute("delete from missed where query = ?", (q,)).rowcount for q in found)
 
     def top_missed(self, days: int = 28, limit: int = 50) -> list[tuple]:
         since = (self.db.clock.now().date() - timedelta(days=days)).isoformat()

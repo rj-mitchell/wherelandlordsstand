@@ -5,7 +5,7 @@
 #   uv sync --frozen && bash scripts/measure-ci.sh
 #
 # It makes a test build in a temporary folder: the family kit's files and the pages that need none of the publishers'
-# files (privacy, corrections, "If you're named", your rights, about, terms, accessibility), written by the build's
+# files (privacy, corrections, "If you're named", your rights, about, the small print), written by the build's
 # own functions with [ads] measurement on and a made-up tag. The measurement privacy notice is a draft in
 # config/wording.toml, and the build refuses to write it while it says NNNNNNN or "(draft": so the notice is finished
 # in a copy of config/ in the temporary folder, and the test build reads its wording from the copy. Then it serves
@@ -50,8 +50,8 @@ pages = {"privacy/index.html": site_pages.privacy_html(w), "corrections/index.ht
          "corrections/thanks.html": site_pages.thanks_html(w), "named/index.html": site_pages.named_html(settings, w),
          "named/thanks.html": site_pages.named_thanks_html(w), "rights/index.html": site_pages.rights_html(w),
          "404.html": site_pages.not_found_html(w)}
-for name in ("about", "terms", "accessibility"):
-    pages[f"{name}/index.html"] = site_pages.text_page(settings, w, name, {"tested": "not yet", "tested_how": ""})
+pages["about/index.html"] = site_pages.text_page(settings, w, "about")
+pages["small-print/index.html"] = site_pages.small_print_html(settings, w)
 for address, html in pages.items():
     assert "measure." in html and "data-wts-measure-open" in html, f"{address} does not load measure.js"
     (out / address).parent.mkdir(parents=True, exist_ok=True)

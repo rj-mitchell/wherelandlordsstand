@@ -65,7 +65,7 @@ repository; the live site turns it on with `LANDLORDS_LAUNCHED=true` in `/opt/wh
 - On: `robots.txt` allows crawling and points to `/sitemap.xml`, which lists every page. This needs `[site] url`
   (or `LANDLORDS_SITE_URL`). Each page's `<lastmod>` is the day its content (what is inside `<main>`) last changed:
   each build keeps a fingerprint and date for every page in `page-dates.json`, and the next build keeps a page's
-  date if its fingerprint is the same as in the pages live when it is built. The status and press pages, which
+  date if its fingerprint is the same as in the pages live when it is built. The status page and "Use it", which
   change with every build, have no date. Thank-you pages carry `noindex` and are not in the sitemap.
 
 It changes nothing else: new pages wait for approval by email either way (docs/DECISIONS.md, 12). A change to it
@@ -135,12 +135,16 @@ docs/OPERATIONS.md explains each of these in full.
 
 Merge it into `main` on GitHub, then run `bash /opt/wherelandlordsstand/deploy/update.sh`. It builds the new image,
 restarts the site on it, waits for it to answer, and only then installs or refreshes the timers: if the build fails,
-nothing has changed. The next weekly update rebuilds the pages. `/.well-known/security.txt` (how to report a security
-problem; `SECURITY.md`) is answered from the code, so a renewed `Expires` is live as soon as `update.sh` has run.
+nothing has changed. The next weekly update rebuilds the pages. Until then the live pages are the ones built by the
+old code: an address that new code moves (`MOVED` in `src/landlords/api.py`, such as `/press/` to `/use-it/`) is
+moved only once the live pages have the new one, so nothing is sent to a page that isn't there yet. To bring new
+pages forward, run `bash run-update.sh` and approve them from the email.
+`/.well-known/security.txt` (how to report a security problem; `SECURITY.md`) is answered from the code, so a
+renewed `Expires` is live as soon as `update.sh` has run.
 
 Where MPs Stand's update comes first whenever both have new code: `bash /opt/hansardgpt/deploy/update.sh`, then
 this site's. Since 6 December 2026 this matters for the weekly email, which is addressed "To: owner"
-(docs/DECISIONS.md, 32): only the `mail.sh` in an up-to-date Where MPs Stand checkout knows that "owner" is the
+(docs/DECISIONS.md, 34): only the `mail.sh` in an up-to-date Where MPs Stand checkout knows that "owner" is the
 alerts address in the server's mail settings. With an older one the letter is not sent: it waits in the outbox, the
 weekly unit fails and the alert email says so. Once Where MPs Stand is updated, `bash send-mail.sh` sends it. No
 setting on the server changes, in `deploy/.env` or anywhere else.

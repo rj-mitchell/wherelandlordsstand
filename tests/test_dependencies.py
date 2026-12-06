@@ -67,7 +67,7 @@ def test_ci_calls_the_shared_workflows_at_the_tag_of_the_package_installed():
     version = re.search(r"/download/(v[\d.]+)/", requirement())[1]
     called = re.findall(r"uses: rj-mitchell/wts-core/\S+@(\S+)", (ROOT / ".github" / "workflows" / "ci.yml").read_text())
     # six since 5 December 2026: the "measurement" job sets up Python and uv with the shared action too
-    # (docs/DECISIONS.md, 31)
+    # (docs/DECISIONS.md, 33)
     assert len(called) == 6 and set(called) == {version}
 
 

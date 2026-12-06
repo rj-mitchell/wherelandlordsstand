@@ -72,8 +72,10 @@ def test_a_report_from_the_form_is_kept_and_its_email_deleted_on_closing(client,
 
 
 def test_a_missed_search_keeps_only_the_words(client, settings):
-    client.post("/api/missed", json={"q": "Nobody Homes Ltd"})
+    # the answer says whether the words were kept, so the page says "We've noted the name" only when it's true
+    assert client.post("/api/missed", json={"q": "Nobody Homes Ltd"}).json() == {"ok": True, "noted": True}
     client.post("/api/missed", json={"q": "nobody homes"})
+    assert client.post("/api/missed", json={"q": "x"}).json() == {"ok": True, "noted": False}
     db = sqlite3.connect(settings.data_dir / "state.db")
     assert db.execute("select query, count from missed").fetchall() == [("nobody homes", 2)]
     assert [c[1] for c in db.execute("pragma table_info(missed)")] == ["day", "query", "count"]
@@ -333,3 +335,30 @@ def test_the_folder_of_landlords_pages_sends_readers_to_the_list_of_them(client)
         r = client.get(asked, follow_redirects=False)
         assert r.status_code == 301 and r.headers["location"] in ("/", "/landlords/"), asked
     assert client.get("/landlords/").url.path == "/"
+
+
+def test_the_pages_that_moved_are_sent_for_good_to_their_new_addresses(client, settings):
+    """Kit 2.8.0 (docs/DECISIONS.md, 32): Press is "Use it", at /use-it/, its logo files with it, and Terms and
+    Accessibility are sections of the small print. Each old address, with or without its slash, is moved for good,
+    with its query; but only once the live pages have the new ones (new code can go live before new pages do)."""
+    site = settings.data_dir / "site"
+    old = {"/press": 200, "/press/": 200, "/terms/": 200, "/accessibility/": 200}
+    for folder in ("press", "terms", "accessibility"):
+        (site / folder).mkdir()
+        (site / folder / "index.html").write_text(folder)
+    for asked in old:
+        assert client.get(asked).status_code == 200, asked          # pages built before the move are still served
+    for folder in ("use-it", "small-print"):
+        (site / folder).mkdir()
+        (site / folder / "index.html").write_text(folder)
+    for asked, sent in (("/press", "/use-it/"), ("/press/", "/use-it/"), ("/press/mark.svg", "/use-it/mark.svg"),
+                        ("/press/?ref=x", "/use-it/?ref=x"), ("/press/index.html", "/press/"),
+                        ("/terms", "/small-print/#terms"), ("/terms/", "/small-print/#terms"),
+                        ("/terms/?a=1", "/small-print/?a=1#terms"), ("/accessibility", "/small-print/#accessibility"),
+                        ("/accessibility/", "/small-print/#accessibility")):
+        for method in (client.get, client.head):
+            r = method(asked, follow_redirects=False)
+            assert (r.status_code, r.headers["location"]) == (301, sent), asked
+    assert client.get("/press/").text == "use-it"
+    for asked in ("/pressure", "/terms-of-use", "/use-it/", "/small-print/"):
+        assert client.get(asked, follow_redirects=False).status_code != 301, asked

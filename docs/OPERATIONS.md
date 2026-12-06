@@ -149,7 +149,9 @@ The status page (`/status/`, `src/landlords/status.py`) says when the pages were
 last downloaded and read in, when the site last looked for new files, and whether new pages are waiting for approval.
 Every build writes it, with `status.json` beside it; every weekly update, publish and undo then writes it again in the
 live pages, so it is right even in a week with nothing new. Its sentences are in `config/pages.toml` ([status]), with
-the press page's ([press]: contact, facts in brief, how to cite a landlord's page, and the logo files in `/press/`).
+those of "Use it" ([use_it]: the owner's words on using the site, how to cite a landlord's page, facts in brief, and
+the logo files in `/use-it/`; the Press page, at `/press/`, until 5 December 2026). The home page's strip of the
+latest figures is made from the same record of what the build read (`status.snapshot`), when the pages are made.
 
 ### Sending the email
 
@@ -163,7 +165,7 @@ outbox, and the unit fails, so the server's alert says so; `bash deploy/send-mai
 email-test` leaves a test letter in the outbox the same way (docs/DEPLOY.md, step 5).
 
 The letter is addressed "To: owner". `[publish] notify_to` in `config/settings.toml` is empty, so that the address of
-the charity's operations mailbox is in no file of this repository, which is public (docs/DECISIONS.md, 32); `mail.sh`
+the charity's operations mailbox is in no file of this repository, which is public (docs/DECISIONS.md, 34); `mail.sh`
 sends a letter to "owner" to the alerts address in the server's own mail settings (`MAIL_TO` in
 `/etc/wheretheystand/mail.env`), which is that mailbox. Nothing is set on this site for it. It needs Where MPs
 Stand's `mail.sh` to be the version that understands "To: owner": run Where MPs Stand's update on the server before
@@ -199,6 +201,10 @@ uv run landlords reports list --all                        # closed ones too, wi
 uv run landlords missed                                    # searches that found no landlord with a page, most frequent first
 uv run landlords backup --to backups                       # copy the state database
 ```
+
+Two promises on the pages rest on these commands being used: the report form's thank-you says "Every report is read
+by a person", and a search that finds nothing says "We've noted the name, so we can add it if it's one we should
+cover." The weekly email gives the number of reports waiting and the names most searched for that found nothing.
 
 These commands, and those for statements below, are the Where They Stand sites' shared ones (the shared package,
 wts-core), under this site's names; each prints one JSON object a line. A report is closed as `resolved` (put right)
@@ -328,7 +334,7 @@ served, and holds nothing but pages.
 What hiding does not reach, because it is another page's own fact or a figure worked out with the landlord in
 it: another landlord's page that names it (a merger, or a grade given to its group) still does, and the link leads
 to the note; the bands of similar landlords were worked out with it among them, and are not worked out again; the
-press page's count of landlords still includes it, and still gives it as the example if it is the one hidden; a
+"Use it" page's count of landlords still includes it, and still gives it as the example if it is the one hidden; a
 council area where it was the only landlord keeps its page, with nobody in its table. `landlords waiting` counts
 what is hidden, so a page is not left hidden by oversight.
 
@@ -354,7 +360,7 @@ tables (below, "The move onto wts-core").
 5. deletes `state.pre-wts-core.<date>.db` once it is more than 60 days old (as long as off-site backups are
    kept), because it holds email addresses as they stood that day;
 6. deletes what was written in each report closed more than six years ago, with the private note and the page it
-   was about (`src/landlords/old_reports.py`; docs/DECISIONS.md, 32). The day, the kind and any public note stay,
+   was about (`src/landlords/old_reports.py`; docs/DECISIONS.md, 34). The day, the kind and any public note stay,
    since the corrections log is made of them. The privacy page ("Reports of mistakes") says so;
 7. notes the day's erasures in the record a restore is checked against (`erased.jsonl`, beside the database);
 8. last, writes the database out afresh (wts-core's `wts_core.cli.write_afresh`: SQLite's `VACUUM`). SQLite does not

@@ -23,7 +23,7 @@ and until when.
 
 A backup of the file put back would bring back what was erased after the backup was made. The record of erasures
 kept beside the file (``erased.jsonl``; src/landlords/erased.py) stops that: ``erase_again`` does again whatever it
-names, when the site starts, each night and on `landlords reapply-erased` (docs/DECISIONS.md, 31).
+names, when the site starts, each night and on `landlords reapply-erased` (docs/DECISIONS.md, 33).
 """
 
 from __future__ import annotations

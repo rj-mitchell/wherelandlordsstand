@@ -1,5 +1,5 @@
 """A restore from a backup does not bring back what was erased after the backup was made (src/landlords/erased.py;
-the charity's privacy plan of December 2026, Part C, item 8; docs/DECISIONS.md, 31).
+the charity's privacy plan of December 2026, Part C, item 8; docs/DECISIONS.md, 33).
 
 The scenario is the one the plan names: a backup is made; then a report is closed (its contact address deleted) and
 a statement is withdrawn by its author; then the backup is restored, with the site's own `landlords restore`.

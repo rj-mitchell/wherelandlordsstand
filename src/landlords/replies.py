@@ -40,7 +40,7 @@ PARTS = ("grade", "bands", "ombudsman", "safety")
 # remove a person's details, dealt with first. A report from an older copy of the form has no kind.
 # A complaint about how the site handles someone's information is a report of a kind of its own, so that it can be
 # counted apart and acknowledged within the 30 days the law gives (Data Protection Act 2018, section 164A; the
-# family glossary, "The Corrections page"; docs/DECISIONS.md, 31).
+# family glossary, "The Corrections page"; docs/DECISIONS.md, 33).
 COMPLAINT = "data-protection"
 KINDS = ("wrong", "unfair", "takedown", COMPLAINT, "other")
 # ?kind= and the posted value also accept the words the sister sites use, so a link made for one of them still works.

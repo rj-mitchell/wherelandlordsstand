@@ -18,7 +18,7 @@ needs_bash = pytest.mark.skipif(not (shutil.which("bash") and shutil.which("floc
 
 
 def test_a_letter_is_left_in_the_outbox_as_mail_sh_reads_it(settings):
-    # The settings name no address ([publish] notify_to ships empty; docs/DECISIONS.md, 32), so the letter is
+    # The settings name no address ([publish] notify_to ships empty; docs/DECISIONS.md, 34), so the letter is
     # addressed to the owner: the server's shared mail.sh sends "To: owner" to the alerts address in its own mail
     # settings (Where MPs Stand's deploy/mail.sh and its tests/test_mail.py)
     assert settings.section("publish")["notify_to"] == "" and notify.recipient(settings) == ""
@@ -52,7 +52,7 @@ def test_each_letter_has_a_name_of_its_own_and_one_line_headers(settings, monkey
 
 def test_no_tracked_file_holds_a_gmail_address():
     """The charity's operations mailbox is in the server's mail settings and the charity's own notes, never in this
-    repository, which is public (docs/DECISIONS.md, 32). The settings name nobody, and the documents and the record
+    repository, which is public (docs/DECISIONS.md, 34). The settings name nobody, and the documents and the record
     of the letter to the Ombudsman say whose address it is, not what it is."""
     repo = DEPLOY.parent
     found = subprocess.run(["git", "-C", str(repo), "grep", "-l", "-I", "-i", "-E", r"[a-z0-9._-]+@gmail\.com"],

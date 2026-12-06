@@ -522,10 +522,10 @@ def nightly(monkeypatch, clock) -> dict:
     assert result.exit_code == 0, result.output
     # what it did, as one line of JSON; then, last, the shared package's own line for writing the file out afresh
     # (wts-core 0.3.0: the tidy's last step, `cli.write_afresh`, in place of the site's VACUUM). Between the two,
-    # since 5 December 2026, a line about the record of erasures (src/landlords/erased.py; docs/DECISIONS.md, 31):
+    # since 5 December 2026, a line about the record of erasures (src/landlords/erased.py; docs/DECISIONS.md, 33):
     # no backup was restored here, so nothing had come back, and it says how many erasures it noted. Before that
     # line, since 6 December 2026, one about reports closed more than six years ago (src/landlords/old_reports.py;
-    # docs/DECISIONS.md, 32; tests/test_old_reports.py): none here is that old.
+    # docs/DECISIONS.md, 34; tests/test_old_reports.py): none here is that old.
     said, old_reports, erased, afresh = result.output.splitlines()
     assert old_reports == "Reports: 0 closed more than 6 years ago had what was written in them deleted."
     assert re.fullmatch(r"Nothing erased had come back: no restore to make good\. \d+ new erasure\(s\) noted in "

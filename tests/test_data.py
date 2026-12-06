@@ -83,7 +83,7 @@ def test_search_never_calls_a_large_landlord_or_a_covered_groups_company_small()
     import json
 
     from landlords.load.common import read_table
-    from landlords.register import landlords, normalise, tidy_name
+    from landlords.register import landlord_name, landlords, normalise
 
     names = json.loads((SITE / "names.json").read_text())
     by_name = {e["n"]: e for e in names if e.get("g") or not e.get("s")}     # the landlords without a page
@@ -91,7 +91,7 @@ def test_search_never_calls_a_large_landlord_or_a_covered_groups_company_small()
     owner = {o["landlord_id"]: o["profile_id"] for o in read_table(settings, "owners")}
     reg = {lid: r for lid, r in landlords().items() if r["status"] == "active" and r["profiled"] != "yes"}
     for lid, r in reg.items():
-        e = by_name[tidy_name(r["legal_name"])]
+        e = by_name[landlord_name(r["legal_name"])]
         if owner.get(lid):
             assert "z" not in e and e["r"] == "part" and e["s"], (lid, e)
         if size.get(lid) == "Large":
@@ -131,13 +131,14 @@ def test_every_page_carries_the_family_binding():
     """The Where They Stand family's binding (docs/DESIGN.md): the endorsement under the name, the footer shelf with
     the charity's line and every sister site, the kit's icons and link card, headings in Source Serif 4, and the
     footer's links in the family's order (kit 2.5.0: the kit's base, column, skip link and footer, and the site's
-    cloth on <body>)."""
+    cloth on <body>; kit 2.8.0: the phase tag beside the name, the footer's new pages and the maker's credit)."""
     from landlords.site import FAMILY
 
     footer = (FAMILY / "footer.html").read_text()
     independence = re.search(r'<p class="wts-foot__notices">([^<]*?) <!-- wts:notices -->', footer)[1]
     labels = re.findall(r'<li><a href="[^"]*">([^<]+)</a></li>', footer)
-    assert labels == ["About", "Methodology", "Corrections", "Accessibility", "Privacy", "Source code"]
+    assert labels == ["About", "Methodology", "Use it", "Corrections", "Privacy", "The small print", "Status",
+                      "Source code"]
     pages = sorted(SITE.rglob("*.html"))
     assert len(pages) > 600
     for path in pages:
@@ -152,6 +153,13 @@ def test_every_page_carries_the_family_binding():
         assert 'name="theme-color" content="#40484D"' in text, path
         assert "/family/" not in text, path                         # every kit file at its address under assets/
         assert independence in text and "<!-- wts:notices -->" not in text, path
+        # the owner's sentence on reuse first, then the licence sentence (docs/DECISIONS.md, 31)
+        assert f"{independence} Quote it, share it, use it: just say where it came from. The code is under" in text, path
+        assert ('<span class="wts-phase-tag__word">Beta</span><span class="wts-visually-hidden">. This site is still '
+                'being improved. Report a problem</span>') in text, path
+        assert "wts-phase\"" not in text and 'class="wts-phase ' not in text, path      # the old strip is gone
+        assert '<p class="wts-foot__maker">Made by <a href="https://wheretheystand.uk/about#rob-mitchell">' in text, path
+        assert "<!-- Hello. You’re reading the source of Where Landlords Stand." in text, path
         found = [text.find(f">{label}</a></li>") for label in labels]
         assert all(i > 0 for i in found) and found == sorted(found), (path, found)
     assert (SITE / "favicon.ico").is_file()
@@ -188,6 +196,36 @@ def test_names_are_shown_tidied_at_the_addresses_made_from_the_published_names()
     mosscare = (SITE / "landlords" / "mosscare-st-vincent-s-housing-group" / "index.html").read_text()
     assert "<h1>Mosscare St Vincent’s Housing Group</h1>" in mosscare
     assert "Bristol, City of" in (SITE / "data" / "homes-by-area.csv").read_text()
+
+
+@pytest.mark.skipif(not (SITE / "index.html").exists(), reason="pages not built (`landlords build`)")
+def test_london_boroughs_are_shown_as_their_tenants_know_them_and_found_by_their_registered_names():
+    """docs/DECISIONS.md, 31: "Camden Council" under C on the home page, at the address it always had, its page saying
+    it is registered as London Borough of Camden Council; search finds it by either name; no landlord in the A to Z is
+    named "London Borough of" or has "Council" twice."""
+    import json
+
+    from landlords.register import normalise
+
+    home = (SITE / "index.html").read_text()
+    c = re.search(r'<h3 id="letter-c">C</h3><ul class="az">(.*?)</ul>', home)[1]
+    g = re.search(r'<h3 id="letter-g">G</h3><ul class="az">(.*?)</ul>', home)[1]
+    h = re.search(r'<h3 id="letter-h">H</h3><ul class="az">(.*?)</ul>', home)[1]
+    assert '<a href="landlords/london-borough-of-camden-council/">Camden Council</a>' in c
+    assert '<a href="landlords/royal-borough-of-greenwich/">Royal Borough of Greenwich</a>' in g
+    for name in ("Hackney Council", "Haringey Council", "Havering Council", "Hammersmith and Fulham Council"):
+        assert f">{name}</a>" in h, name
+    shown = re.findall(r'<li data-type="[^"]*"><a href="landlords/[^"]+/">([^<]+)</a>', home)
+    assert len(shown) >= 360 and "Westminster City Council" in shown and "Kingston Council" in shown
+    assert not [n for n in shown if "London Borough" in n or n.count("Council") > 1]
+    camden = (SITE / "landlords" / "london-borough-of-camden-council" / "index.html").read_text()
+    assert '<h1>Camden Council</h1><p class="sub">Council; registered as London Borough of Camden Council. ' in camden
+    names = json.loads((SITE / "names.json").read_text())
+    entry = next(e for e in names if e.get("s") == "london-borough-of-camden-council" and not e.get("g"))
+    assert entry["n"] == "Camden Council" and "Camden Council" not in entry["a"]
+    assert {normalise("Camden Council"), normalise("London Borough of Camden Council")} <= set(entry["k"])
+    hackney = next(e for e in names if e.get("s") == "london-borough-of-hackney" and not e.get("g"))
+    assert normalise("London Borough of Hackney") in hackney["k"]
 
 
 @pytest.mark.skipif(not (SITE / "index.html").exists(), reason="pages not built (`landlords build`)")
@@ -264,7 +302,8 @@ def test_the_launch_switch(tmp_path):
     assert '"item":"https://example.org/areas/leeds/"' in (live / "areas" / "leeds" / "index.html").read_text()
     data = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>',
                                 (live / "data" / "index.html").read_text())[1])
-    assert data["license"] == "https://example.org/terms/"  # the terms page, which gives each part's licence
+    # the small print's "Reusing our work", which gives each part's licence
+    assert data["license"] == "https://example.org/small-print/#reuse"
     licences = {d["name"]: d.get("license") for d in data["distribution"]}
     assert licences == {"landlords.csv": OGL, "bands.csv": CC_BY, "tenant-satisfaction-measures.csv": OGL,
                         "ombudsman.csv": None, "regulatory-judgements.csv": OGL, "homes-by-area.csv": CC_BY}
@@ -322,8 +361,8 @@ def test_the_measurement_switch_on_every_real_page(tmp_path, monkeypatch):
 
 @pytest.mark.skipif(not (settings.raw_dir / "tsm").exists(), reason="data not fetched")
 def test_the_weekly_update_publishes_the_first_pages_and_asks_for_the_rest(tmp_path, monkeypatch):
-    """The site is public, in alpha (docs/DECISIONS.md, 12): once pages are live, new ones wait for the owner's
-    approval, whether or not the launch switch is on."""
+    """Once pages are live, new ones wait for the owner's approval, whether or not the launch switch is on
+    (docs/DECISIONS.md, 12)."""
     import dataclasses
     import shutil
 
@@ -379,7 +418,7 @@ def test_the_weekly_update_publishes_the_first_pages_and_asks_for_the_rest(tmp_p
     assert after["build"] and publish.current(s) == first["build"]
     assert after["email"].startswith("queued") and after["needs_attention"] == bool(after["checks_failed"])
     [letter] = (data / "outbox").glob("*.txt")                      # for the server's mail.sh (deploy/send-mail.sh)
-    # to the owner: the settings name no address, and the server's mail.sh knows whose it is (docs/DECISIONS.md, 32)
+    # to the owner: the settings name no address, and the server's mail.sh knows whose it is (docs/DECISIONS.md, 34)
     assert letter.read_text().startswith("To: owner\nSubject: Where Landlords Stand: new pages")
     assert "https://example.org/admin/approve/" in letter.read_text()
 
@@ -437,9 +476,9 @@ def test_a_hidden_landlord_is_hidden_in_the_real_pages_and_put_back_exactly(tmp_
     assert len(json.loads(before["names.json"])) - len(json.loads(hidden["names.json"])) == gone and abri["n"]
     assert b"362 social landlords" in hidden["index.html"] and b"363 social landlords" in before["index.html"]
     # what an edit cannot reach, and docs/OPERATIONS.md says so: another landlord's page that names it (a merger), and
-    # the press page, which counts it and gives it as the example
+    # "Use it", which counts it and gives it as the example
     still = sorted(name for name, text in hidden.items() if name.endswith(".html") and b"Abri" in text)
-    assert still == ["landlords/abri-group/index.html", "landlords/octavia-housing/index.html", "press/index.html"]
+    assert still == ["landlords/abri-group/index.html", "landlords/octavia-housing/index.html", "use-it/index.html"]
     assert hidden["landlords/octavia-housing/index.html"] == before["landlords/octavia-housing/index.html"]
 
     site.build(s, out)                          # new pages, built while it is hidden: hidden in them the same way

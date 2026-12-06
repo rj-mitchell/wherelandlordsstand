@@ -59,9 +59,9 @@ def test_the_kit_partials_name_their_files_at_their_fingerprinted_addresses(tmp_
     assert version.startswith("Where They Stand family kit") and "\nsite landlords\n" in version
 
 
-def test_the_masthead_mark_is_the_press_pages_mark():
+def test_the_masthead_mark_is_the_mark_use_it_offers():
     """The mark drawn in the masthead (site.MARK) has the same shapes and colours as static/mark.svg, the file the
-    press page offers; mark-dark.svg is the same drawing on the lifted slate, and the small files are square too."""
+    "Use it" page offers; mark-dark.svg is the same drawing on the lifted slate, and the small files are square too."""
     import re
 
     from landlords.site import MARK, STATIC
@@ -160,11 +160,17 @@ def test_the_header_is_the_family_kits_with_four_links_and_methodology_in_the_fo
     # the band, the links and the focus ring are the site's cloth, from the kit's class on <body>
     assert '<body class="wts-base wts-headings wts-cloth--landlords">' in plain
     assert "--wts-band" not in (site.STATIC / "styles.css").read_text()
-    # the phase banner is the kit's strip, in the family glossary's words: the tag, a space, the sentence, the link
-    monkeypatch.setattr(site, "_SITE", {"stage": "alpha"})
-    assert re.search(r'<div class="wts-phase"><p class="wts-wrap"><strong class="wts-phase__tag">Alpha</strong> '
-                     r'This site is new and still being tested\. <a href="\.\./corrections/#report">Report a problem</a>'
-                     r'</p></div></header>', page("T", "", w, depth=1))
+    # the phase tag is the kit's, beside the site's name (kit 2.8.0): "Beta", linking to the report form, its words for
+    # a screen reader the family's phase banner (docs/DECISIONS.md, 31 and 32); no strip under the header
+    assert site.load_toml("settings.toml")["site"]["stage"] == "beta"
+    monkeypatch.setattr(site, "_SITE", {"stage": "beta"})
+    assert re.search(r'<a class="wts-masthead__name" href="\.\./">Where Landlords Stand</a>\n(<!--[^>]*-->\n)?'
+                     r'<a class="wts-phase-tag" href="\.\./corrections/#report"><span class="wts-phase-tag__word">Beta</span>'
+                     r'<span class="wts-visually-hidden">\. This site is still being improved\. Report a problem</span></a>\n'
+                     r'(<!--[^>]*-->\n)?<a class="wts-endorse"', page("T", "", w, depth=1))
+    assert "wts-phase\"" not in page("T", "", w, depth=1)
+    monkeypatch.setattr(site, "_SITE", {"stage": ""})
+    assert "wts-phase" not in page("T", "", w, depth=1)
 
 
 # Search's list of names (site_pages.names_json) and what search.js says about each
@@ -258,9 +264,10 @@ def test_search_facts_come_from_the_group_structure_and_the_councils_return(tmp_
     assert search_facts(s) == ({"S1": "G1"}, {"X1", "C1"})
 
 
-def _run_search_page(names: list[dict], q: str) -> dict:
+def _run_search_page(names: list[dict], q: str, answer: dict | None = None) -> dict:
     """The home page's search, run by node with a stand-in for the page: what it lists, what a screen reader hears,
-    and what it sends as a missed search."""
+    and what it sends as a missed search. ``answer`` is the server's answer to a missed search (none by default, as
+    where the pages are opened from disk)."""
     import json
     import re
     import shutil
@@ -278,21 +285,28 @@ def _run_search_page(names: list[dict], q: str) -> dict:
     text = re.search(r'<script type="application/json" id="search-text">(.*?)</script>', html).group(1)
     js = Path(__file__).parents[1] / "src/landlords/static/search.js"
     script = f"""
-      const items = [], posts = [];
+      const shown = [], posts = [];
       const input = {{ value: "", addEventListener() {{}} }};
       const els = {{
         search: {{ dataset: {{ root: "" }}, querySelector: () => input, addEventListener() {{}} }},
-        results: {{ set innerHTML(v) {{ items.length = 0; }}, append(el) {{ items.push(el.innerHTML); }} }},
+        results: {{ set innerHTML(v) {{ shown.length = 0; }}, append(el) {{ shown.push(el); }} }},
         "results-status": {{ textContent: "" }},
         "search-text": {{ textContent: {json.dumps(text)} }},
       }};
       global.window = global;                                         // as in a browser, WLS is a global
-      global.document = {{ getElementById: (id) => els[id], createElement: () => ({{ innerHTML: "" }}) }};
+      global.document = {{ getElementById: (id) => els[id], createElement: () => {{
+        const noted = {{ textContent: "" }};
+        return {{ innerHTML: "", noted, isConnected: true, querySelector: () => noted }};
+      }} }};
+      const answer = {json.dumps(answer)};
       global.location = {{ search: "?q=" + encodeURIComponent({json.dumps(q)}) }};
       global.fetch = (url, opts) => url.endsWith("names.json")
-        ? Promise.resolve({{ json: () => {json.dumps(names)} }}) : (posts.push(JSON.parse(opts.body)), Promise.resolve({{}}));
+        ? Promise.resolve({{ json: () => {json.dumps(names)} }})
+        : (posts.push(JSON.parse(opts.body)), Promise.resolve(answer ? {{ ok: true, json: () => answer }} : {{}}));
       require({json.dumps(str(js))});
-      setTimeout(() => console.log(JSON.stringify({{ items, posts, status: els["results-status"].textContent }})), 50);
+      const items = () => shown.map((el) => el.innerHTML.replace('<span class="noted"></span>',
+        el.noted.textContent ? `<span class="noted">${{el.noted.textContent}}</span>` : ""));
+      setTimeout(() => console.log(JSON.stringify({{ items: items(), posts, status: els["results-status"].textContent }})), 50);
     """
     return json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
 
@@ -326,6 +340,13 @@ def test_the_search_page_counts_a_miss_when_it_finds_only_landlords_without_a_pa
     assert "1,000" not in r["items"][0]
     r = _run_search_page(_search_names(), "Nobody At All")
     assert r["items"] == [s["none"] + areas] and r["status"] == s["found_none"] and r["posts"] == [{"q": "Nobody At All"}]
+    # "We've noted the name" only once the server says it kept the words (docs/DECISIONS.md, 32), and only after a
+    # search that found no name at all
+    r = _run_search_page(_search_names(), "Nobody At All", {"ok": True, "noted": True})
+    assert r["items"] == [f'{s["none"]}<span class="noted"> {s["noted"]}</span>{areas}']
+    assert _run_search_page(_search_names(), "Nobody At All", {"ok": True, "noted": False})["items"] == [s["none"] + areas]
+    r = _run_search_page(_search_names(), "Tiny Homes", {"ok": True, "noted": True})
+    assert r["items"][-1] == s["unlisted_areas"] + areas
     r = _run_search_page(_search_names(), "Example Council")
     assert r["posts"] == [] and r["items"][0].startswith('<a href="landlords/example-council/">')
 
@@ -428,7 +449,7 @@ def test_a_landlords_page_links_to_its_areas_and_to_similar_landlords_nearest_in
 
 def test_the_sitemap_dates_a_page_by_the_last_change_to_its_content(tmp_path, monkeypatch):
     """A page's <lastmod> is the day its main content last changed, carried from the pages it replaces; the
-    header, footer and head (the same change on every page) don't count, and the status and press pages, which
+    header, footer and head (the same change on every page) don't count, and the status page and "Use it", which
     change with every build, have none."""
     import dataclasses
     import json
@@ -444,7 +465,7 @@ def test_the_sitemap_dates_a_page_by_the_last_change_to_its_content(tmp_path, mo
     monkeypatch.setattr(site, "_LAUNCHED", True)
 
     def pages(folder, about, nav):
-        for address, main in (("", "home"), ("about/", about), ("status/", "made today"), ("press/", "today")):
+        for address, main in (("", "home"), ("about/", about), ("status/", "made today"), ("use-it/", "today")):
             (folder / address).mkdir(parents=True, exist_ok=True)
             (folder / address / "index.html").write_text(f'<nav>{nav}</nav><main id="main" class="wrap">{main}</main>')
 
@@ -457,14 +478,15 @@ def test_the_sitemap_dates_a_page_by_the_last_change_to_its_content(tmp_path, mo
     assert "<url><loc>https://example.org/</loc><lastmod>2026-11-01</lastmod></url>" in sitemap      # only its tabs
     assert "<url><loc>https://example.org/about/</loc><lastmod>2026-11-19</lastmod></url>" in sitemap
     assert "<url><loc>https://example.org/status/</loc></url>" in sitemap
-    assert "<url><loc>https://example.org/press/</loc></url>" in sitemap
+    assert "<url><loc>https://example.org/use-it/</loc></url>" in sitemap
     # the first pages ever built are dated the day they were built
     assert "<loc>https://example.org/</loc><lastmod>2026-11-01</lastmod>" in (first / "sitemap.xml").read_text()
 
 
 def test_the_data_pages_dataset_names_a_licence_for_the_whole_and_one_for_each_file_whose_terms_are_known(monkeypatch):
     """Search Console asks a Dataset for one licence (20 November 2026): the files have different ones, and the
-    Ombudsman's are still being confirmed, so the whole names the terms page, which sets out each part's licence."""
+    Ombudsman's are still being confirmed, so the whole names the small print's "Reusing our work", which sets out
+    each part's licence."""
     from landlords import site
     from landlords.site_pages import CC_BY, OGL, dataset
 
@@ -473,49 +495,63 @@ def test_the_data_pages_dataset_names_a_licence_for_the_whole_and_one_for_each_f
          "downloads": {"dataset_name": "Social landlords", "description": "CSV files.", "files": {}}}
     files = [(n, "", 0) for n in ("landlords.csv", "bands.csv", "ombudsman.csv")]
     d = dataset(files, w)
-    assert d["license"] == "https://example.org/terms/"
+    assert d["license"] == "https://example.org/small-print/#reuse"
     assert {f["name"]: f.get("license") for f in d["distribution"]} == {
         "landlords.csv": OGL, "bands.csv": CC_BY, "ombudsman.csv": None}
 
 
 def test_the_not_found_and_thank_you_pages_use_the_familys_words():
-    """The family glossary's 404 page (its sentence, the site's main links from the root, then the link to the report
-    form) and its thank-you for a report."""
+    """The 404 page (the owner's words, 5 December 2026, then the site's main links from the root, then the family
+    glossary's link to the report form) and the thank-you for a report, in the owner's words."""
     from landlords.config import load_toml
     from landlords.site_pages import not_found_html, thanks_html
 
     w = load_toml("wording.toml")
     main = not_found_html(w).split('<main id="main" class="wts-wrap">')[1].split("</main>")[0]
-    assert main == ("<h1>Page not found</h1><p>There is no page at this address. It may have been mistyped, or the "
-                    'page may have moved.</p><ul class="list"><li><a href="/">Find a landlord</a></li>'
+    assert main == ("<h1>Page not found</h1><p>Sorry, there’s no page here.</p>"
+                    '<ul class="list"><li><a href="/">Find a landlord</a></li>'
                     '<li><a href="/areas/">Council areas</a></li><li><a href="/rights/">Your rights</a></li></ul>'
                     '<p>If a link on this site brought you here, please <a href="/corrections/#report">tell us</a>.</p>')
-    assert '<p data-wts-conversion="report_sent">Thank you. We have your report.</p>' in thanks_html(w)
+    assert ('<p data-wts-conversion="report_sent">Thank you. We have your report. Every report is read by a person, and '
+            "spotting mistakes is how the record stays right.</p>") in thanks_html(w)
 
 
-def test_the_about_terms_press_and_privacy_pages_say_what_the_owner_decided(settings, monkeypatch, tmp_path):
-    """The family glossary's rows settled by the owner on 2 December 2026 (docs/DECISIONS.md, 24): About opens with one
-    paragraph before its first heading; the Terms' liability sentence is the family's, naming Where They Stand; the
-    press page is "Press"; and both privacy pages give the legal basis, legitimate interests for what is kept."""
+def test_the_about_small_print_use_it_and_privacy_pages_say_what_the_owner_decided(settings, monkeypatch, tmp_path):
+    """The family glossary's rows settled by the owner (docs/DECISIONS.md, 24 and 32): About opens with one paragraph
+    before its first heading, and says what every About page must, without the old shared headings; the small print's
+    liability sentence is the family's, naming Where They Stand; the page names are the footer's links; and both
+    privacy pages give the legal basis, legitimate interests for what is kept."""
     from landlords import site
     from landlords.config import load_toml
-    from landlords.site_pages import privacy_html, text_page
+    from landlords.site_pages import privacy_html, small_print_html, text_page
 
     monkeypatch.setattr(site, "_PARTS", site.family_parts(site.write_assets(tmp_path / "out")))
     w = load_toml("wording.toml")
-    main = text_page(settings, w, "about").split('<main id="main" class="wts-wrap">')[1]
-    assert main.startswith('<h1>About</h1><p class="wts-lede">Where Landlords Stand shows how England’s councils and '
-                           "housing associations look after their tenants, from what the regulator and the Housing "
-                           "Ombudsman publish.</p><h2>Purpose</h2>")
+    about = text_page(settings, w, "about")
+    main = about.split('<main id="main" class="wts-wrap">')[1]
+    assert main.startswith('<h1>About</h1><p class="wts-lede">Where Landlords Stand helps you find out what a social '
+                           "landlord is like before you bid for a home or accept an offer.")
+    for words in ("Where Landlords Stand is independent. It is not affiliated with or endorsed by the Regulator of "
+                  "Social Housing, the Housing Ombudsman Service or any landlord.",
+                  "Where They Stand is applying to register as a charity in England and Wales",
+                  "Rob Mitchell runs Where Landlords Stand for now, as a Where They Stand project.",
+                  '<a href="https://wheretheystand.uk/about#rob-mitchell">', '<a href="https://wheretheystand.uk/">',
+                  '<a href="https://github.com/rj-mitchell/wherelandlordsstand">read the source code</a>',
+                  '<a href="../named/">If you’re named on this site</a>', '<a href="../corrections/#report">'):
+        assert words in main, words
+    for heading in ("Running the site", "In the family", "More about the site", "Who runs it"):
+        assert f"<h2>{heading}</h2>" not in about
+    small = small_print_html(settings, w)
     assert ("To the extent the law allows, Where They Stand is not liable for any loss arising from use of, or "
-            "reliance on, the site.") in text_page(settings, w, "terms")
-    press = text_page(settings, w, "press", {"profiles": "1", "areas": "1", "today": "2 December 2026",
-                                             "example_name": "Abri Group", "example_url": "/landlords/abri-group/"})
-    assert "<title>Press | Where Landlords Stand</title>" in press and "<h1>Press</h1>" in press
-    assert load_toml("pages.toml")["press"]["heading"] == "Press"
+            "reliance on, the site.") in small
+    assert "<title>The small print | Where Landlords Stand</title>" in small and "<h1>The small print</h1>" in small
+    use = text_page(settings, w, "use_it", {"profiles": "1", "areas": "1", "today": "2 December 2026",
+                                            "example_name": "Abri Group", "example_url": "/landlords/abri-group/"},
+                    address="use-it/")
+    assert "<title>Use it | Where Landlords Stand</title>" in use and "<h1>Use it</h1>" in use
     for t in (w["privacy"], w["privacy_measurement"]):
         basis = dict((s[0], s[1]) for s in t["sections"])["Legal basis"]
-        # 6 December 2026: both gained the six years a closed report's words are kept (docs/DECISIONS.md, 32)
+        # 6 December 2026: both gained the six years a closed report's words are kept (docs/DECISIONS.md, 34)
         assert "legitimate interests" in basis and t["updated"].startswith("Last updated 6 December 2026")
     assert "your consent" in dict((s[0], s[1]) for s in w["privacy_measurement"]["sections"])["Legal basis"]
     assert "<h2>Legal basis</h2>" in privacy_html(w)
@@ -692,12 +728,13 @@ def test_a_landlords_page_offers_to_compare_it_at_the_top_and_lists_every_area()
 
 
 def test_the_pages_say_what_they_hold_first_and_keep_the_familys_words():
-    """The UX audit of 3 December 2026: Accessibility and Press open with a lede; Methodology's lede no longer names a
-    file of code; "If you're named" uses the family's words for the unfair route."""
+    """The UX audit of 3 December 2026: the small print and "Use it" (Accessibility and Press until 5 December 2026)
+    open with a lede; Methodology's lede no longer names a file of code; "If you're named" uses the family's words for
+    the unfair route."""
     from landlords.config import load_toml
 
     pages = load_toml("pages.toml")
-    assert pages["accessibility"]["short"] and pages["press"]["short"]
+    assert pages["small_print"]["short"] and pages["use_it"]["short"]
     routes = next(s for s in pages["named"]["section"] if s["id"] == "routes")["routes"]
     assert [r[2] for r in routes] == ["Tell us what is wrong", "Tell us what’s unfair", "Write a statement"]
     import inspect
@@ -706,3 +743,145 @@ def test_the_pages_say_what_they_hold_first_and_keep_the_familys_words():
 
     lede = inspect.getsource(method_html).split("<h1>Methodology</h1>")[1].split("</p>")[0]
     assert "This page sets out every step." in lede and "scoring.toml" not in lede
+
+
+def test_a_councils_page_shows_the_name_tenants_know_and_the_name_it_is_registered_under():
+    """docs/DECISIONS.md, 31: Camden Council's page says it is registered as London Borough of Camden Council; a page
+    whose name is its registered name less "Limited" says nothing more, and an other name the same as the page's name
+    isn't given again as "also known as"."""
+    from landlords.config import load_toml
+    from landlords.profile import registered_as
+    from landlords.site import profile_html
+
+    w = load_toml("wording.toml")
+    assert registered_as("Camden Council", "London Borough of Camden Council") == "London Borough of Camden Council"
+    assert registered_as("Example Housing", "Example Housing Limited") == ""
+    assert registered_as("Royal Borough of Greenwich", "Royal Borough of Greenwich") == ""
+    camden = _page_profile(name="Camden Council", type="council", registered_as="London Borough of Camden Council")
+    assert ('<h1>Camden Council</h1><p class="sub">Council; registered as London Borough of Camden Council. '
+            in profile_html(camden, w))
+    assert '<p class="sub">Housing association. ' in profile_html(_page_profile(registered_as=""), w)
+
+
+def test_the_a_to_z_files_a_london_borough_under_its_boroughs_letter():
+    """docs/DECISIONS.md, 31: "Camden Council" under C, and the Royal Borough of Greenwich under G, as "The" is
+    left out (decision 28)."""
+    from landlords.site_pages import by_letter
+
+    names = ["Royal Borough of Greenwich", "Camden Council", "The Guinness Partnership", "Gateshead Council",
+             "Royal Borough of Kensington and Chelsea", "Kingston Council", "Reading Borough Council"]
+    letters = by_letter(names, lambda n: n)
+    assert letters == {"C": ["Camden Council"],
+                       "G": ["Gateshead Council", "Royal Borough of Greenwich", "The Guinness Partnership"],
+                       "K": ["Royal Borough of Kensington and Chelsea", "Kingston Council"],
+                       "R": ["Reading Borough Council"]}
+
+
+def test_the_home_page_offers_a_few_landlords_to_try_above_the_list(monkeypatch):
+    """docs/DECISIONS.md, 31: one line of plain links (no script) to well-known landlords, above "All landlords" (under
+    the search box since 5 December 2026, decision 32); each is a landlord we profile; one whose page is hidden (left
+    out of the list) is left out here too."""
+    from landlords.config import load_toml
+    from landlords.register import landlords
+    from landlords.site_pages import index_html
+
+    w = load_toml("wording.toml")
+    examples = w["search"]["example_landlords"]
+    assert 3 <= len(examples) <= 4
+    by_slug = {r["slug"]: r for r in landlords().values() if r.get("slug")}
+    types = set()
+    for _, slug in examples:
+        assert by_slug[slug]["profiled"] == "yes", slug
+        types.add(by_slug[slug]["type"])
+    assert types == {"council", "housing association"}
+    people = [{"name": label, "slug": slug, "type": by_slug[slug]["type"]} for label, slug in examples]
+    html = index_html(people, w)
+    links = ", ".join(f'<a href="landlords/{slug}/">{label}</a>' for label, slug in examples)
+    assert f'<p class="examples">Or try one: {links}</p></div>' in html
+    assert html.index('<p class="examples">') < html.index("<h2>All landlords</h2>")
+    assert '<a href="landlords/peabody-trust/">' not in index_html([p for p in people if p["slug"] != "peabody-trust"], w)
+    assert '<p class="examples">' not in index_html([], w)
+
+
+def test_the_site_says_first_that_people_can_use_and_quote_it():
+    """The owner, 5 December 2026 (docs/DECISIONS.md, 31): the footer's notices open with the permission, and the
+    lede of "Use it" (the Press page until decision 32), right after its heading, says to use it and how to credit it."""
+    from landlords.config import load_settings, load_toml
+    from landlords.site_pages import text_page
+
+    w = load_toml("wording.toml")
+    assert w["footer"]["notices"][0].startswith("Quote it, share it, use it: just say where it came from. The code is "
+                                                "under AGPL-3.0")
+    use = text_page(load_settings(), w, "use_it", {"profiles": "1", "areas": "1", "today": "5 December 2026",
+                                                   "example_name": "Abri Group", "example_url": "https://example.org/"},
+                    address="use-it/")
+    assert ('<h1>Use it</h1><p class="wts-lede">Use it. Quote it, cite it, screenshot it and share it, in print, on air '
+            'or online, commercial or not. That’s what it’s for. Just say where it came from: credit Where Landlords '
+            'Stand and link to the page.</p><p>Here’s how to cite') in use
+    assert "It’s in beta: it’s still being improved." in use
+
+
+def test_the_home_page_shows_how_new_its_figures_are_beside_the_search_box():
+    """Kit 2.8.0's strip for what is newest (wts-live), beside the search box (wts-ask-live): the newest year of the
+    tenants' survey and of the Ombudsman's figures that the build read, the day the pages were made, and a link to
+    the Status page. Plain HTML: nothing in it moves, and it needs no script (docs/DECISIONS.md, 32)."""
+    import re
+
+    from landlords.config import load_toml
+    from landlords.site_pages import index_html
+
+    w = load_toml("wording.toml")
+    snap = {"built": "2026-12-05T08:00:00+00:00",
+            "sources": {"tsm": {"period": "2025/26"}, "ombudsman": {"period": "2025-26"}, "providers": {"period": "current"}}}
+    html = index_html([], w, snap)
+    strip = re.search(r'<aside class="wts-live" aria-labelledby="live-label">.*?</aside>', html)[0]
+    assert '<div class="wts-ask-live lead"><div class="lead-main"><form id="search"' in html
+    assert html.index('<form id="search"') < html.index(strip) < html.index('<div class="wts-panel areas-panel">')
+    assert ('<li><span class="wts-live__meta">Tenants’ survey</span><span>2025/26, from the Regulator of Social '
+            'Housing</span></li><li><span class="wts-live__meta">Complaints</span><span>2025/26, from the Housing '
+            "Ombudsman</span></li>") in strip
+    assert "These pages were made on 5 December 2026." in strip and '<a href="status/">' in strip
+    assert "<script" not in strip
+    assert "wts-live" not in index_html([], w) and "wts-live" not in index_html([], w, {})
+    # the panel on council areas keeps its words, now with the kit's spine down its edge
+    panel = html.split('<div class="wts-panel areas-panel">')[1].split("</div>")[0]
+    assert w["search"]["areas_link"] in panel and w["search"]["areas_note"] in panel
+    assert w["card"]["refusal"] in panel
+    assert '<h1 class="wts-display">Find a landlord</h1>' in html
+
+
+def test_every_page_says_hello_in_its_source_and_the_site_has_a_humans_txt():
+    """The owner, 5 December 2026: a note at the top of every page's source, and /humans.txt."""
+    from landlords.config import load_toml
+    from landlords.site import hello, humans_txt, page
+
+    w = load_toml("wording.toml")
+    note = ("Hello. You’re reading the source of Where Landlords Stand. All of it is at "
+            "https://github.com/rj-mitchell/wherelandlordsstand (AGPL-3.0). Made by Rob Mitchell: "
+            "https://wheretheystand.uk/about#rob-mitchell. Found a bug, or want to help? admin@wheretheystand.uk")
+    assert hello(w) == note
+    assert page("T", "", w, depth=1).startswith(f'<!doctype html>\n<html lang="en-GB"><head><meta charset="utf-8">\n<!-- {note} -->\n')
+    text = humans_txt(w)
+    assert text.startswith("/* TEAM */\nMaker: Rob Mitchell\nLinkedIn: https://www.linkedin.com/in/rj-mitchell\n")
+    assert "Source code: https://github.com/rj-mitchell/wherelandlordsstand\n" in text and "{" not in text
+
+
+def test_the_small_print_holds_the_terms_and_the_accessibility_statement(settings):
+    """The family glossary's "The small print" (docs/DECISIONS.md, 32): one plain sentence, a list of its parts, the
+    terms at #terms (with "Reusing our work" at #reuse, which the data page's Dataset names) and the accessibility
+    statement at #accessibility, with what the two pages said that matters: the licence, the liability line, the
+    response times, the known limitations and the testing record."""
+    from landlords.config import load_toml
+    from landlords.site_pages import small_print_html
+
+    w = load_toml("wording.toml")
+    html = small_print_html(settings, w)
+    main = html.split('<main id="main" class="wts-wrap">')[1].split("</main>")[0]
+    assert main.startswith('<h1>The small print</h1><p class="wts-lede">The short version:')
+    assert '<ul class="contents"><li><a href="#terms">Terms</a></li><li><a href="#accessibility">Accessibility</a></li></ul>' in main
+    for words in ('<h2 id="terms">Terms</h2>', '<h3 id="reuse">Reusing our work</h3>', '<h2 id="accessibility">',
+                  "Creative Commons Attribution 4.0 International licence (CC BY 4.0)", "Open Government Licence v3.0",
+                  "We reply within 5 working days, and decide within 20 working days.", "Known limitations",
+                  "It was last tested on 5 December 2026.", "the courts of England and Wales have jurisdiction",
+                  '<a href="../status/">Status</a>', "Last updated 5 December 2026."):
+        assert words in main, words

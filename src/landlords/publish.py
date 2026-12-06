@@ -64,9 +64,9 @@ def update(settings: Settings, fetch: bool = True, notify: bool = True) -> dict:
     """The weekly update. Builds new pages only when something is new (files from the publishers, a new version of
     the site, a new address or launch switch in the server's settings, or a change in the councils Where Councils
     Stand covers); then asks the owner to approve them by
-    email ([publish] in config/settings.toml). The site is public, in alpha, so nothing new goes live without the
-    owner's approval, whether or not it has launched (docs/DECISIONS.md, 12). Only the very first pages, when no
-    pages are live, are published at once."""
+    email ([publish] in config/settings.toml). Nothing new goes live without the owner's approval, whether or not the
+    site has launched (docs/DECISIONS.md, 12). Only the very first pages, when no pages are live, are published at
+    once."""
     from landlords import area, checks, load, register, score, site
     from landlords import fetch as fetch_
 

@@ -1,6 +1,6 @@
 from landlords import register
 from landlords.area import owner_map
-from landlords.register import Resolver, display_name, normalise, slugify, tidy_name
+from landlords.register import Resolver, display_name, landlord_name, normalise, slugify, tidy_name
 
 
 def test_normalise_follows_the_brief():
@@ -36,6 +36,35 @@ def test_names_are_shown_tidied_but_matched_and_addressed_as_published():
     for published, tidied in shown.items():
         assert tidy_name(published) == tidied, published
     assert slugify("Bristol, City of") == "bristol-city-of" != slugify(tidy_name("Bristol, City of"))
+
+
+def test_councils_are_shown_by_the_names_their_tenants_know():
+    """docs/DECISIONS.md, 31: a London borough as "<Borough> Council", never with "Council" twice; Westminster and
+    Kingston as they call themselves; the Royal Boroughs of Greenwich and of Kensington and Chelsea as they are; other
+    councils and other landlords as tidy_name leaves them. Only a landlord's own name: tidy_name is unchanged."""
+    shown = {"London Borough of Camden Council": "Camden Council", "London Borough of Havering Council": "Havering Council",
+             "London Borough of Hackney": "Hackney Council", "Haringey London Borough Council": "Haringey Council",
+             "London Borough of Barking and Dagenham": "Barking and Dagenham Council",
+             "London Borough of Hammersmith and Fulham": "Hammersmith and Fulham Council",
+             "London Borough of Richmond Upon Thames": "Richmond upon Thames Council",
+             "City of Westminster Council": "Westminster City Council",
+             "Royal Borough of Kingston Upon Thames": "Kingston Council",
+             "Royal Borough of Greenwich": "Royal Borough of Greenwich",
+             "Royal Borough of Kensington and Chelsea": "Royal Borough of Kensington and Chelsea",
+             "City of London Corporation": "City of London Corporation", "Southwark Council": "Southwark Council",
+             "Southend on Sea City Council": "Southend-on-Sea City Council",
+             "Stoke on Trent City Council": "Stoke-on-Trent City Council",
+             "City of York Council": "City of York Council", "Nuneaton And Bedworth Borough Council":
+             "Nuneaton and Bedworth Borough Council", "London & Quadrant Housing Trust": "London & Quadrant Housing Trust"}
+    for registered, name in shown.items():
+        assert landlord_name(registered) == name, registered
+    assert tidy_name("London Borough of Camden Council") == "London Borough of Camden Council"
+    assert tidy_name("Camden") == "Camden"
+    # none of the profiled councils in the register is shown with "Council" twice, or as "London Borough of"
+    for r in register.landlords().values():
+        if r["profiled"] == "yes":
+            name = landlord_name(r["display_name"])
+            assert name.count("Council") < 2 and "London Borough" not in name, name
 
 
 def _register(static, landlords, aliases=()):

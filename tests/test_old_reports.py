@@ -1,5 +1,5 @@
 """What was written in a closed report is deleted six years after it is closed (src/landlords/old_reports.py; the
-charity's retention schedule; docs/DECISIONS.md, 32)."""
+charity's retention schedule; docs/DECISIONS.md, 34)."""
 
 from __future__ import annotations
 

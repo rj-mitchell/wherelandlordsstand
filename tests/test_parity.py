@@ -25,7 +25,7 @@ def plain(value, tmp: Path):
     return json.loads(json.dumps(value).replace(str(tmp), "<tmp>").replace(str(REPO_ROOT), "<root>"))
 
 
-# settings: no difference but the measurement switch, [ads] (below)
+# settings: no difference but the measurement switch, [ads], and the phase, beta since 5 December 2026 (below)
 
 
 @pytest.mark.parametrize("case", shared.read("settings.json"), ids=lambda case: case["name"])
@@ -45,15 +45,22 @@ def test_settings_resolve_as_before(case, tmp_path):
     # 20), after the recording. It ships off with no tag, and a file without it reads as an empty table, as [site] does.
     raw = dict(s.raw)
     assert raw.pop("ads") == ({"measurement": False, "tag": ""} if case["config"] == "real" else {})
+    # The second: the real settings' phase, "alpha" when recorded, is "beta" since the owner moved the site to beta on
+    # 5 December 2026 (docs/DECISIONS.md, 31).
+    gives = json.loads(json.dumps(case["gives"]))
+    if case["config"] == "real":
+        for site in (gives["raw"]["site"], gives["site"]):
+            assert site["stage"] == "alpha"
+            site["stage"] = "beta"
     # And one in the recording itself: it held the mailbox the weekly email goes to, as config/settings.toml named
     # it ([publish] notify_to). Since 6 December 2026 the setting ships empty, which means the owner
-    # (src/landlords/notify.py; docs/DECISIONS.md, 32), and no file of the repository holds the address; so the
+    # (src/landlords/notify.py; docs/DECISIONS.md, 34), and no file of the repository holds the address; so the
     # recording has the empty setting there too, and the two are compared as they stand.
     if case["config"] == "real":
         assert raw["publish"]["notify_to"] == ""
     assert plain({"raw": raw, "data_dir": str(s.data_dir), "config_path": str(s.config_path), "fetch": s.fetch,
                   "raw_dir": str(s.raw_dir), "staging_dir": str(s.staging_dir), "site": s.section("site"),
-                  "no_such_section": s.section("no_such_section")}, tmp) == case["gives"]
+                  "no_such_section": s.section("no_such_section")}, tmp) == gives
 
 
 def test_the_environment_settings_are_read_from_the_real_environment_too(monkeypatch, tmp_path):
@@ -274,6 +281,11 @@ def test_every_answer_to_what_is_sent_is_as_before(scenario):
             answer["text"] = shared.old_links(answer["text"])
             for new, old in kit25:
                 answer["text"] = answer["text"].replace(new, old)
+    # 5. A search that found nothing is answered with whether its words were kept ("noted", since 5 December 2026),
+    #    so the home page says "We've noted the name" only when that's true (docs/DECISIONS.md, 32).
+    #    Every search posted here is long enough to keep.
+    noted = [case for case, answer in answers.items() if "noted" in (answer["json"] or {})]
+    assert noted and all(answers[case]["json"].pop("noted") is True for case in noted)
     # Every other answer, word for word and byte for byte: each refusal, the page that gives a sender's words back,
     # the hidden field, the limit of ten a minute in each route's own words.
     assert answers == before

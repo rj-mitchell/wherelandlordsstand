@@ -401,10 +401,10 @@ def test_the_nightly_housekeeping_deletes_what_is_due(client, settings, site):
     result = CliRunner().invoke(app, ["nightly"])
     # one line of JSON, then the shared package's line for the file written out afresh, last (wts-core 0.3.0:
     # `cli.write_afresh` in place of the site's own VACUUM). Between them, since 5 December 2026, the line about the
-    # record of erasures (src/landlords/erased.py; docs/DECISIONS.md, 31; tests/test_erased.py): nothing here was
+    # record of erasures (src/landlords/erased.py; docs/DECISIONS.md, 33; tests/test_erased.py): nothing here was
     # restored from a backup, and the report whose address went tonight is noted, so a restore could not bring the
     # address back. Before it, since 6 December 2026, the line about reports closed more than six years ago
-    # (src/landlords/old_reports.py; docs/DECISIONS.md, 32; tests/test_old_reports.py): none here.
+    # (src/landlords/old_reports.py; docs/DECISIONS.md, 34; tests/test_old_reports.py): none here.
     said, old_reports, erased, afresh = result.output.splitlines()
     assert old_reports == "Reports: 0 closed more than 6 years ago had what was written in them deleted."
     assert re.fullmatch(r"Nothing erased had come back: no restore to make good\. \d new erasure\(s\) noted in "
@@ -439,7 +439,7 @@ def test_a_night_the_file_could_not_be_written_afresh_is_said_and_the_second_run
     def night(written: bool):
         monkeypatch.setattr(StateDB, "compact", lambda self: written)
         result = CliRunner().invoke(app, ["nightly"])
-        # the lines between the two are old reports' (docs/DECISIONS.md, 32) and the record of erasures' (31):
+        # the lines between the two are old reports' (docs/DECISIONS.md, 34) and the record of erasures' (33):
         # nothing to say on an empty site
         said, old_reports, erased, afresh = result.output.splitlines()
         assert old_reports == "Reports: 0 closed more than 6 years ago had what was written in them deleted."
@@ -584,8 +584,8 @@ def test_only_the_statements_module_and_the_api_read_the_statements_table():
         name = path.relative_to(src).as_posix()
         # state.py: the one-off import of the old rows (state.imports). erased.py: the record of erasures, which
         # reads a statement's number, its times and how it ended, never a word of it, and ends again one a restore
-        # brought back (docs/DECISIONS.md, 31; tests/test_erased.py). old_reports.py: blanks what was written in a
-        # report closed six years ago, and reads no statement (docs/DECISIONS.md, 32; tests/test_old_reports.py)
+        # brought back (docs/DECISIONS.md, 33; tests/test_erased.py). old_reports.py: blanks what was written in a
+        # report closed six years ago, and reads no statement (docs/DECISIONS.md, 34; tests/test_old_reports.py)
         if name not in ("state.py", "erased.py", "old_reports.py"):
             assert not re.search(r"(from|into|update|table)\s+(wts_)?statements\b", text, re.I), name
             assert "wts_statement" not in text and "wts_reports" not in text, name
@@ -615,7 +615,7 @@ def test_report_kinds_and_links_that_choose_one(client, settings):
     (settings.data_dir / "site" / "corrections" / "index.html").write_text(html)
     labels = re.findall(r'<label class="wts-choice"><input type="radio" id="kind-[\w-]+"[^>]*> ([^<]+)</label>', html)
     # the family glossary's words for the report form; a statement in your own words has its own form. The fourth
-    # choice was added on 5 December 2026 (docs/DECISIONS.md, 31; the tests on it are further down)
+    # choice was added on 5 December 2026 (docs/DECISIONS.md, 33; the tests on it are further down)
     assert labels == ["An error", "An unfair description", "Remove a private person’s details",
                       "A complaint about how we handle your information", "Something else"]
     assert '<legend class="wts-label">What is wrong?</legend>' in html
@@ -645,7 +645,7 @@ def test_report_kinds_and_links_that_choose_one(client, settings):
 
 def test_a_complaint_about_how_information_is_handled_is_a_kind_of_report_of_its_own(client, settings):
     """The electronic way to complain that the law asks for (Data Protection Act 2018, section 164A; the family
-    glossary, "The Corrections page"; docs/DECISIONS.md, 31): a choice on the report form, after "Remove a private
+    glossary, "The Corrections page"; docs/DECISIONS.md, 33): a choice on the report form, after "Remove a private
     person's details" and before "Something else", with the glossary's hint, kept as the kind ``data-protection``."""
     from landlords.replies import COMPLAINT, KINDS, OWNER_LABELS, RULES, open_complaints
     from landlords.site_pages import corrections_html
@@ -748,7 +748,7 @@ def test_the_named_page(settings, client):
 def test_the_named_page_is_linked_from_corrections_about_and_pages_that_name_landlords(settings, monkeypatch,
                                                                                          tmp_path):
     """The family glossary: "If you're named" is linked from the Corrections and About pages and beside anything that
-    names a landlord, and not from the footer (the kit's), whose six links end with Corrections' neighbours."""
+    names a landlord, and not from the footer (the kit's), whose links (kit 2.8.0) end with Corrections' neighbours."""
     from landlords import site
     from landlords.site import page
 
@@ -763,7 +763,7 @@ def test_the_named_page_is_linked_from_corrections_about_and_pages_that_name_lan
     footer = page("T", "", W, depth=1).split("<footer>")[1]
     assert "named/" not in footer
     assert re.findall(r'<li><a href="[^"]+">([^<]+)</a></li>', footer.split('<div class="wts-foot">')[1]) == [
-        "About", "Methodology", "Corrections", "Accessibility", "Privacy", "Source code"]
+        "About", "Methodology", "Use it", "Corrections", "Privacy", "The small print", "Status", "Source code"]
 
 
 # The list of what has been put right, on the corrections page (src/landlords/corrections.py)
@@ -779,7 +779,8 @@ def test_a_public_note_on_a_closed_report_joins_the_list_of_fixes_at_once(client
     (site / "corrections").mkdir()
     built = corrections_html(W)
     (site / "corrections" / "index.html").write_text(built)
-    assert '<h2 id="log">Corrections log</h2><p>None so far.</p></main>' in built
+    assert ('<h2 id="log">Corrections log</h2><p>Nothing yet. When we put something right, it’s listed here with the '
+            "date.</p></main>") in built
     client.post("/api/corrections", json={"kind": "wrong", "page": "Canary Road, tel 01632 960000",
                                           "message": "The grade for Canary Housing is wrong",
                                           "email": "canary@example.org"})
@@ -801,7 +802,8 @@ def test_a_public_note_on_a_closed_report_joins_the_list_of_fixes_at_once(client
     for typed in ("Canary", "01632", "canary@example.org", "fixed the alias", "loaded word"):
         assert typed not in page, typed                                        # never what a reporter typed, nor
     assert page.replace(page[page.index('<h2 id="log">'):page.index("</main>")],   # the owner's private note
-                        '<h2 id="log">Corrections log</h2><p>None so far.</p>') == built   # nothing else moved
+                        '<h2 id="log">Corrections log</h2><p>Nothing yet. When we put something right, it’s listed '
+                        "here with the date.</p>") == built   # nothing else moved
     # a report with no kind (an older form), and the rows kept by hand beside them, newest first
     assert CliRunner().invoke(app, ["reports", "close", "3", "--outcome", "resolved", "--public-note",
                                     "A band was a year out of date."]).exit_code == 0

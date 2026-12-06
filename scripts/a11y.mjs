@@ -11,7 +11,7 @@ const axe = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
 const base = process.argv[2] ?? "http://127.0.0.1:8000";
 const pages = ["/", "/landlords/abri-group/", "/landlords/birmingham-city-council/", "/areas/", "/areas/birmingham/",
   "/compare/?l=abri-group", "/rights/", "/method/", "/data/", "/corrections/", "/corrections/?kind=unfair", "/named/",
-  "/privacy/", "/about/", "/terms/", "/accessibility/", "/press/", "/status/", "/no-such-page"];
+  "/privacy/", "/about/", "/small-print/", "/use-it/", "/status/", "/no-such-page"];
 
 // The filters in use: each must show only what matches, hide the letters with nothing left, and say how many it shows
 const filters = {

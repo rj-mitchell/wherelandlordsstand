@@ -130,9 +130,10 @@ def page_html(w: dict, snap: dict, check: dict, pending: str | None, known: bool
                 description=t["description"])
 
 
-def write(settings: Settings, out: Path, w: dict) -> None:
-    """For the build: the page as the build knows it, and status.json for ``refresh``."""
-    snap = snapshot(settings)
+def write(settings: Settings, out: Path, w: dict, snap: dict | None = None) -> None:
+    """For the build: the page as the build knows it (``snap``, if the build has already taken its ``snapshot``, as
+    the home page's strip of the latest figures does), and status.json for ``refresh``."""
+    snap = snap or snapshot(settings)
     (out / "status.json").write_text(json.dumps(snap, indent=1) + "\n")
     (out / "status").mkdir(exist_ok=True)
     (out / "status" / "index.html").write_text(page_html(w, snap, checked(settings), None, known=False))

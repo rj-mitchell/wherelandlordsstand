@@ -89,7 +89,7 @@ def test_off_the_policy_is_unchanged_and_names_no_google_host(settings):
     r = TestClient(api.create_app(settings)).get("/")
     assert r.headers["content-security-policy"] == api.CSP
     assert not GOOGLE.search(r.headers["content-security-policy"])
-    # object-src 'none' joined it on 5 December 2026, with the family's set of headers (docs/DECISIONS.md, 31;
+    # object-src 'none' joined it on 5 December 2026, with the family's set of headers (docs/DECISIONS.md, 33;
     # tests/test_security.py): nothing else changed, and nothing was loosened
     assert api.CSP == ("default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; "
                        "object-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'")
@@ -127,8 +127,8 @@ def test_on_every_page_loads_measure_js_with_the_tag_and_the_footer_has_measurem
         assert re.search(r'Housing Ombudsman Service\.</p>\s*<p class="wts-foot__notices"><a href="'
                          + re.escape(up) + r'privacy/#measurement" data-wts-measure-open>Measurement choices</a></p>',
                          html.split("<footer>")[1])
-        # still six footer links, in the family's order: "Measurement choices" is a line of its own
-        assert len(re.findall(r'<li><a href="[^"]*">[^<]*</a></li>', html.split('<ul class="wts-foot__links">')[1].split("</ul>")[0])) == 6
+        # still the kit's eight footer links (kit 2.8.0), in the family's order: "Measurement choices" is a line of its own
+        assert len(re.findall(r'<li><a href="[^"]*">[^<]*</a></li>', html.split('<ul class="wts-foot__links">')[1].split("</ul>")[0])) == 8
         assert "googletagmanager" not in html     # only measure.js loads it, and only after Accept
 
 

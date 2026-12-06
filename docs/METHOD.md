@@ -1,7 +1,7 @@
 # Method: how landlords are compared
 
 How each landlord is placed among similar landlords, and what its page shows. It is written for the housing-data
-reviewer whose review is one of the gates to beta (docs/BETA.md), and for anyone who wants to check the method. The
+reviewer whose review is still to be done (docs/BETA.md), and for anyone who wants to check the method. The
 rules live in `config/scoring.toml`; `src/landlords/score.py` applies them; the site's Methodology page
 (`data/site/method/index.html`) is generated from the same file. Decisions it rests on: docs/DECISIONS.md, 2, 3, 5
 and 10.

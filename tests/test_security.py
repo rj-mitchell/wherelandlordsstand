@@ -1,5 +1,5 @@
 """The security headers, security.txt, SECURITY.md and the check on the tests' email addresses (the charity's
-privacy plan of December 2026, Part C, items 5 to 7; docs/DECISIONS.md, 31)."""
+privacy plan of December 2026, Part C, items 5 to 7; docs/DECISIONS.md, 33)."""
 
 from __future__ import annotations
 

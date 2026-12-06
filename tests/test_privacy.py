@@ -106,7 +106,7 @@ def test_the_nightly_check_is_told_counts_and_ages_and_nothing_else(settings, si
     from wts_core import __version__ as package_version
 
     assert body["site"] == "landlords" and body["versions"]["package"] == package_version
-    # "complaints", since 5 December 2026 (docs/DECISIONS.md, 31): how many of the open reports are complaints about
+    # "complaints", since 5 December 2026 (docs/DECISIONS.md, 33): how many of the open reports are complaints about
     # how information is handled, which the law says are acknowledged within 30 days. None yet.
     assert body["waiting"] == {"reports": 1, "statements": 1, "hidden": 0, "oldest_working_days": 1, "complaints": 0}
     assert set(body["backups"]) == {"newest_hours", "offsite_hours", "offsite_ok"}
@@ -147,7 +147,7 @@ def test_the_privacy_page_says_what_the_code_does():
             "declined or removed.") in sections["Statements from landlords"]
     assert RULES.email_kept_months == 3
     # "or what you wrote in a report" joined it on 6 December 2026, when a closed report's words gained an end
-    # (docs/DECISIONS.md, 32; tests/test_old_reports.py)
+    # (docs/DECISIONS.md, 34; tests/test_old_reports.py)
     assert sections["Backups"] == ("Backups of the site’s database are kept for up to two months, so a deleted "
                                    "address or search, or what you wrote in a report, can remain in a backup until "
                                    "then. A copy of each nightly backup is kept off site by Backblaze, in Amsterdam, "

@@ -14,7 +14,7 @@ For development only, ``LANDLORDS_MAIL=smtp`` sends with Python's own smtplib in
     LANDLORDS_SMTP_PORT=        default 465 (SSL)
 
 Who gets it is ``LANDLORDS_NOTIFY_TO``, else [publish] notify_to in config/settings.toml. That setting ships
-empty, so that the charity's operations mailbox is named in no file of this repository (docs/DECISIONS.md, 32): a
+empty, so that the charity's operations mailbox is named in no file of this repository (docs/DECISIONS.md, 34): a
 letter with nobody named is addressed "To: owner", which the shared mail.sh sends to the alerts address in the
 server's own mail settings. By SMTP, with nobody named, it goes to the account that sends it.
 """

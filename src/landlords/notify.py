@@ -13,7 +13,10 @@ For development only, ``LANDLORDS_MAIL=smtp`` sends with Python's own smtplib in
     LANDLORDS_SMTP_HOST=        default smtp.gmail.com
     LANDLORDS_SMTP_PORT=        default 465 (SSL)
 
-``LANDLORDS_NOTIFY_TO`` changes who gets it, either way; by default [publish] notify_to in config/settings.toml.
+Who gets it is ``LANDLORDS_NOTIFY_TO``, else [publish] notify_to in config/settings.toml. That setting ships
+empty, so that the charity's operations mailbox is named in no file of this repository (docs/DECISIONS.md, 32): a
+letter with nobody named is addressed "To: owner", which the shared mail.sh sends to the alerts address in the
+server's own mail settings. By SMTP, with nobody named, it goes to the account that sends it.
 """
 
 from __future__ import annotations
@@ -32,7 +35,13 @@ from landlords.config import Settings
 log = logging.getLogger(__name__)
 
 
+# What a letter is addressed to when no address is set: the shared mail.sh reads "To: owner" as the alerts address
+# in the server's own mail settings (Where MPs Stand's deploy/mail.sh, `send`)
+OWNER = "owner"
+
+
 def recipient(settings: Settings) -> str:
+    """The address the weekly email goes to, or "" when none is set: then it goes to the owner (``OWNER``)."""
     return (os.environ.get("LANDLORDS_NOTIFY_TO") or settings.section("publish").get("notify_to", "")).strip()
 
 
@@ -62,10 +71,9 @@ def letter(to: str, subject: str, body: str) -> str:
 def queue(settings: Settings, subject: str, body: str, kind: str = "update") -> Path:
     """Write a letter to the outbox and return its path. Each letter has a name of its own: mail.sh skips a letter
     whose name it has sent before. It is written under a temporary name first, so the server never sends half a
-    letter, and is readable by its owner only, as approval links publish pages."""
-    to = recipient(settings)
-    if not to:
-        raise ValueError("nobody to send it to: [publish] notify_to in config/settings.toml is empty")
+    letter, and is readable by its owner only, as approval links publish pages. With no address set it is addressed
+    "To: owner", for the server's mail.sh to send to its alerts address."""
+    to = recipient(settings) or OWNER
     folder = outbox_dir(settings)
     (folder / "sent").mkdir(parents=True, exist_ok=True)
     name = f"landlords-{datetime.now(UTC):%Y%m%d-%H%M%S}-{kind}-{secrets.token_hex(2)}.txt"
@@ -87,7 +95,8 @@ def send(settings: Settings, subject: str, body: str, kind: str = "update") -> s
     except (OSError, ValueError) as exc:
         log.warning("email not queued: %s", exc)
         return f"not sent: couldn't write it to the outbox: {str(exc)[:200]}"
-    return f"queued for {recipient(settings)}: outbox/{path.name}, which the server sends (deploy/send-mail.sh)"
+    to = recipient(settings) or "the owner (the server's alerts address)"
+    return f"queued for {to}: outbox/{path.name}, which the server sends (deploy/send-mail.sh)"
 
 
 def _send_smtp(settings: Settings, subject: str, body: str) -> str:
@@ -97,6 +106,7 @@ def _send_smtp(settings: Settings, subject: str, body: str) -> str:
            "user": env.get("LANDLORDS_SMTP_USER", "").strip(),
            "password": env.get("LANDLORDS_SMTP_PASSWORD", "").strip(),
            "to": recipient(settings)}
+    cfg["to"] = cfg["to"] or cfg["user"]        # nobody named: to the developer's own account, which sends it
     if not (cfg["user"] and cfg["password"] and cfg["to"]):
         return "not sent: email by SMTP is not set up (LANDLORDS_SMTP_USER, LANDLORDS_SMTP_PASSWORD)"
     msg = EmailMessage()

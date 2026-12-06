@@ -106,11 +106,14 @@ def test_the_email_by_smtp_for_development(settings, monkeypatch):
                                   {"open_reports": 2, "rights_due": ["Complaints (due 2026-11-10)"]})
     assert "to approve" in subject and "https://x/admin/approve/T" in body and "Publish button" in body
     assert "Readers' reports of mistakes waiting: 2" in body and "Complaints" in body
-    # to whoever config/settings.toml names ([publish] notify_to): the address itself is not kept in the tests
-    to = settings.section("publish")["notify_to"]
-    assert "@" in to and notify.send(settings, subject, body) == f"sent to {to}"
+    # config/settings.toml names nobody ([publish] notify_to ships empty, which on the server means the owner:
+    # docs/DECISIONS.md, 32), so by SMTP, the developer's way, it goes to the account that sends it
+    assert settings.section("publish")["notify_to"] == ""
+    assert notify.send(settings, subject, body) == "sent to sender@example.org"
     msg = sent[-1]
-    assert msg["To"] == to and "app-password" not in msg.as_string()
+    assert msg["To"] == "sender@example.org" and "app-password" not in msg.as_string()
+    monkeypatch.setenv("LANDLORDS_NOTIFY_TO", "someone@example.org")       # an address set: it goes there instead
+    assert notify.send(settings, subject, body) == "sent to someone@example.org" and sent[-1]["To"] == "someone@example.org"
 
 
 def test_the_approval_page_uses_the_live_builds_stylesheet(site):

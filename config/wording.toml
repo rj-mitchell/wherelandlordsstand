@@ -330,18 +330,19 @@ thanks = "Thank you. We have your report."
 # first, then the Information Commission, the ICO). Each section is [heading, paragraph or paragraphs];
 # [words](https://... or mailto:...) become links, and [words](page/) a page on this site. Change `updated` whenever
 # the page's words change. The privacy audit of 2 December 2026 (docs/DECISIONS.md, 25) set Cloudflare, hosting,
-# email, transfers, rights and complaints; tests/test_privacy.py checks them against the code.
+# email, transfers, rights and complaints; tests/test_privacy.py checks them against the code. What was written in a
+# report goes six years after it is closed (the owner, 6 December 2026; docs/DECISIONS.md, 32).
 heading = "Privacy"
 description = "What Where Landlords Stand keeps about you: no cookies or tracking, searches that find nothing, reports and statements."
 intro = "This site uses no cookies, advertising or tracking, and needs no account. This page says what we keep, and for how long."
-updated = "Last updated 2 December 2026."
+updated = "Last updated 6 December 2026."
 sections = [
   ["Data controller", "Where Landlords Stand is a Where They Stand project. Where They Stand is applying to register as a charity in England and Wales. Until it is registered, the sites are run by its founder, Rob Mitchell, who is the data controller for the personal information described here. Once it is registered, the charity will be. Contact: [admin@wherelandlordsstand.com](mailto:admin@wherelandlordsstand.com)."],
   ["Cookies and tracking", "This site sets no cookies and uses no analytics or advertising. It loads nothing from other websites. The one exception is Cloudflare’s short-lived security cookie (see “Visits, hosting and email”)."],
   ["Searches", "Searching happens in your browser. If a search finds nothing, the words you searched for (up to 80 characters) are sent to us, with the date and nothing else, so we can add names people look for. We keep them for 90 days, then they are deleted automatically."],
-  ["Reports of mistakes", "If you [report a mistake](corrections/#report), we keep what you wrote and, if you give it, your email address, until we have dealt with it. Then we delete your email address."],
+  ["Reports of mistakes", "If you [report a mistake](corrections/#report), we keep what you wrote and, if you give it, your email address. When we have dealt with the report, we delete your email address. What you wrote is deleted six years after the report is closed."],
   ["Statements from landlords", "A landlord, or someone acting for it, can add a short statement beside what this site says about it, as [If you’re named](named/) explains. This is section 7.2 of the charity’s impartiality policy, which [Where They Stand’s corrections page](https://wheretheystand.uk/corrections) summarises. The statement is published with their name and role, as they wrote it. The email address used to confirm who they are, and to let them update or withdraw it, is kept while the statement is waiting or shown, and deleted three months after it is withdrawn, declined or removed. It is never shown on the site."],
-  ["Backups", "Backups of the site’s database are kept for up to two months, so a deleted address or search can remain in a backup until then. A copy of each nightly backup is kept off site by Backblaze, in Amsterdam, for up to two months."],
+  ["Backups", "Backups of the site’s database are kept for up to two months, so a deleted address or search, or what you wrote in a report, can remain in a backup until then. A copy of each nightly backup is kept off site by Backblaze, in Amsterdam, for up to two months."],
   ["Visits, hosting and email", [
     "Visits pass through Cloudflare, which protects the site. Cloudflare sees each request as it passes, including your IP address. Its analytics and visitor tracking are turned off. If it has to check that a visitor isn’t an automated program, it may set a short-lived security cookie for that purpose only. We do not keep logs of visits.",
     "The site runs on a virtual server rented from Hostkey, in a London data centre. Hostkey has no access to the site’s data beyond keeping the server running.",
@@ -365,7 +366,7 @@ sections = [
 heading = "Privacy"
 description = "What Where Landlords Stand keeps about you: nothing is measured unless you agree, searches that find nothing, reports and statements."
 intro = "This site uses no cookies or tracking unless you agree to measurement, shows no advertising, and needs no account. This page says what we keep, and for how long."
-updated = "Last updated 2 December 2026 (draft, for when measurement is turned on)."
+updated = "Last updated 6 December 2026 (draft, for when measurement is turned on)."
 sections = [
   ["Data controller", "Where They Stand, a charitable incorporated organisation registered in England and Wales (charity number NNNNNNN), is the data controller. Contact: [admin@wherelandlordsstand.com](mailto:admin@wherelandlordsstand.com)."],
   ["Cookies and tracking", "This site sets no cookies and loads nothing from other websites unless you agree to measurement (below). It never shows advertising. The one exception is Cloudflare’s short-lived security cookie (see “Visits, hosting and email”)."],
@@ -378,9 +379,9 @@ sections = [
     "No ads are ever shown on this site or on the charity’s other sites, and nothing on them is personalised. The Google tag is told not to use your visit to personalise ads.",
   ], "measurement"],
   ["Searches", "Searching happens in your browser. If a search finds nothing, the words you searched for (up to 80 characters) are sent to us, with the date and nothing else, so we can add names people look for. We keep them for 90 days, then they are deleted automatically. Google is not told what you search for, whatever your choice about measurement."],
-  ["Reports of mistakes", "If you [report a mistake](corrections/#report), we keep what you wrote and, if you give it, your email address, until we have dealt with it. Then we delete your email address. If you agreed to measurement, Google is told only that a report was sent, never what it says or who sent it."],
+  ["Reports of mistakes", "If you [report a mistake](corrections/#report), we keep what you wrote and, if you give it, your email address. When we have dealt with the report, we delete your email address. What you wrote is deleted six years after the report is closed. If you agreed to measurement, Google is told only that a report was sent, never what it says or who sent it."],
   ["Statements from landlords", "A landlord, or someone acting for it, can add a short statement beside what this site says about it, as [If you’re named](named/) explains. This is section 7.2 of the charity’s impartiality policy, which [Where They Stand’s corrections page](https://wheretheystand.uk/corrections) summarises. The statement is published with their name and role, as they wrote it. The email address used to confirm who they are, and to let them update or withdraw it, is kept while the statement is waiting or shown, and deleted three months after it is withdrawn, declined or removed. It is never shown on the site."],
-  ["Backups", "Backups of the site’s database are kept for up to two months, so a deleted address or search can remain in a backup until then. A copy of each nightly backup is kept off site by Backblaze, in Amsterdam, for up to two months."],
+  ["Backups", "Backups of the site’s database are kept for up to two months, so a deleted address or search, or what you wrote in a report, can remain in a backup until then. A copy of each nightly backup is kept off site by Backblaze, in Amsterdam, for up to two months."],
   ["Visits, hosting and email", [
     "Visits pass through Cloudflare, which protects the site. Cloudflare sees each request as it passes, including your IP address. Its analytics and visitor tracking are turned off. If it has to check that a visitor isn’t an automated program, it may set a short-lived security cookie for that purpose only. We do not keep logs of visits.",
     "The site runs on a virtual server rented from Hostkey, in a London data centre. Hostkey has no access to the site’s data beyond keeping the server running.",

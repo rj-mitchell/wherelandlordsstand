@@ -146,9 +146,12 @@ def test_the_privacy_page_says_what_the_code_does():
     assert ("is kept while the statement is waiting or shown, and deleted three months after it is withdrawn, "
             "declined or removed.") in sections["Statements from landlords"]
     assert RULES.email_kept_months == 3
+    # "or what you wrote in a report" joined it on 6 December 2026, when a closed report's words gained an end
+    # (docs/DECISIONS.md, 32; tests/test_old_reports.py)
     assert sections["Backups"] == ("Backups of the site’s database are kept for up to two months, so a deleted "
-                                   "address or search can remain in a backup until then. A copy of each nightly "
-                                   "backup is kept off site by Backblaze, in Amsterdam, for up to two months.")
+                                   "address or search, or what you wrote in a report, can remain in a backup until "
+                                   "then. A copy of each nightly backup is kept off site by Backblaze, in Amsterdam, "
+                                   "for up to two months.")
     # searches that found nothing: at most 80 characters of the words, kept for 90 days (MISSED_KEPT_DAYS)
     from landlords.state import MISSED_KEPT_DAYS
 

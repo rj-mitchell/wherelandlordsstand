@@ -59,9 +59,12 @@ where_councils_stand_list = "https://wherecouncilsstand.com/api/councils"
 #              public, in alpha: docs/DECISIONS.md, 12). Only the very first pages, when none are live, go live at once.
 #   "auto":    publish them whenever their checks pass, and email what changed
 mode = "approve"
-# Who gets the weekly email. The server sends it from the charity's account, with the shared mail.sh
+# Who gets the weekly email. Empty, as it ships, means the owner: the letter is addressed "To: owner", which the
+# server's shared mail.sh sends to the alerts address in its own mail settings, the charity's operations mailbox. So
+# the address is in no file of this repository, which is public (docs/DECISIONS.md, 32). An address here, or in
+# LANDLORDS_NOTIFY_TO, sends it there instead. The server sends it from the charity's account
 # (src/landlords/notify.py, deploy/send-mail.sh).
-notify_to = "wheretheystanduk@gmail.com"
+notify_to = ""
 # How long an approval link works, and how many builds are kept.
 approval_days = 14
 keep_builds = 6

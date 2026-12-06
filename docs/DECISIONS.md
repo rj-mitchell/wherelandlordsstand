@@ -532,3 +532,34 @@ and the pages that need none of the publishers' files, written by the build's ow
 `[privacy_measurement]` is finished in a temporary copy of `config/`, never in the repository. All 19 checks passed
 on both pages with no change to the site. Tests: `tests/test_security.py`, `tests/test_erased.py`,
 `tests/test_statements.py`, `tests/test_privacy.py`, `tests/test_measure.py`.
+
+## 32. The operations mailbox's address, and how long a closed report is kept (the owner, 6 December 2026)
+
+After the privacy plan's report, the owner asked for two things, as on Where MPs Stand (its decision 67).
+
+**The address.** The charity's operations Gmail address is no longer in this repository, which is public. It was in
+three places. `[publish] notify_to` in `config/settings.toml` named it as who gets the weekly email: the setting is
+now empty, which means the owner. A letter with nobody named is addressed "To: owner" (`src/landlords/notify.py`),
+and the server's shared `mail.sh`, in Where MPs Stand's checkout, sends that to the alerts address in the server's
+own mail settings, which is the same mailbox. So the weekly approval email goes where it went, and no setting on the
+server changes; but Where MPs Stand's update must be on the server first, since only its new `mail.sh` understands
+"To: owner". Until then the letter waits in the outbox and the weekly unit's failure is alerted. An address in the
+setting or in `LANDLORDS_NOTIFY_TO` still sends the email there instead; by SMTP, the developer's way, with nobody
+named it goes to the account that sends it. docs/OPERATIONS.md now says "the charity's operations mailbox", and the
+record of the letter to the Housing Ombudsman gives the address as "[the charity's email address]"
+(`outreach/README.md` says why). The address is in the server's `/etc/wheretheystand/mail.env` and in the charity's
+own operations notes. A test holds that no tracked file has a Gmail address. The address is still in this
+repository's history.
+
+**Closed reports.** A report's contact address has always gone when the report is closed, but what the reader wrote
+stayed with no limit. `landlords nightly` now blanks, six years after a report is closed, what was written, the
+owner's private note and the page it was about (`src/landlords/old_reports.py`, the same module on each site on the
+server). The day, the kind and any public note stay, since the corrections log is made of them. Six years is how
+long the charity keeps its complaints log, and the time in which most claims can be brought. The step runs after the
+night's other deletions and before the day's erasures are noted, and `landlords nightly` prints one more line for
+it: "Reports: 0 closed more than 6 years ago had what was written in them deleted." Both privacy notices say so
+under "Reports of mistakes" ("What you wrote is deleted six years after the report is closed."), with the sentence
+before it reworded so the two agree, and "Backups" says that what was written in a report can also remain in a
+backup for up to two months. Both are dated 6 December 2026. Like everything deleted by its age, this is not in the
+record of erasures: after a restore, the next `landlords nightly` deletes it again (31). Tests:
+`tests/test_old_reports.py`, `tests/test_mail.py`, `tests/test_approve.py`, `tests/test_parity.py`.

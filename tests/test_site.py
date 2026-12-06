@@ -515,7 +515,8 @@ def test_the_about_terms_press_and_privacy_pages_say_what_the_owner_decided(sett
     assert load_toml("pages.toml")["press"]["heading"] == "Press"
     for t in (w["privacy"], w["privacy_measurement"]):
         basis = dict((s[0], s[1]) for s in t["sections"])["Legal basis"]
-        assert "legitimate interests" in basis and t["updated"].startswith("Last updated 2 December 2026")
+        # 6 December 2026: both gained the six years a closed report's words are kept (docs/DECISIONS.md, 32)
+        assert "legitimate interests" in basis and t["updated"].startswith("Last updated 6 December 2026")
     assert "your consent" in dict((s[0], s[1]) for s in w["privacy_measurement"]["sections"])["Legal basis"]
     assert "<h2>Legal basis</h2>" in privacy_html(w)
 

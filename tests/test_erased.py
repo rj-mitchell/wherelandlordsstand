@@ -3,7 +3,11 @@ the charity's privacy plan of December 2026, Part C, item 8; docs/DECISIONS.md, 
 
 The scenario is the one the plan names: a backup is made; then a report is closed (its contact address deleted) and
 a statement is withdrawn by its author; then the backup is restored, with the site's own `landlords restore`.
-Without the record of erasures both would be back, and the statement could be written into the pages again."""
+Without the record of erasures both would be back, and the statement could be written into the pages again.
+
+`landlords nightly` prints four lines: what it did as JSON, a line about reports closed more than six years ago
+(tests/test_old_reports.py), the line about the record of erasures, which is read here, and the file written out
+afresh."""
 
 from __future__ import annotations
 
@@ -138,10 +142,10 @@ def test_the_site_erases_again_when_it_starts_and_the_nightly_housekeeping_says_
     clock.advance(days=1)
     (report,) = open_replies(settings, clock=clock).reports()
     run("reports", "close", str(report["id"]), "--outcome", "resolved", "--note", "Put right.")
-    said, noted, afresh = run("nightly").splitlines()                 # the night's housekeeping notes it
+    said, _old_reports, noted, afresh = run("nightly").splitlines()                 # the night's housekeeping notes it
     assert json.loads(said)["searches_deleted"] == 0 and noted == NOTHING + " 1 new erasure(s) noted in erased.jsonl."
     clock.advance(days=1)                                             # the search's 91st day: deleted that night
-    said, noted, afresh = run("nightly").splitlines()
+    said, _old_reports, noted, afresh = run("nightly").splitlines()
     assert json.loads(said)["searches_deleted"] == 1 and noted == NOTHING + " 0 new erasure(s) noted in erased.jsonl."
 
     run("restore", str(archive), "--yes")
@@ -153,7 +157,7 @@ def test_the_site_erases_again_when_it_starts_and_the_nightly_housekeeping_says_
     # the search is back until the night's housekeeping, which deletes it by its age as it did before; so
     # docs/OPERATIONS.md says to run `landlords nightly` straight after a restore
     assert rows(settings, "SELECT query FROM missed") == [{"query": "nobody homes"}]
-    said, noted, afresh = run("nightly").splitlines()
+    said, _old_reports, noted, afresh = run("nightly").splitlines()
     assert json.loads(said)["searches_deleted"] == 1 and noted == NOTHING + " 0 new erasure(s) noted in erased.jsonl."
     assert rows(settings, "SELECT query FROM missed") == []
     assert afresh == "Wrote the database out afresh: nothing deleted is left in the file."
@@ -170,7 +174,7 @@ def test_the_nightly_housekeeping_alone_erases_again_and_says_so(site, tmp_path)
     clock.advance(days=1)
     run("reports", "close", "1", "--outcome", "resolved", "--note", "Answered.")
     run("restore", str(archive), "--yes")
-    said, noted, afresh = run("nightly").splitlines()
+    said, _old_reports, noted, afresh = run("nightly").splitlines()
     assert noted == ("Erased again after a restore: 1 report contact address(es) deleted. 0 new erasure(s) noted in "
                      "erased.jsonl.")
     assert rows(settings, "SELECT contact FROM wts_reports") == [{"contact": None}]

@@ -441,12 +441,14 @@ def nightly() -> None:
     old tables are dropped once their day has come; the copy of the database made before the move onto the shared
     package is deleted once it is older than the backups are kept; and, last, the file is written out afresh, so
     that nothing deleted is left in it. Before any of that, whatever a restore from a backup brought back is erased
-    again, and after it the day's erasures are noted (src/landlords/erased.py). It changes no page: a statement
-    that lapses was never shown (one ended again after a restore is taken out of the pages, should it be in them).
-    It prints what it did as one line of JSON, then one line about the record of erasures, then the shared package's
-    line saying whether the file was written out afresh. Exits 1 if the old tables should have been dropped and
+    again; after it, what was written in a report closed more than six years ago is deleted
+    (src/landlords/old_reports.py), and the day's erasures are noted (src/landlords/erased.py). It changes no page:
+    a statement that lapses was never shown (one ended again after a restore is taken out of the pages, should it be
+    in them), and the corrections log is made of what a closed report keeps. It prints what it did as one line of
+    JSON, then one line about old reports, one about the record of erasures, and the shared package's line saying
+    whether the file was written out afresh. Exits 1 if the old tables should have been dropped and
     could not be, or if the file could not be written out afresh on the second night running."""
-    from landlords import erased
+    from landlords import erased, old_reports
     from landlords.state import State, erase_again, open_state
 
     settings = load_settings()
@@ -466,6 +468,8 @@ def nightly() -> None:
     out |= {"old_rows_cleared": retired.changed, "old_tables_dropped": list(retired.dropped),
             "old_copies_deleted": [p.name for p in db.forget_old_copies(BACKUPS_KEPT_DAYS)]}
     typer.echo(json.dumps(out))
+    # what was written in a report closed more than six years ago goes (src/landlords/old_reports.py)
+    typer.echo(old_reports.said(old_reports.forget_old_reports(settings.state_db, CLOCK.now())))
     # after the deletions above, so that a statement that lapsed tonight is in the record tonight
     typer.echo(erased.said(erased_again, erased.note(settings.state_db, CLOCK.now())))
     if retired.waiting_for:

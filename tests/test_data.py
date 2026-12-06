@@ -379,8 +379,8 @@ def test_the_weekly_update_publishes_the_first_pages_and_asks_for_the_rest(tmp_p
     assert after["build"] and publish.current(s) == first["build"]
     assert after["email"].startswith("queued") and after["needs_attention"] == bool(after["checks_failed"])
     [letter] = (data / "outbox").glob("*.txt")                      # for the server's mail.sh (deploy/send-mail.sh)
-    to = s.section("publish")["notify_to"]                          # the address is the configuration's to name
-    assert "@" in to and letter.read_text().startswith(f"To: {to}\nSubject: Where Landlords Stand: new pages")
+    # to the owner: the settings name no address, and the server's mail.sh knows whose it is (docs/DECISIONS.md, 32)
+    assert letter.read_text().startswith("To: owner\nSubject: Where Landlords Stand: new pages")
     assert "https://example.org/admin/approve/" in letter.read_text()
 
     from landlords import notify

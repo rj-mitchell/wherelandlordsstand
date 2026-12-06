@@ -403,8 +403,10 @@ def test_the_nightly_housekeeping_deletes_what_is_due(client, settings, site):
     # `cli.write_afresh` in place of the site's own VACUUM). Between them, since 5 December 2026, the line about the
     # record of erasures (src/landlords/erased.py; docs/DECISIONS.md, 31; tests/test_erased.py): nothing here was
     # restored from a backup, and the report whose address went tonight is noted, so a restore could not bring the
-    # address back.
-    said, erased, afresh = result.output.splitlines()
+    # address back. Before it, since 6 December 2026, the line about reports closed more than six years ago
+    # (src/landlords/old_reports.py; docs/DECISIONS.md, 32; tests/test_old_reports.py): none here.
+    said, old_reports, erased, afresh = result.output.splitlines()
+    assert old_reports == "Reports: 0 closed more than 6 years ago had what was written in them deleted."
     assert re.fullmatch(r"Nothing erased had come back: no restore to make good\. \d new erasure\(s\) noted in "
                         r"erased\.jsonl\.", erased), erased
     from landlords.erased import read
@@ -437,8 +439,10 @@ def test_a_night_the_file_could_not_be_written_afresh_is_said_and_the_second_run
     def night(written: bool):
         monkeypatch.setattr(StateDB, "compact", lambda self: written)
         result = CliRunner().invoke(app, ["nightly"])
-        # the line between the two is the record of erasures' (docs/DECISIONS.md, 31): nothing to say on an empty site
-        said, erased, afresh = result.output.splitlines()
+        # the lines between the two are old reports' (docs/DECISIONS.md, 32) and the record of erasures' (31):
+        # nothing to say on an empty site
+        said, old_reports, erased, afresh = result.output.splitlines()
+        assert old_reports == "Reports: 0 closed more than 6 years ago had what was written in them deleted."
         assert erased == "Nothing erased had come back: no restore to make good. 0 new erasure(s) noted in erased.jsonl."
         assert json.loads(said)["emails_deleted"] == 0
         return result.exit_code, afresh
@@ -580,8 +584,9 @@ def test_only_the_statements_module_and_the_api_read_the_statements_table():
         name = path.relative_to(src).as_posix()
         # state.py: the one-off import of the old rows (state.imports). erased.py: the record of erasures, which
         # reads a statement's number, its times and how it ended, never a word of it, and ends again one a restore
-        # brought back (docs/DECISIONS.md, 31; tests/test_erased.py)
-        if name not in ("state.py", "erased.py"):
+        # brought back (docs/DECISIONS.md, 31; tests/test_erased.py). old_reports.py: blanks what was written in a
+        # report closed six years ago, and reads no statement (docs/DECISIONS.md, 32; tests/test_old_reports.py)
+        if name not in ("state.py", "erased.py", "old_reports.py"):
             assert not re.search(r"(from|into|update|table)\s+(wts_)?statements\b", text, re.I), name
             assert "wts_statement" not in text and "wts_reports" not in text, name
         if name not in ("statements.py", "cli.py", "api.py", "publish.py", "replies.py", "corrections.py",

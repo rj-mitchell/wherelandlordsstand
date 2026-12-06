@@ -132,7 +132,7 @@ Every Thursday the server runs `landlords update`. The owner only needs to appro
 2. If anything is new (files from the publishers, a new version of the site, or a change in the councils Where
    Councils Stand covers), it builds a new set of pages in
    `data/builds/<time>/`. If nothing is new, it builds nothing.
-3. It emails `[publish] notify_to` (wheretheystanduk@gmail.com) a report and two links: one to look at the new
+3. It emails the charity's operations mailbox a report and two links: one to look at the new
    pages, and one to approve them. This happens whether or not the launch switch is on (docs/DECISIONS.md, 12).
    Only the very first pages, when none are live, are published at once. The approve
    link opens a page with the report and a Publish these pages button; opening the link never publishes on its
@@ -162,9 +162,18 @@ and "Subject:" lines, a blank line, then the text (`src/landlords/notify.py`). O
 outbox, and the unit fails, so the server's alert says so; `bash deploy/send-mail.sh` tries again. `landlords
 email-test` leaves a test letter in the outbox the same way (docs/DEPLOY.md, step 5).
 
+The letter is addressed "To: owner". `[publish] notify_to` in `config/settings.toml` is empty, so that the address of
+the charity's operations mailbox is in no file of this repository, which is public (docs/DECISIONS.md, 32); `mail.sh`
+sends a letter to "owner" to the alerts address in the server's own mail settings (`MAIL_TO` in
+`/etc/wheretheystand/mail.env`), which is that mailbox. Nothing is set on this site for it. It needs Where MPs
+Stand's `mail.sh` to be the version that understands "To: owner": run Where MPs Stand's update on the server before
+this site's (docs/DEPLOY.md, "New code"). With an older `mail.sh` the letter is not sent: it waits in the outbox, the
+unit fails and the alert says so, and `bash deploy/send-mail.sh` sends it once `mail.sh` is the new one. To send the
+weekly email somewhere else, put an address in `LANDLORDS_NOTIFY_TO` in `deploy/.env`.
+
 On a developer's own computer, letters just collect in `data/outbox/`. To send them for real while developing, set
 `LANDLORDS_MAIL=smtp` with `LANDLORDS_SMTP_USER` and `LANDLORDS_SMTP_PASSWORD` for the developer's own account (the
-docstring of `src/landlords/notify.py`). Never on the server.
+docstring of `src/landlords/notify.py`); with no address set, the email goes to that account. Never on the server.
 
 By hand, if ever needed:
 
@@ -344,13 +353,17 @@ tables (below, "The move onto wts-core").
    an address was written into; on 1 February 2027 it drops the old tables;
 5. deletes `state.pre-wts-core.<date>.db` once it is more than 60 days old (as long as off-site backups are
    kept), because it holds email addresses as they stood that day;
-6. notes the day's erasures in the record a restore is checked against (`erased.jsonl`, beside the database);
-7. last, writes the database out afresh (wts-core's `wts_core.cli.write_afresh`: SQLite's `VACUUM`). SQLite does not
+6. deletes what was written in each report closed more than six years ago, with the private note and the page it
+   was about (`src/landlords/old_reports.py`; docs/DECISIONS.md, 32). The day, the kind and any public note stay,
+   since the corrections log is made of them. The privacy page ("Reports of mistakes") says so;
+7. notes the day's erasures in the record a restore is checked against (`erased.jsonl`, beside the database);
+8. last, writes the database out afresh (wts-core's `wts_core.cli.write_afresh`: SQLite's `VACUUM`). SQLite does not
    wipe what it deletes by itself, so a deleted address could otherwise stay in the file's unused space, and in each
    backup of it. Every connection the package makes also overwrites what it deletes as it deletes it (`PRAGMA
    secure_delete`), so what the steps above delete is gone even on a night the file cannot be written out afresh.
 
-It prints what it did as one line of JSON, then one line about the record of erasures ("Nothing erased had come
+It prints what it did as one line of JSON, then one line about old reports ("Reports: 0 closed more than 6 years ago
+had what was written in them deleted."), then one about the record of erasures ("Nothing erased had come
 back: no restore to make good. 1 new erasure(s) noted in erased.jsonl.", or "Erased again after a restore: …"), then
 one line that says whether the file was written out afresh: "Wrote
 the database out afresh: nothing deleted is left in the file.", or, when the site was using the file at that moment,
@@ -387,7 +400,8 @@ anything have written it into them meanwhile. Then:
   reports list`), with its `--public-note` if it had one, or the note leaves the corrections log.
 - What is deleted by its age is not in the record, because a restore cannot bring it back for long: the words of a
   search that found nothing (after 90 days), the address of a report open for three months, the address of a
-  statement that ended three months ago, and what the old tables hold. The next `landlords nightly` deletes all of
+  statement that ended three months ago, what was written in a report closed six years ago, and what the old tables
+  hold. The next `landlords nightly` deletes all of
   it again and writes the file out afresh, which is why the restore commands run it before the site is started.
 - A landlord's page hidden while a concern was decided after the backup was made is shown again: check `landlords
   hidden` against `landlords reports list` and the charity's complaints and requests log, and hide it again.

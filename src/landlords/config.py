@@ -8,6 +8,7 @@ switch, ``LANDLORDS_ADS_MEASUREMENT`` and ``LANDLORDS_ADS_TAG`` (docs/DEPLOY.md)
 
 from __future__ import annotations
 
+import json
 import tomllib
 from collections.abc import Mapping
 from importlib import metadata
@@ -76,3 +77,16 @@ def load_toml(name: str) -> dict[str, Any]:
     """A file in config/, such as sources.toml."""
     with open(CONFIG_DIR / name, "rb") as fh:
         return tomllib.load(fh)
+
+
+def load_kit_privacy() -> dict[str, Any]:
+    """The blocks every Where They Stand privacy notice shares, as the family kit worded them for this site:
+    config/privacy/privacy.json, written by the kit's sync script and never edited here (docs/DECISIONS.md, 35).
+    ``plain`` is for the notice as it is today and ``measurement`` for the one used while measurement is on; a block
+    is its ``heading`` (the paragraph about Cloudflare has none), an ``id`` for the heading where it has one, and
+    its ``paragraphs``, with links written [words](address) as in config/wording.toml. The folder is beside the
+    wording, not among the files the build copies: nothing in it is ever at a public address."""
+    kit = json.loads((CONFIG_DIR / "privacy" / "privacy.json").read_text(encoding="utf-8"))
+    if kit.get("site") != "landlords":
+        raise RuntimeError(f"config/privacy/privacy.json was synced for {kit.get('site')!r}, not for landlords")
+    return kit

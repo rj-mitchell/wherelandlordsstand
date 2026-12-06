@@ -1,6 +1,7 @@
 """The pages beyond the profiles: home and search, council areas, compare, your rights, data downloads, corrections and
 privacy (`landlords build`, through ``site.build``). Every sentence is in config/wording.toml, or config/rights.toml
-for the rights page.
+for the rights page; the privacy notice's blocks that every site of the family shares are the family kit's
+(config/privacy/).
 """
 
 from __future__ import annotations
@@ -12,7 +13,7 @@ import re
 from collections import defaultdict
 from pathlib import Path
 
-from landlords.config import Settings, load_toml
+from landlords.config import Settings, load_kit_privacy, load_toml
 from landlords.register import landlord_name, normalise, slugify, tidy_name
 from landlords.score import rules
 from landlords.sisters import council_url, councils_covered
@@ -614,17 +615,66 @@ def thanks_html(w: dict) -> str:
                 path="corrections/thanks.html", noindex=True)
 
 
+def privacy_sections(t: dict, blocks: dict) -> list[list]:
+    """A notice's sections, with the family kit's shared blocks where config/wording.toml names them (kit 2.9.0;
+    docs/DECISIONS.md, 35). ``{ kit = "rights" }`` in place of a section is the kit's block of that name, its heading
+    (with its id, where it has one) and its paragraphs; in a section's list of paragraphs, ``{ kit = "cloudflare" }``
+    is the kit's paragraphs there, in a section of the site's own. The site's own sections come back as they are.
+    Every block of ``blocks`` (the kit's set for this version of the notice) must be named exactly once: the build
+    refuses a notice that leaves one out, names one twice or names one the kit doesn't have."""
+    used: list[str] = []
+
+    def block(marker: dict, headed: bool) -> dict:
+        found = blocks.get(marker.get("kit")) if set(marker) == {"kit"} else None
+        if found is None:
+            raise RuntimeError(f"config/wording.toml names {marker}, which is no block of config/privacy/privacy.json:"
+                               f" {', '.join(blocks)}")
+        if ("heading" in found) is not headed:
+            raise RuntimeError(f"config/wording.toml: the kit's {marker['kit']} block "
+                               + ("has no heading, so it goes in a section's paragraphs" if headed else
+                                  "has a heading, so it stands in place of a section"))
+        used.append(marker["kit"])
+        return found
+
+    sections = []
+    for sec in t["sections"]:
+        if isinstance(sec, dict):
+            found = block(sec, headed=True)
+            sections.append([found["heading"], list(found["paragraphs"]), *([found["id"]] if "id" in found else [])])
+        elif isinstance(sec[1], list) and any(isinstance(x, dict) for x in sec[1]):
+            paras = [p for x in sec[1] for p in (block(x, headed=False)["paragraphs"] if isinstance(x, dict) else [x])]
+            sections.append([sec[0], paras, *sec[2:]])
+        else:
+            sections.append(sec)
+    if sorted(used) != sorted(blocks):
+        raise RuntimeError("config/wording.toml must name each of the kit's blocks for this notice once "
+                           f"({', '.join(blocks)}), and names: {', '.join(used) or 'none'}")
+    return sections
+
+
+def privacy_notice(w: dict, measured: bool) -> dict:
+    """A privacy notice as it is shown: [privacy] in config/wording.toml, or [privacy_measurement] for the version
+    used while measuring, with the kit's shared blocks in their places (``privacy_sections``)."""
+    t = w["privacy_measurement"] if measured else w["privacy"]
+    return {**t, "sections": privacy_sections(t, load_kit_privacy()["measurement" if measured else "plain"])}
+
+
 def privacy_html(w: dict) -> str:
     """The privacy page: [privacy] in config/wording.toml, or while measuring (docs/DECISIONS.md, 20) the measurement
     version beside it, [privacy_measurement], whose sections may have an id ("measurement", which the banner and
     the footer link to) and several paragraphs. Both follow the family glossary's skeleton: the heading, the first
-    sentence, "Last updated", then the sections, from "Data controller" to "Your rights"."""
+    sentence, "Last updated", then the sections, from "Data controller" to "Complaints". The blocks every site of the
+    family shares ("Data controller", the paragraph about Cloudflare, "Outside the UK", "Your rights", "Complaints"
+    and the section on measurement) are the family kit's, read from config/privacy/privacy.json as the page is
+    built (``privacy_notice``; docs/DECISIONS.md, 35); the sections between them are this site's own."""
     from landlords.site import measuring
 
-    t = w["privacy_measurement"] if measuring() else w["privacy"]
+    t = privacy_notice(w, bool(measuring()))
     if measuring() and re.search(r"NNNNNNN|\(draft\b", repr(t)):
-        raise RuntimeError("[ads] measurement is on, but [privacy_measurement] in config/wording.toml isn't finished:"
-                           " put in the charity number for NNNNNNN and the date it was last updated")
+        raise RuntimeError("[ads] measurement is on, but the measurement version of the privacy notice isn't finished:"
+                           " it still says NNNNNNN for the charity number (which comes with the family kit: sync a kit"
+                           " that has the number into config/privacy/), or `updated` in [privacy_measurement] in"
+                           " config/wording.toml still says it is a draft")
 
     def section(sec: list) -> str:
         heading, text = sec[0], sec[1]

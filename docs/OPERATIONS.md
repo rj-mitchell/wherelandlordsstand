@@ -77,7 +77,8 @@ uv run landlords serve                 # http://127.0.0.1:8000/ on this computer
 ```
 
 The rules are in `config/scoring.toml` and every sentence in `config/wording.toml`; change them there, not in the
-code. `landlords build` replaces `data/site/` each time. `serve` listens on 127.0.0.1 only unless told otherwise.
+code. (The privacy notice's blocks that the whole family shares are the family kit's, in `config/privacy/`: see
+below.) `landlords build` replaces `data/site/` each time. `serve` listens on 127.0.0.1 only unless told otherwise.
 
 The stylesheet is `src/landlords/static/styles.css`. The build copies it, the scripts, and the family kit's
 stylesheets, fonts, icons and link card into `data/site/assets/`, each with a fingerprint of its content in its name,
@@ -89,12 +90,21 @@ charity's repository (`family/kit/`) and never edited here. When the kit changes
 stylesheet), copy it again from a checkout of the charity's repository, then rebuild:
 
 ```bash
-node <charity checkout>/family/kit/sync.mjs --site landlords --out src/landlords/family
+node <charity checkout>/family/kit/sync.mjs --site landlords --out src/landlords/family --privacy config/privacy
 ```
 
+`--privacy config/privacy` also writes the blocks that every Where They Stand privacy notice shares ("Data
+controller", the paragraph about Cloudflare, "Outside the UK", "Your rights", "Complaints" and, for when measurement
+is on, "Measuring visits for Google's advertising grant"), worded once in the kit and rendered for this site:
+`privacy.json`, which the build reads, the same blocks as HTML, and a `VERSION` file of its own. `[privacy]` and
+`[privacy_measurement]` in `config/wording.toml` say where each block goes (`{ kit = "rights" }`), between the
+site's own sections. The folder is beside the wording and is only read: the build copies nothing from it, so it is
+never at a public address (the version for when measurement is on is a draft that says "charity number NNNNNNN";
+docs/DECISIONS.md, 35). To change a block's words, change the kit and sync again; then set `updated` in both notices.
+
 Raise the version in `.github/workflows/ci.yml` (the `kit` job) in the same change: CI checks that the copy is the
-version it names, synced for landlords. `uv run pytest` fails if the copy has been edited by hand (its `VERSION` file
-carries a hash of the rest). It also
+version it names, synced for landlords. `uv run pytest` fails if either copy has been edited by hand (each `VERSION`
+file carries a hash of the rest), or if the two are not the same kit. It also
 checks the built pages (`tests/test_data.py`): each landlord's page under 100 KB, with the line about turning down offers,
 no scripts or outside resources, and every source link pointing to a listed file; and every page carries the
 family's binding.

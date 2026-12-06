@@ -79,7 +79,9 @@ Measurement for Google Ad Grants (docs/DECISIONS.md, 20; the charity's `family/M
 `[ads] measurement = false` and `tag = ""` in `config/settings.toml`. Turn it on only once the charity is registered
 and its Google Ads account has the conversions set up, in this order:
 
-1. Finish `[privacy_measurement]` in `config/wording.toml`: the charity number for `NNNNNNN`, and `updated`. Merge it.
+1. Finish the measurement version of the privacy notice. The charity number, for `NNNNNNN`, is in the family kit's
+   "Data controller" block: sync a kit that has the number (docs/OPERATIONS.md, "Scoring and the pages"; never edit
+   `config/privacy/` by hand). Then set `updated` in `[privacy_measurement]` in `config/wording.toml`. Merge it.
 2. The front door. On this server Where MPs Stand's Caddy front door sends its own content security policy in place
    of this site's, and it would block the Google tag. Apply the charity's `family/front-door-measurement.patch` to
    `wherempsstand` and run its `update.sh`; then add `MEASURED_SITES="wherelandlordsstand.com"` to

@@ -1,6 +1,7 @@
 """Checks on the real data. Skipped unless the files have been fetched and loaded (`landlords fetch`, `load`)."""
 
 import re
+from pathlib import Path
 
 import pytest
 
@@ -323,22 +324,54 @@ def test_with_measurement_off_no_page_names_measure_js_or_google():
     assert 'data-wts-conversion="source_opened"' in (SITE / "landlords" / "abri-group" / "index.html").read_text()
 
 
+def assert_no_kit_privacy_file(root: Path) -> None:
+    """No file of a build is the family kit's privacy folder's (config/privacy/), by name or by content, and none says
+    the draft notice's "NNNNNNN": the folder is read as the privacy page is built and is never at a public address
+    (docs/DECISIONS.md, 35)."""
+    import hashlib
+
+    from landlords.config import CONFIG_DIR
+
+    kit = {hashlib.sha256(p.read_bytes()).hexdigest() for p in (CONFIG_DIR / "privacy").rglob("*") if p.is_file()}
+    assert len(kit) >= 12
+    for path in (p for p in root.rglob("*") if p.is_file()):
+        content = path.read_bytes()
+        assert path.name != "privacy.json" and hashlib.sha256(content).hexdigest() not in kit, path
+        assert b"NNNNNNN" not in content, path
+    assert not (root / "privacy" / "measurement").exists() and not (root / "config").exists()
+    assert sorted(p.name for p in (root / "privacy").iterdir()) == ["index.html"]
+    assert sorted(p.name for p in (root / "family").iterdir()) == ["VERSION"]
+
+
+@pytest.mark.skipif(not (SITE / "index.html").exists(), reason="pages not built (`landlords build`)")
+def test_the_built_site_holds_none_of_the_kits_privacy_folder():
+    """The pages as built, with measurement off as it ships: the privacy page has the kit's blocks in it, and the
+    folder they were read from is nowhere in the build."""
+    assert settings.section("ads").get("measurement") is False
+    assert_no_kit_privacy_file(SITE)
+    privacy = (SITE / "privacy" / "index.html").read_text()
+    assert "<h2>Data controller</h2><p>Where Landlords Stand is a Where They Stand project." in privacy
+    assert 'id="measurement"' not in privacy
+
+
 @pytest.mark.skipif(not (settings.staging_dir / "scores.parquet").exists(), reason="data not scored")
 def test_the_measurement_switch_on_every_real_page(tmp_path, monkeypatch):
     import dataclasses
     import json
 
-    from landlords import site
-    from landlords.config import load_toml
+    from landlords import site, site_pages
+    from landlords.config import load_kit_privacy, load_toml
 
     def wording(name):
         w = load_toml(name)
-        if name == "wording.toml":   # the notice as the owner finishes it before turning measurement on
-            text = json.dumps(w["privacy_measurement"]).replace("NNNNNNN", "1234567")
-            w["privacy_measurement"] = {**json.loads(text), "updated": "Last updated 1 March 2027."}
+        if name == "wording.toml":   # the notice as the owner finishes it before turning measurement on: its date
+            w["privacy_measurement"] = {**w["privacy_measurement"], "updated": "Last updated 1 March 2027."}
         return w
 
+    # and the charity number, which is in the family kit's blocks since kit 2.9.0 (docs/DECISIONS.md, 35)
+    kit = json.loads(json.dumps(load_kit_privacy()).replace("NNNNNNN", "1234567"))
     monkeypatch.setattr(site, "load_toml", wording)
+    monkeypatch.setattr(site_pages, "load_kit_privacy", lambda: kit)
     raw = {**settings.raw, "ads": {"measurement": True, "tag": "AW-123456789"}}
     out = tmp_path / "on"
     try:
@@ -353,7 +386,10 @@ def test_the_measurement_switch_on_every_real_page(tmp_path, monkeypatch):
             assert script.search(text.split("</head>")[0]), path
             assert "data-wts-measure-open>Measurement choices</a>" in text, path
         assert 'id="measurement"' in (out / "privacy" / "index.html").read_text()
+        assert "(charity number 1234567)" in (out / "privacy" / "index.html").read_text()
         assert len(list((out / "assets").glob("measure.*.js"))) == 1
+        # with measurement on too, the kit's privacy folder is read and never copied
+        assert_no_kit_privacy_file(out)
     finally:
         monkeypatch.undo()
         site.build(settings, settings.data_dir / "site")  # put the test-version pages back

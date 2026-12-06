@@ -98,7 +98,8 @@ def test_a_closed_reports_words_go_after_six_years_and_what_the_corrections_log_
 def test_the_notices_say_six_years_and_a_database_with_no_reports_is_left_alone(tmp_path):
     w = load_toml("wording.toml")
     for notice in ("privacy", "privacy_measurement"):
-        sections = {s[0]: s[1] for s in w[notice]["sections"]}
+        # the site's own sections; a { kit = "..." } marker is one of the family kit's (docs/DECISIONS.md, 35)
+        sections = {s[0]: s[1] for s in w[notice]["sections"] if isinstance(s, list)}
         assert "What you wrote is deleted six years after the report is closed." in sections["Reports of mistakes"]
         assert "When we have dealt with the report, we delete your email address." in sections["Reports of mistakes"]
         assert "or what you wrote in a report, can remain in a backup until then" in sections["Backups"], notice

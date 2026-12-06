@@ -15,7 +15,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from landlords import api, site, site_pages
-from landlords.config import load_settings, load_toml
+from landlords.config import load_kit_privacy, load_settings, load_toml
 from landlords.site import FAMILY
 
 TAG = "AW-123456789"
@@ -42,11 +42,18 @@ def pages(tmp_path):
     site._LAUNCHED, site._SITE, site._ASSETS, site._MEASURE, site._PARTS = saved
 
 
-def finished(w: dict) -> dict:
-    """The wording, with the measurement notice's placeholders filled as the owner fills them before turning it on."""
-    t = json.loads(json.dumps(w["privacy_measurement"]).replace("NNNNNNN", "1234567"))
-    t["updated"] = "Last updated 1 March 2027."
-    return {**w, "privacy_measurement": t}
+@pytest.fixture
+def finished(monkeypatch):
+    """The measurement notice, finished as it will be before measurement is turned on. Its two placeholders are in two
+    places since kit 2.9.0 (docs/DECISIONS.md, 35): the charity number is in the family kit's "Data controller"
+    (config/privacy/privacy.json, which a later kit fills), and the date is `updated` in config/wording.toml. So the
+    kit's blocks are read with a number in them for the rest of the test, and the wording is given a date."""
+    def finish(w: dict) -> dict:
+        kit = json.loads(json.dumps(load_kit_privacy()).replace("NNNNNNN", "1234567"))
+        monkeypatch.setattr(site_pages, "load_kit_privacy", lambda: kit)
+        return {**w, "privacy_measurement": {**w["privacy_measurement"], "updated": "Last updated 1 March 2027."}}
+
+    return finish
 
 
 def test_the_switch_ships_off_with_no_tag():
@@ -111,7 +118,7 @@ def test_on_the_policy_adds_exactly_the_kits_hosts(settings):
     assert "unsafe" not in policy and "*" not in policy
 
 
-def test_on_every_page_loads_measure_js_with_the_tag_and_the_footer_has_measurement_choices(settings, pages):
+def test_on_every_page_loads_measure_js_with_the_tag_and_the_footer_has_measurement_choices(settings, pages, finished):
     out, names = pages(switched(settings, True))
     assert "measure.js" in names
     assert (out / names["measure.js"]).read_bytes() == (FAMILY / "measure.js").read_bytes()
@@ -132,12 +139,17 @@ def test_on_every_page_loads_measure_js_with_the_tag_and_the_footer_has_measurem
         assert "googletagmanager" not in html     # only measure.js loads it, and only after Accept
 
 
-def test_on_the_privacy_page_is_the_measurement_version_and_is_refused_unfinished(settings, pages):
+def test_on_the_privacy_page_is_the_measurement_version_and_is_refused_unfinished(settings, pages, finished):
     pages(switched(settings, True))
     w = load_toml("wording.toml")
     with pytest.raises(RuntimeError, match="NNNNNNN"):
         site_pages.privacy_html(w)
-    html = site_pages.privacy_html(finished(w))
+    done = finished(w)
+    # the number alone is not enough: the notice is refused while its date line still says it is a draft
+    assert "(draft" in w["privacy_measurement"]["updated"]
+    with pytest.raises(RuntimeError, match="still says it is a draft"):
+        site_pages.privacy_html(w)
+    html = site_pages.privacy_html(done)
     for words in ("Google Ad Grants", "open a source, download a file, follow the Donate link or send a report",
                   "independent controller", "The legal basis is your consent", "90 days",
                   'href="https://policies.google.com/technologies/retention"',
@@ -150,7 +162,7 @@ def test_on_the_privacy_page_is_the_measurement_version_and_is_refused_unfinishe
     assert '<link rel="canonical"' not in html or 'privacy/"' in html
 
 
-def test_on_then_off_the_pages_are_as_they_were(settings, pages):
+def test_on_then_off_the_pages_are_as_they_were(settings, pages, finished):
     w = finished(load_toml("wording.toml"))
 
     def draw(s, folder):

@@ -32,6 +32,37 @@ def test_the_family_kit_is_copied_in_unedited():
     assert re.search(r"^sha256 ([0-9a-f]{64})$", version, re.M)[1] == digest.hexdigest()
 
 
+def test_the_kits_privacy_blocks_are_copied_in_unedited():
+    """config/privacy/ is the kit's too (kit 2.9.0; docs/DECISIONS.md, 35): the blocks every site's privacy notice
+    shares, as the kit's sync script wrote them for this site with --privacy. It is the same kit as the family
+    folder's, and its VERSION file carries a hash of every other file, made as the script makes it: over the files in
+    the order of their paths, each as its path, a zero byte, its bytes and a zero byte. An edit to the copy fails
+    here. To change the words, change the kit and sync again."""
+    import hashlib
+    import json
+    import re
+
+    from landlords.config import CONFIG_DIR
+    from landlords.site import FAMILY
+
+    folder = CONFIG_DIR / "privacy"
+    version = (folder / "VERSION").read_text()
+    kit = re.search(r"^kit (\d+\.\d+\.\d+)$", version, re.M)[1]
+    assert f"\nkit {kit}\n" in (FAMILY / "VERSION").read_text()
+    assert "\nsite landlords\n" in version and "\nsite landlords\n" in (FAMILY / "VERSION").read_text()
+    paths = sorted(p.relative_to(folder).as_posix() for p in folder.rglob("*") if p.is_file())
+    blocks = ["cloudflare.html", "complaints.html", "controller.html", "outside-uk.html", "rights.html"]
+    assert paths == sorted(["VERSION", "privacy.json", *blocks,
+                            *(f"measurement/{name}" for name in [*blocks, "measurement.html"])])
+    digest = hashlib.sha256()
+    for path in paths:
+        if path != "VERSION":
+            digest.update(path.encode() + b"\0" + (folder / path).read_bytes() + b"\0")
+    assert re.search(r"^sha256 ([0-9a-f]{64})$", version, re.M)[1] == digest.hexdigest()
+    data = json.loads((folder / "privacy.json").read_text())
+    assert (data["kit"], data["site"]) == (kit, "landlords")
+
+
 def test_the_kit_partials_name_their_files_at_their_fingerprinted_addresses(tmp_path):
     import json
 
@@ -549,11 +580,15 @@ def test_the_about_small_print_use_it_and_privacy_pages_say_what_the_owner_decid
                                             "example_name": "Abri Group", "example_url": "/landlords/abri-group/"},
                     address="use-it/")
     assert "<title>Use it | Where Landlords Stand</title>" in use and "<h1>Use it</h1>" in use
+    # The site's own sections are read from the wording file; the blocks the family shares are named there by a
+    # marker, { kit = "..." }, and are the kit's (kit 2.9.0; docs/DECISIONS.md, 35), so they are left out here
     for t in (w["privacy"], w["privacy_measurement"]):
-        basis = dict((s[0], s[1]) for s in t["sections"])["Legal basis"]
-        # 6 December 2026: both gained the six years a closed report's words are kept (docs/DECISIONS.md, 34)
+        basis = dict((s[0], s[1]) for s in t["sections"] if isinstance(s, list))["Legal basis"]
+        # 6 December 2026: both gained the six years a closed report's words are kept (docs/DECISIONS.md, 34), and
+        # the kit's blocks the same day (35)
         assert "legitimate interests" in basis and t["updated"].startswith("Last updated 6 December 2026")
-    assert "your consent" in dict((s[0], s[1]) for s in w["privacy_measurement"]["sections"])["Legal basis"]
+    assert "your consent" in dict(
+        (s[0], s[1]) for s in w["privacy_measurement"]["sections"] if isinstance(s, list))["Legal basis"]
     assert "<h2>Legal basis</h2>" in privacy_html(w)
 
 

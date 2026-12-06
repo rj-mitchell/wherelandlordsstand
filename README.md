@@ -68,7 +68,8 @@ every fix; and a landlord can ask for a correction or publish a statement beside
 
 The parts every Where They Stand site shares (settings, the state database, rate limiting, readers' reports and the
 right of reply, backups) come from the charity's package [wts-core](https://github.com/rj-mitchell/wts-core). The
-header, footer shelf, fonts and icons come from the family kit, copied into `src/landlords/family/`.
+header, footer shelf, fonts and icons come from the family kit, copied into `src/landlords/family/`, and the parts
+of the privacy notice that every site shares from the same kit, copied into `config/privacy/`.
 
 ## Running it locally
 

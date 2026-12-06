@@ -699,3 +699,64 @@ before it reworded so the two agree, and "Backups" says that what was written in
 backup for up to two months. Both are dated 6 December 2026. Like everything deleted by its age, this is not in the
 record of erasures: after a restore, the next `landlords nightly` deletes it again (33). Tests:
 `tests/test_old_reports.py`, `tests/test_mail.py`, `tests/test_approve.py`, `tests/test_parity.py`.
+
+## 35. The privacy notice's shared blocks come from the family kit (kit 2.9.0; 6 December 2026)
+
+The charity's privacy plan of December 2026, Part C, item 10. The six sites' privacy notices share six blocks of
+wording: "Data controller", the paragraph about Cloudflare, "Outside the UK", "Your rights", "Complaints" and, in the
+version of a notice used while measurement is on, "Measuring visits for Google's advertising grant". Each site held
+its own copy. They are now worded once, in the family kit (kit 2.9.0, the charity's `family/kit/privacy.mjs`), and
+each site takes them from the kit, so a change is made once. What differs
+from site to site is a value in the charity's `family/projects.json`, not a wording: here the site's name, domain
+and address, that Cloudflare carries visits to a server, that the site has no briefings, the sentence about finding
+what we hold, and what measurement tells Google about. Two choices are the owner's, of 6 December 2026: every notice
+gives one contact address, and every site has the same paragraph about Cloudflare.
+
+**Where the blocks are.** The kit's sync script, with `--privacy config/privacy`, writes them for this site into
+`config/privacy/`: `privacy.json` (which the build reads), the same blocks as HTML, a `measurement/` folder with the
+six for when measurement is on, and a `VERSION` file with a hash of the rest. The folder is beside the wording, in
+`config/`, because that is where the pages' sentences live and because nothing in `config/` is ever served: the
+build writes into the pages' folder only what it draws, and copies named files of `src/landlords/family/` and
+nothing of this folder; and the server serves no file from `config/`. That matters because the version for when
+measurement is on is a draft until the charity is registered and says "charity number NNNNNNN". The folder is never
+edited here (docs/OPERATIONS.md, "Scoring and the pages"), and CI's `kit` job names 2.9.0.
+
+**How the notices take them.** In `[privacy]` and `[privacy_measurement]` in `config/wording.toml`, each shared
+section is now a marker that names the kit's block, `{ kit = "controller" }`, in the place the section had; the
+paragraph about Cloudflare is `{ kit = "cloudflare" }` as the first paragraph of the site's own "Visits, hosting and
+email". The build puts the kit's heading and paragraphs there as it writes the page (`privacy_sections` in
+`src/landlords/site_pages.py`), with the markup the page always had; nothing is fetched in the reader's browser. It
+stops if a notice leaves a block out, names one twice or names one the kit doesn't have. The site's own sections
+(cookies, searches, reports, statements, backups, hosting and email, the legal basis) are unchanged and in the same
+order. The charity number for the measurement version is now the kit's to fill: the build still refuses that notice
+while it says `NNNNNNN` or its date line says "(draft" (docs/DEPLOY.md, "Measurement").
+
+**What changed for readers.** The published pages are generated, so readers see this with the owner's next approved
+build, not before. In the notice shown today, one thing:
+
+- "Visits, hosting and email" opens with the kit's paragraph: "Cloudflare carries visits to wherelandlordsstand.com
+  to the server, as our processor, to shield the site from floods of automated requests. It sees each request as it
+  passes, including your IP address, possibly outside the UK, under Cloudflare's privacy policy." (a link), then the
+  two sentences it always had about analytics and the security cookie. It used to open "Visits pass through
+  Cloudflare, which protects the site. Cloudflare sees each request as it passes, including your IP address." "We do
+  not keep logs of visits." is the site's own sentence and still true: it stays, as a short paragraph straight after.
+
+"Data controller" (which already opened "Where Landlords Stand is a Where They Stand project." and ended with the
+one address), "Outside the UK", "Your rights" and "Complaints" come out word for word as they were. The draft for
+when measurement is on changes in the same way, and in four more:
+
+- "Data controller" opens "Where Landlords Stand is a Where They Stand project.", as the other version does.
+- "Outside the UK" gains "If you accept measurement, what the Google tag sends goes to Google LLC in the United
+  States, under the same certification."
+- In the section on measurement, "Google receives this information" is now "Google LLC, in the United States,
+  receives this information".
+- The same section's paragraph on changing your mind ends "Withdrawing your consent does not affect measurement made
+  before you withdrew it."
+
+Both notices were already dated 6 December 2026 (34), which is the day of this change too; the draft keeps its
+"(draft, for when measurement is turned on)". Tests: `tests/test_site.py` (the folder is the kit's, the same kit as
+`src/landlords/family/`, and unedited), `tests/test_privacy.py` (each notice as built holds each block once, in the
+kit's own markup, and the wording file has no copy; the build's refusals; nothing of the folder is in what the build
+copies, and the site answers none of its addresses), `tests/test_data.py` (the real pages hold no `privacy.json`,
+no file of the folder and no "NNNNNNN", with measurement off or on), `tests/test_measure.py` and
+`scripts/measure-ci.sh` (the draft is finished in a copy, in both places it now has placeholders).

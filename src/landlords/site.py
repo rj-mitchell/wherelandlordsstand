@@ -441,6 +441,24 @@ def meter(b: int | None) -> str:
     return f'<span class="meter" aria-hidden="true">{cells}</span>'
 
 
+def measure_band(m: dict, w: dict) -> str:
+    """A measure's band in the figures table. Where a lower figure is better (the Decent Homes row, RP01: the only
+    banded one), the band says so beside it, in [bands] lower_better, so "top quarter" isn't read as "most homes
+    below the standard" (docs/DECISIONS.md, 36)."""
+    name = band_name(m["band"])
+    if m.get("better") != "lower" or not m["band"]:
+        return name
+    notes = w["bands"]["lower_better"]
+    return notes.get(m["key"], notes["other"]).format(band=name)
+
+
+def measure_label(m: dict, w: dict) -> str:
+    """A measure's name in the figures table: a count that isn't compared (complaints and anti-social behaviour
+    cases per 1,000 homes) says how to read it, from [bands] volume (docs/DECISIONS.md, 36)."""
+    note = w["bands"]["volume"].get(m["key"][:4]) if m.get("better") == "volume" else None
+    return f'{m["label"]} ({note})' if note else m["label"]
+
+
 def band_name(b: int | None) -> str:
     return rules()["scoring"]["bands"][b - 1] if b else ""
 
@@ -651,12 +669,12 @@ def profile_html(p: dict, w: dict, area_slugs: dict[str, str] | None = None,
             rows.append(f'<tr><th colspan="3" scope="colgroup">{esc(x["label"])}</th></tr>')
             for m in x["measures"]:
                 rows.append(f'<tr><td>{esc(m["label"])}</td><td class="n">{pct(m["value"]) if m["value"] is not None else esc(m["note"] or "–")}</td>'
-                            f'<td>{esc(band_name(m["band"]))}</td></tr>')
+                            f'<td>{esc(measure_band(m, w))}</td></tr>')
         if b["other"]:
             rows.append('<tr><th colspan="3" scope="colgroup">Shown but not compared</th></tr>')
             for m in b["other"]:
                 v = (pct(m["value"]) if m["unit"] == "%" else f'{m["value"]:,.1f}') if m["value"] is not None else m["status"]
-                rows.append(f'<tr><td>{esc(m["label"])}</td><td class="n">{esc(v)}</td><td></td></tr>')
+                rows.append(f'<tr><td>{esc(measure_label(m, w))}</td><td class="n">{esc(v)}</td><td></td></tr>')
         out.append(f'<h2 id="figures">The figures, {esc(b["period"])}</h2><div class="scroll" tabindex="0" role="region" '
                    f'aria-labelledby="figures"><table><thead><tr><th scope="col">Measure</th>'
                    f'<th scope="col" class="n">Figure</th><th scope="col">Among similar landlords</th></tr></thead>'

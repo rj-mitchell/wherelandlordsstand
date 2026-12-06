@@ -19,7 +19,12 @@ main :where(p,li,dl){max-inline-size:var(--wts-reading)}
 .sub{color:var(--muted);margin:0 0 1rem}
 .hint,.src{color:var(--muted);font-size:.9rem}
 .src{margin:.3rem 0 0}.src a{color:var(--muted)}
-@media (pointer:coarse){.src a{padding-block:.55em;padding-inline:.2em;margin-inline:-.2em}}
+/* a figure's source numbers ([1], [2]): each at least 24px square, with a little room between them, and 44px tall on
+   a touch screen, the extra kept out of the line so the page looks the same */
+p.src a{display:inline-flex;align-items:center;justify-content:center;min-inline-size:var(--wts-target-min);
+min-block-size:var(--wts-target-min);margin-inline:.1rem}
+@media (pointer:coarse){p.src a{min-inline-size:var(--wts-target);min-block-size:var(--wts-target);
+margin-block:calc((var(--wts-target-min) - var(--wts-target)) / 2)}}
 ul.list.cols{columns:3 14rem;column-gap:2rem;max-inline-size:none}ul.list.cols li{break-inside:avoid}
 ul.links{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.25rem 2rem}
 ul.links a{display:inline-flex;align-items:center;min-block-size:var(--wts-target-min)}
@@ -43,6 +48,8 @@ line-height:1.65rem;font-size:var(--wts-h3)}
 /* the links to each letter above a long list */
 nav.letters ul.contents{gap:0 1.1rem;margin-block-end:1.25rem}
 nav.letters a{min-inline-size:1.5rem;justify-content:center}
+@media (pointer:coarse){nav.letters ul.contents{gap:0 .35rem}
+nav.letters ul.contents a{min-inline-size:var(--wts-target);min-block-size:var(--wts-target)}}
 /* council areas: short names, so two columns even on a phone */
 ul.az.short{columns:4 9.5rem}
 @media (max-width:40rem){ul.az.short{columns:2;column-gap:1.25rem}}
@@ -62,6 +69,18 @@ ul.contents{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.2rem 1.5r
 ul.contents a{display:inline-flex;align-items:center;min-block-size:var(--wts-target-min)}
 ul.results{list-style:none;padding:0;max-inline-size:none}
 ul.results li{padding:.6rem 0;border-block-end:1px solid var(--rule-faint)}
+/* the search's results on a touch screen: each link 44px tall, the extra inside its row's own space, so the list
+   looks the same */
+@media (pointer:coarse){#results li a{padding-block:.7rem}}
+/* "Clear", at the end of the message when nothing is found (search.js): a small edged button, so it doesn't read as
+   part of the link before it */
+#results button.clear{display:inline-flex;align-items:center;min-block-size:var(--wts-target-min);
+min-inline-size:var(--wts-target-min);margin:0 0 0 .5rem;padding:0 .5rem;border:1px solid var(--link);
+border-radius:var(--wts-radius);background:none;color:var(--link);font:inherit;font-size:.9rem;cursor:pointer;
+touch-action:manipulation}
+#results button.clear:is(:hover,:active){text-decoration:underline;text-underline-offset:.15em}
+@media (pointer:coarse){#results button.clear{min-block-size:var(--wts-target);min-inline-size:var(--wts-target);
+margin-block-start:.4rem}}
 #picks li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem 1rem;max-inline-size:none}
 /* Compare's suggestions: a list of names to add, each a button that reads as a link */
 #suggest:empty{display:none}#suggest li{padding:0;max-inline-size:none}
@@ -104,7 +123,7 @@ th,td{text-align:start;padding:.5rem .6rem;border-block-end:1px solid var(--rule
 thead th{font-weight:600;border-block-end:1px solid var(--ink)}
 th[scope=colgroup]{font-family:var(--wts-serif);font-size:1.05rem;padding-block-start:1rem}
 td.n,th.n{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
-.scroll{overflow-x:auto;overscroll-behavior-x:contain}.scroll:focus-visible{outline-offset:4px}.cmp th{min-width:8rem}
+.scroll{overflow-x:auto;overscroll-behavior-x:contain}.scroll:focus-visible{outline-offset:4px}.cmp th{min-width:6.5rem;overflow-wrap:anywhere}
 ol.sources{font-size:.95rem;padding-inline-start:1.3rem}ol.sources li{margin:.45rem 0;overflow-wrap:anywhere}
 /* lists and tables that open from a line under the main one: the rest of a landlord's areas, an area's landlords
    with only a few homes there */

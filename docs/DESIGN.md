@@ -175,10 +175,13 @@ the kit's scale since 2.8.0 (h1 36px to 56px, h2 26px to 36px, h3 22px; the home
 - Hover styles need a mouse; touch gets a pressed state instead. Links fade their colour over the kit's 150ms, and
   only when the reader has not asked for reduced motion.
 - Footer links and the contents links are at least 24px tall, and the menu's links, buttons, fields and radio
-  buttons' labels 44px.
+  buttons' labels 44px. A figure's source numbers ([1]) are at least 24px square everywhere. On a touch screen
+  (`pointer: coarse`) the search's results, the A to Z letters and the source numbers reach 44px too, the letters
+  and source numbers in width as well (docs/DECISIONS.md, 36).
 - Search announces how many landlords it found half a second after typing stops (or at once on Enter), through a
   hidden status line, so the list is not read out with every letter.
-- No page scrolls sideways on a phone; only the compare table scrolls, inside its own box.
+- No page scrolls sideways on a phone; only the compare table scrolls, inside its own box, which has the kit's
+  `wts-scroll` shadow at an edge while there is more to see. Two landlords fit a 390px phone without scrolling.
 
 `scripts/a11y.mjs` loads one page of each kind in Chromium, in light and dark mode at 1280px and 390px, and fails on
 any serious or critical WCAG 2.2 AA problem that axe-core finds, or on a page that scrolls sideways. CI runs it on

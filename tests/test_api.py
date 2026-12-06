@@ -362,3 +362,23 @@ def test_the_pages_that_moved_are_sent_for_good_to_their_new_addresses(client, s
     assert client.get("/press/").text == "use-it"
     for asked in ("/pressure", "/terms-of-use", "/use-it/", "/small-print/"):
         assert client.get(asked, follow_redirects=False).status_code != 301, asked
+
+
+def test_methodology_and_developers_are_sent_to_the_method_and_data_pages(client, settings):
+    """/methodology (the footer's word for the method page) and /developers (where Where MPs Stand describes its
+    data) are addresses people guess: each is moved for good to /method/ and /data/, with or without its slash, with
+    its query (docs/DECISIONS.md, 36)."""
+    site = settings.data_dir / "site"
+    assert client.get("/methodology", follow_redirects=False).status_code == 404     # no method page live yet
+    for folder in ("method", "data"):
+        (site / folder).mkdir(exist_ok=True)
+        (site / folder / "index.html").write_text(folder)
+    for asked, sent in (("/methodology", "/method/"), ("/methodology/", "/method/"),
+                        ("/methodology/?ref=x", "/method/?ref=x"), ("/developers", "/data/"),
+                        ("/developers/", "/data/")):
+        for method in (client.get, client.head):
+            r = method(asked, follow_redirects=False)
+            assert (r.status_code, r.headers["location"]) == (301, sent), asked
+    assert client.get("/methodology").text == "method" and client.get("/developers/").text == "data"
+    for asked in ("/methodologyx", "/developer", "/method/", "/data/"):
+        assert client.get(asked, follow_redirects=False).status_code != 301, asked

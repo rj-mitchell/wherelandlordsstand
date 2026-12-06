@@ -1,5 +1,6 @@
 // Search for a landlord by any name it goes by. Reads names.json (built by `landlords build`); nothing leaves the
-// browser except, when a search finds no landlord with a page, the words searched (no address or identifier) so we can add names.
+// browser except, when a search finds no landlord with a page, the words searched (no address or identifier) so we can
+// add names, and never words shaped like a postcode or a home's address (personal, below).
 "use strict";
 (function () {
   const DROP = /\b(limited|ltd|plc|cic|the|group|housing association)\b/g;
@@ -36,13 +37,26 @@
     return { covered: pick((e) => e.s && !e.g, 8), part: pick((e) => e.s && e.g, 3),
              small: pick((e) => !e.s && e.z, 3), unlisted: pick((e) => !e.s && !e.z, 3) };
   }
+  // Words shaped like where someone lives, which are never sent (docs/DECISIONS.md, 36): a UK postcode, whole or
+  // anywhere in the words, or its first half alone (or with the start of the second, as it's typed); a house number
+  // and a street; a flat or unit number. The same rules as looks_like_an_address in src/landlords/state.py, on the
+  // words as norm() leaves them; the server checks again.
+  const STREETS = "street st road rd avenue ave lane ln close cl drive dr way court ct place pl crescent cres grove " +
+    "gardens gdns terrace walk row mews rise square sq hill park parade green view gate vale wharf yard fields meadow " +
+    "meadows estate villas cottages";
+  const POSTCODE = /\b[a-z]{1,2}\d[a-z\d]? ?\d[a-z]{2}\b/;
+  const OUTWARD = /^[a-z]{1,2}\d[a-z\d]?(?: ?\d[a-z]?)?$/;
+  const STREET = new RegExp(`\\b\\d{1,4}[a-z]?(?: [a-z]+){0,4} (?:${STREETS.split(" ").join("|")})\\b`);
+  const FLAT = /\b(?:flat|apartment|apt|unit|room)(?: no)? ?\d/;
+  const postcode = (q) => POSTCODE.test(q) || OUTWARD.test(q);
+  const personal = (q) => postcode(q) || STREET.test(q) || FLAT.test(q);
   let cache = null;
   function load(root) {
     if (!cache) cache = fetch(root + "names.json").then((r) => r.json());
     return cache;
   }
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-  window.WLS = { norm, search, load, esc };
+  window.WLS = { norm, search, load, esc, postcode, personal };
 
   // The search box on the home page (the script is deferred, so the page is already parsed).
   const form = document.getElementById("search");
@@ -53,6 +67,15 @@
     const status = document.getElementById("results-status");
     const text = JSON.parse(document.getElementById("search-text").textContent);
     function li(html) { const el = document.createElement("li"); el.innerHTML = html; return el; }
+    // "Clear": empties the box and puts the cursor back in it, which empties the list too
+    function clear() {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "clear";
+      b.textContent = text.clear;
+      b.addEventListener("click", () => { input.value = ""; show(false); input.focus(); });
+      return b;
+    }
     // Screen readers hear how many were found, half a second after typing stops (or at once on Enter), not the list,
     // which is rebuilt with every letter typed. The same words are not read twice.
     let timer = 0;
@@ -83,9 +106,17 @@
         for (const e of r.small) out.append(li(esc(text.small.replace("{name}", () => e.n))));
         for (const e of r.unlisted) out.append(li(esc(text.unlisted.replace("{name}", () => e.n))));
         const some = r.small.length || r.unlisted.length;
-        const end = li(esc(some ? text.unlisted_areas : text.none) + `<span class="noted"></span> <a href="${root}areas/">${esc(text.areas)}</a>`);
+        const words = WLS.norm(input.value);
+        // A postcode is never sent: the reader is pointed to the council areas and the hub's postcode finder instead
+        const end = li(!some && postcode(words)
+          ? esc(text.postcode).replace("{areas}", () => `<a href="${root}areas/">${esc(text.postcode_areas)}</a>`)
+            .replace("{finder}", () => `<a href="${esc(text.finder_url)}">${esc(text.postcode_finder)}</a>`)
+          : esc(some ? text.unlisted_areas : text.none) + `<span class="noted"></span> <a href="${root}areas/">${esc(text.areas)}</a>`);
+        // a button that empties the box, to start again (WLS-05)
+        end.append(" ");
+        end.append(clear());
         out.append(end);
-        if (submitted) {
+        if (submitted && !personal(words)) {
           // Count the miss, even when it named a landlord we have no page for, so the name can be looked at. Fails
           // quietly where there is no server (the pages opened from disk). Only once the server says it kept the
           // name, and while the same search is shown, does the page say so (a name that is nobody's, at least).

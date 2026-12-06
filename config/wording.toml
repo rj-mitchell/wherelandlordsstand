@@ -118,6 +118,12 @@ not_scored = "{label}: not enough figures to compare."
 up = "Up from {old_band} in {old_period}."
 down = "Down from {old_band} in {old_period}."
 explain = "Top quarter means it did better than at least three in four similar landlords. Bottom quarter means it did worse than at least three in four."
+# In the figures table, beside the band of a figure where lower is better (scoring.toml, better = "lower"): by the
+# measure's code, or "other" for any other (site.measure_band). Only RP01 is one.
+lower_better = { RP01 = "{band} (fewer homes below the standard is better)", other = "{band} (lower is better)" }
+# In the figures table, after the name of a count that isn't compared (scoring.toml, better = "volume"), by the first
+# four letters of its code (site.measure_label). A high count isn't simply worse (docs/METHOD.md), so it says why.
+volume = { CH01 = "a high number can mean it’s easy to complain", NM01 = "a high number can mean it’s easy to report" }
 no_results = "There are no tenant survey results for {name} for {period}."
 # When a landlord stops publishing its own results (data_static/reporting.csv says why, from the regulator's files).
 # {other} becomes a link to that landlord's page.
@@ -185,6 +191,14 @@ none = "We couldn’t find that name. We cover social landlords in England with 
 # After "none", once the server has kept the words searched for (search.js; [privacy], "Searches": kept 90 days, and
 # the names most searched for are in the owner's weekly email)
 noted = "We’ve noted the name, so we can add it if it’s one we should cover."
+# In place of "none", when the words are shaped like a postcode (search.js, postcode; docs/DECISIONS.md, 36): they are
+# never sent to us. {areas} links to the list of council areas, {finder} to the hub's postcode finder (finder_url).
+postcode = "That looks like a postcode, so we haven’t kept it. This box finds landlords by name. To see which landlords own homes near a postcode, {finder}, or choose the area from {areas}."
+postcode_areas = "the list of council areas"
+postcode_finder = "look it up on Where They Stand"
+finder_url = "https://wheretheystand.uk/find"
+# A button at the end of the message when nothing is found: it empties the box and puts the cursor back in it
+clear = "Clear"
 # Only for a landlord the regulator's figures show to have fewer than 1,000 homes (site_pages.search_facts)
 small = "{name} is a registered social landlord with fewer than 1,000 homes. We don’t cover landlords that small, because they don’t have to publish the same figures."
 # A registered landlord with no page, no group we cover and no figure that shows its size: nothing is said about its size
@@ -396,7 +410,7 @@ updated = "Last updated 6 December 2026."
 sections = [
   { kit = "controller" },
   ["Cookies and tracking", "This site sets no cookies and uses no analytics or advertising. It loads nothing from other websites. The one exception is Cloudflare’s short-lived security cookie (see “Visits, hosting and email”)."],
-  ["Searches", "Searching happens in your browser. If a search finds nothing, the words you searched for (up to 80 characters) are sent to us, with the date and nothing else, so we can add names people look for. We keep them for 90 days, then they are deleted automatically."],
+  ["Searches", "Searching happens in your browser. If a search finds nothing, the words you searched for (up to 80 characters) are sent to us, with the date and nothing else, so we can add names people look for. Anything that looks like a postcode, or a house number and street, is never sent, and we wouldn’t keep it if it were. We keep the words for 90 days, then they are deleted automatically."],
   ["Reports of mistakes", "If you [report a mistake](corrections/#report), we keep what you wrote and, if you give it, your email address. When we have dealt with the report, we delete your email address. What you wrote is deleted six years after the report is closed."],
   ["Statements from landlords", "A landlord, or someone acting for it, can add a short statement beside what this site says about it, as [If you’re named](named/) explains. This is section 7.2 of the charity’s impartiality policy, which [Where They Stand’s corrections page](https://wheretheystand.uk/corrections) summarises. The statement is published with their name and role, as they wrote it. The email address used to confirm who they are, and to let them update or withdraw it, is kept while the statement is waiting or shown, and deleted three months after it is withdrawn, declined or removed. It is never shown on the site."],
   ["Backups", "Backups of the site’s database are kept for up to two months, so a deleted address or search, or what you wrote in a report, can remain in a backup until then. A copy of each nightly backup is kept off site by Backblaze, in Amsterdam, for up to two months."],
@@ -428,7 +442,7 @@ sections = [
   { kit = "controller" },
   ["Cookies and tracking", "This site sets no cookies and loads nothing from other websites unless you agree to measurement (below). It never shows advertising. The one exception is Cloudflare’s short-lived security cookie (see “Visits, hosting and email”)."],
   { kit = "measurement" },
-  ["Searches", "Searching happens in your browser. If a search finds nothing, the words you searched for (up to 80 characters) are sent to us, with the date and nothing else, so we can add names people look for. We keep them for 90 days, then they are deleted automatically. Google is not told what you search for, whatever your choice about measurement."],
+  ["Searches", "Searching happens in your browser. If a search finds nothing, the words you searched for (up to 80 characters) are sent to us, with the date and nothing else, so we can add names people look for. Anything that looks like a postcode, or a house number and street, is never sent, and we wouldn’t keep it if it were. We keep the words for 90 days, then they are deleted automatically. Google is not told what you search for, whatever your choice about measurement."],
   ["Reports of mistakes", "If you [report a mistake](corrections/#report), we keep what you wrote and, if you give it, your email address. When we have dealt with the report, we delete your email address. What you wrote is deleted six years after the report is closed. If you agreed to measurement, Google is told only that a report was sent, never what it says or who sent it."],
   ["Statements from landlords", "A landlord, or someone acting for it, can add a short statement beside what this site says about it, as [If you’re named](named/) explains. This is section 7.2 of the charity’s impartiality policy, which [Where They Stand’s corrections page](https://wheretheystand.uk/corrections) summarises. The statement is published with their name and role, as they wrote it. The email address used to confirm who they are, and to let them update or withdraw it, is kept while the statement is waiting or shown, and deleted three months after it is withdrawn, declined or removed. It is never shown on the site."],
   ["Backups", "Backups of the site’s database are kept for up to two months, so a deleted address or search, or what you wrote in a report, can remain in a backup until then. A copy of each nightly backup is kept off site by Backblaze, in Amsterdam, for up to two months."],

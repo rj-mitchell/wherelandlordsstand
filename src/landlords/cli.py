@@ -437,7 +437,8 @@ def lapsing() -> None:
 def nightly() -> None:
     """The nightly housekeeping, run after the backup (deploy/landlords-backup.service). Email addresses are deleted
     when their time is up, from the shared package's tables and then from the site's old tables beside them; the
-    words of searches that found nothing are deleted after 90 days (state.MISSED_KEPT_DAYS); the
+    words of searches that found nothing are deleted after 90 days (state.MISSED_KEPT_DAYS), and at once if they are
+    shaped like a postcode or an address (state.looks_like_an_address; counted in "searches_deleted"); the
     old tables are dropped once their day has come; the copy of the database made before the move onto the shared
     package is deleted once it is older than the backups are kept; and, last, the file is written out afresh, so
     that nothing deleted is left in it. Before any of that, whatever a restore from a backup brought back is erased

@@ -9,7 +9,8 @@
   (`landlords statements`).
 * ``POST /api/missed``: a search that found no landlord with a page (search.js). Only the words searched
   (normalised, at most 80 characters) and the day are kept, as a count, so names people look for can be added. No
-  address or identifier is stored.
+  address or identifier is stored, and words shaped like a postcode or a home's address are never kept
+  (``state.looks_like_an_address``; search.js doesn't send them either).
 
 Reports and statements are kept, and their rules applied, by the Where They Stand sites' shared package (wts-core,
 ``wts_core.replies``); what this site passes to it is in src/landlords/replies.py, and how a statement is shown on the
@@ -23,7 +24,8 @@ wts-core docs/adr/0010). With no token set, the address isn't there.
 ``GET /.well-known/security.txt`` says how to report a security problem (RFC 9116; SECURITY.md): the file kept with
 the code (src/landlords/static/security.txt), which every build also writes into its pages.
 
-When the site starts it erases again whatever a restore from a backup brought back (src/landlords/erased.py).
+When the site starts it erases again whatever a restore from a backup brought back (src/landlords/erased.py), and
+deletes any search kept with words shaped like a postcode or an address (``State.forget_addresses``).
 
 No cookies, no logs of visits (uvicorn's access log is off), and a content security policy that allows nothing from
 other sites. While the measurement switch is on ([ads] in config/settings.toml; docs/DECISIONS.md, 20), the policy
@@ -53,7 +55,7 @@ from landlords.config import SITE, Settings
 from landlords.publish import site_dir
 from landlords.register import normalise
 from landlords.replies import RULES, beside, open_complaints, open_replies, report_kind
-from landlords.state import BACKUPS, State, erase_again, open_state
+from landlords.state import BACKUPS, State, erase_again, looks_like_an_address, open_state
 
 MAX_BODY = 20000                    # bytes of a posted report or statement that are read
 log = logging.getLogger(__name__)
@@ -165,10 +167,13 @@ def folder_address(scope: dict) -> str | None:
 
 # Pages that moved, from the old address's first folder to the new one: the Press page is "Use it" since kit 2.8.0,
 # its logo files with it, and Terms and Accessibility are sections of "The small print" (docs/DECISIONS.md, 32).
+# /methodology, the footer's word for the method page, and /developers, where Where MPs Stand describes its data,
+# are the addresses people guess for /method/ and /data/ (docs/DECISIONS.md, 36).
 # A moved page keeps its query string; "Use it" keeps the rest of the address (/press/mark.svg is /use-it/mark.svg),
 # and a link's #anchor stays with the browser. The two old pages' sections are their new #anchors.
-MOVED = {"press": ("use-it", ""), "terms": ("small-print", "#terms"), "accessibility": ("small-print", "#accessibility")}
-MOVED_PATH = re.compile(r"/(press|terms|accessibility)(/.*)?")
+MOVED = {"press": ("use-it", ""), "terms": ("small-print", "#terms"), "accessibility": ("small-print", "#accessibility"),
+         "methodology": ("method", ""), "developers": ("data", "")}
+MOVED_PATH = re.compile(r"/(press|terms|accessibility|methodology|developers)(/.*)?")
 
 
 def moved_address(scope: dict, live: Path) -> str | None:
@@ -234,6 +239,13 @@ def create_app(settings: Settings, behind_proxy: bool = False, clock: Clock = SY
             log.warning(erased.said(put_back))
     except Exception:  # noqa: BLE001 - the site still starts; `landlords nightly` tries again and says so
         log.exception("what was erased before a restore could not be erased again at start")
+    # Searches kept with words shaped like a postcode or an address, from before the site refused them (6 December
+    # 2026) or put back by a restore, are deleted before a request is served; `landlords nightly` does it too.
+    try:
+        if gone := state.forget_addresses():
+            log.warning("%d missed search(es) shaped like a postcode or an address deleted", gone)
+    except Exception:  # noqa: BLE001 - the site still starts; `landlords nightly` deletes them
+        log.exception("missed searches shaped like an address could not be deleted at start")
     # at most ten posts a minute from one visitor, counted in memory only (the shared package's limiter)
     limiter = RateLimiter(PER_MINUTE, forget_over=FORGET_OVER, clock=clock)
 
@@ -362,11 +374,13 @@ def create_app(settings: Settings, behind_proxy: bool = False, clock: Clock = SY
             data = posted((await request.body())[:2000], True)
         except ValueError:
             return JSONResponse({"ok": False}, status_code=400)
-        q = normalise(str(data.get("q", "")))[:80]
-        if len(q) >= 2:
-            state.missed(q)
+        # normalised before it is cut, so a postcode or an address after the 80th character is still seen
+        words = normalise(str(data.get("q", ""))[:2000])
+        q = words[:80]
+        # words shaped like a postcode or an address are never kept (State.missed), though search.js never sends them
+        noted = len(q) >= 2 and not looks_like_an_address(words) and state.missed(q)
         # "noted": whether the words were kept, so search.js says so only when it's true ([search] noted)
-        return {"ok": True, "noted": len(q) >= 2}
+        return {"ok": True, "noted": noted}
 
     # Approving a new build (publish.py): the link in the weekly email
     # Opening the link never publishes (mail scanners open links): it shows the report and a button, which posts.

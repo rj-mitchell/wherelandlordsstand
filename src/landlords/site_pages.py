@@ -181,7 +181,8 @@ def index_html(profiles: list[dict], w: dict, snap: dict | None = None) -> str:
     letters = by_letter(profiles, lambda p: p["name"])
     text = json.dumps({"areas": s["areas_link"],
                        **{k: s[k] for k in ("none", "noted", "small", "unlisted", "unlisted_areas", "part", "group",
-                                            "found_one", "found", "found_none", "found_small", "found_unlisted")}})
+                                            "found_one", "found", "found_none", "found_small", "found_unlisted",
+                                            "postcode", "postcode_areas", "postcode_finder", "finder_url", "clear")}})
     parts = [f'<h1 class="wts-display">{esc(s["heading"])}</h1><p class="wts-lede">{esc(s["intro"])}</p>',
              '<div class="wts-ask-live lead"><div class="lead-main">'
              f'<form id="search" role="search" data-root=""><label class="wts-label" for="q">{esc(s["label"])}</label>'

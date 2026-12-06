@@ -158,9 +158,11 @@ def test_the_privacy_page_says_what_the_code_does():
     from landlords.state import MISSED_KEPT_DAYS
 
     assert MISSED_KEPT_DAYS == 90
+    # and never a postcode or an address (the owner, 6 December 2026; docs/DECISIONS.md, 36)
     assert ("the words you searched for (up to 80 characters) are sent to us, with the date and nothing else, so we "
-            "can add names people look for. We keep them for 90 days, then they are deleted automatically.") \
-        in sections["Searches"]
+            "can add names people look for. Anything that looks like a postcode, or a house number and street, is "
+            "never sent, and we wouldn’t keep it if it were. We keep the words for 90 days, then they are deleted "
+            "automatically.") in sections["Searches"]
     # one backup a night, and the newest 60 kept off-site (the backups' own figure; 14 on the server): two months.
     # The copy made before the move onto the shared package is deleted at the same age.
     from landlords.state import BACKUPS
@@ -453,6 +455,58 @@ def test_searches_that_found_nothing_are_kept_for_90_days(settings, site, monkey
     assert [r[0] for r in con.execute("select day from missed")] == ["2026-12-02"]
     con.close()
     assert b"nobody homes" not in settings.state_db.read_bytes()   # nor left in the file
+
+
+def test_a_search_shaped_like_a_postcode_or_an_address_is_never_kept(settings, site, monkeypatch):
+    """The owner, 6 December 2026 (docs/DECISIONS.md, 36): search.js never sends words shaped like a postcode or a
+    home's address, and the server never keeps them if they come, however they are typed, nor where the postcode
+    comes after the 80 characters that are kept. Any kept before then are deleted when the site starts and each
+    night, and a second run finds nothing more."""
+    import json
+
+    from typer.testing import CliRunner
+    from wts_core.testing import FixedClock
+
+    from landlords.cli import app
+    from landlords.state import State
+
+    clock = FixedClock("2026-12-06T12:00:00+00:00")
+    client = TestClient(api.create_app(settings, clock=clock))
+    for q in ("SW1A 1AA", "sw1a1aa", "SW1A", "12 High Street", "Flat 3, 14 Acacia Road", "x" * 85 + " LS1 4AP"):
+        r = client.post("/api/missed", json={"q": q})
+        assert (r.status_code, r.json()) == (200, {"ok": True, "noted": False}), q
+    assert client.post("/api/missed", json={"q": "Nobody Homes"}).json() == {"ok": True, "noted": True}
+    con = sqlite3.connect(settings.state_db)
+    assert con.execute("select query from missed").fetchall() == [("nobody homes",)]
+    # as kept before 6 December 2026, or put back by a restore
+    for q in ("sw1a 1aa", "m1", "12 high street", "flat 3", "example homes"):
+        con.execute("insert into missed (day, query, count) values ('2026-12-01', ?, 2)", (q,))
+    con.commit()
+    TestClient(api.create_app(settings, clock=clock))                 # the site starts: they go
+    assert sorted(con.execute("select query from missed")) == [("example homes",), ("nobody homes",)]
+    db = open_state(settings, clock)
+    assert State(db).forget_addresses() == 0                          # nothing more to do
+    assert State(db).missed("b33 8th") is False
+    con.execute("insert into missed (day, query, count) values ('2026-12-02', '3a avenue', 1)")
+    con.commit()
+    monkeypatch.setattr("landlords.cli.CLOCK", FixedClock("2026-12-07T03:00:00+00:00"))
+    result = CliRunner().invoke(app, ["nightly"])                     # and the nightly housekeeping
+    assert result.exit_code == 0, result.output
+    assert json.loads(result.output.splitlines()[0])["searches_deleted"] == 1
+    assert sorted(con.execute("select query from missed")) == [("example homes",), ("nobody homes",)]
+    con.close()
+    for gone in (b"sw1a", b"high street", b"3a avenue"):
+        assert gone not in settings.state_db.read_bytes(), gone         # nor left in the file
+
+
+def test_the_privacy_page_says_postcodes_and_addresses_are_never_sent():
+    from landlords.config import load_toml
+    from landlords.site_pages import privacy_notice
+
+    w = load_toml("wording.toml")
+    for measured in (False, True):
+        searches = next(x[1] for x in privacy_notice(w, measured=measured)["sections"] if x[0] == "Searches")
+        assert "Anything that looks like a postcode, or a house number and street, is never sent" in searches
 
 
 def test_the_search_box_asks_for_no_personal_details():

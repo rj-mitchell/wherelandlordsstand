@@ -20,6 +20,10 @@ deleted from the package's, and the old tables themselves are dropped on 1 Febru
 does both, deletes the copy once it is older than the backups are kept, and then writes the file out afresh, so
 that nothing deleted is left in its unused space. docs/OPERATIONS.md, "The state database", says how to go back,
 and until when.
+
+A backup of the file put back would bring back what was erased after the backup was made. The record of erasures
+kept beside the file (``erased.jsonl``; src/landlords/erased.py) stops that: ``erase_again`` does again whatever it
+names, when the site starts, each night and on `landlords reapply-erased` (docs/DECISIONS.md, 31).
 """
 
 from __future__ import annotations
@@ -163,6 +167,32 @@ def open_state(settings: Settings, clock: Clock = SYSTEM_CLOCK) -> StateDB:
     with db.connect() as con:
         con.executescript(OWN_TABLES)
     return db
+
+
+def erase_again(settings: Settings, clock: Clock = SYSTEM_CLOCK) -> dict[str, int]:
+    """After a restore from a backup: erase again what was erased after the backup was made, from the record kept
+    beside the database (src/landlords/erased.py), and say how many of each kind. Then, only when something was put
+    back as erased, what is this site's own to put right with it: the same addresses are deleted from the old
+    tables' rows (``RETIRING``'s nightly statements; nothing is dropped here), and, when a statement was ended
+    again, the published statements are written into the pages again, in case anything wrote the restored one into
+    them meanwhile. Where nothing was restored, nothing is changed and no page is touched."""
+    from landlords import erased
+
+    done = erased.reapply(settings.state_db, clock.now())
+    if not any(done.values()):
+        return done
+    with open_state(settings, clock).connect() as con:
+        for statement in RETIRING.nightly:
+            try:
+                con.execute(statement)
+            except sqlite3.OperationalError as exc:      # the old tables have been dropped (1 February 2027)
+                if not str(exc).startswith("no such table"):
+                    raise
+    if done["statement"]:
+        from landlords import statements
+
+        statements.refresh(settings)
+    return done
 
 
 class State:

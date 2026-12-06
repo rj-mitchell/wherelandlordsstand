@@ -22,7 +22,7 @@ ADDRESS_6 = "2001:db8:77::77"
 SEARCH = "zebrafinch canary nowhere"          # as the site keeps it: already in its normal form
 FORM = {"name": "Jane Example", "role": "Chief executive, Example Housing", "page": "landlords/example-housing/",
         "part": "", "text": "Our survey was carried out after a big change.", "link": "https://example.org/results",
-        "email": "jane@example-housing.org.uk"}
+        "email": "jane@example-housing.example"}
 
 
 @pytest.fixture
@@ -43,7 +43,7 @@ def test_nothing_about_a_visitor_is_kept_anywhere(settings, site, caplog):
     for address in (ADDRESS, ADDRESS_6):
         sent_from = {"x-forwarded-for": f"{address}, 10.0.0.1"}
         assert client.post("/api/missed", json={"q": SEARCH}, headers=sent_from).status_code == 200
-        assert client.post("/api/corrections", json={"kind": "wrong", "message": "Wrong grade", "email": "a@b.org"},
+        assert client.post("/api/corrections", json={"kind": "wrong", "message": "Wrong grade", "email": "a@b.example"},
                            headers=sent_from).status_code == 200
         assert client.post("/api/statements", json=FORM, headers=sent_from).status_code == 200
         assert client.get("/", headers=sent_from).status_code == 200
@@ -106,11 +106,25 @@ def test_the_nightly_check_is_told_counts_and_ages_and_nothing_else(settings, si
     from wts_core import __version__ as package_version
 
     assert body["site"] == "landlords" and body["versions"]["package"] == package_version
-    assert body["waiting"] == {"reports": 1, "statements": 1, "hidden": 0, "oldest_working_days": 1}
+    # "complaints", since 5 December 2026 (docs/DECISIONS.md, 31): how many of the open reports are complaints about
+    # how information is handled, which the law says are acknowledged within 30 days. None yet.
+    assert body["waiting"] == {"reports": 1, "statements": 1, "hidden": 0, "oldest_working_days": 1, "complaints": 0}
     assert set(body["backups"]) == {"newest_hours", "offsite_hours", "offsite_ok"}
     assert body["backups"]["offsite_ok"] is None and body["backups"]["newest_hours"] is not None
     # never a word of a report or a statement, a name or an address
     for needle in (SEARCH, "Jane", "example", "reader@", "takedown"):
+        assert needle not in r.text, needle
+    # two complaints, one of them then closed: the open one is counted, and never a word of either
+    from landlords.replies import open_replies
+
+    replies = open_replies(settings, clock=clock)
+    for words in ("You kept my address after I asked.", "A second complaint, soon answered."):
+        assert client.post("/api/corrections", json={"kind": "data-protection", "message": words,
+                                                     "email": "reader@example.org"}).status_code == 200
+    replies.close(max(r["id"] for r in replies.reports()), outcome="resolved", note="Answered.")
+    r = client.get("/api/check", headers={"authorization": "Bearer the-family-token"})
+    assert r.json()["waiting"]["reports"] == 2 and r.json()["waiting"]["complaints"] == 1
+    for needle in ("kept my address", "second complaint", "reader@", "example", "data-protection", "Answered"):
         assert needle not in r.text, needle
     # and it is limited like any other address: ten a minute from one visitor
     answers = [client.get("/api/check", headers={"authorization": "Bearer the-family-token"}).status_code
@@ -132,9 +146,12 @@ def test_the_privacy_page_says_what_the_code_does():
     assert ("is kept while the statement is waiting or shown, and deleted three months after it is withdrawn, "
             "declined or removed.") in sections["Statements from landlords"]
     assert RULES.email_kept_months == 3
+    # "or what you wrote in a report" joined it on 6 December 2026, when a closed report's words gained an end
+    # (docs/DECISIONS.md, 32; tests/test_old_reports.py)
     assert sections["Backups"] == ("Backups of the site’s database are kept for up to two months, so a deleted "
-                                   "address or search can remain in a backup until then. A copy of each nightly "
-                                   "backup is kept off site by Backblaze, in Amsterdam, for up to two months.")
+                                   "address or search, or what you wrote in a report, can remain in a backup until "
+                                   "then. A copy of each nightly backup is kept off site by Backblaze, in Amsterdam, "
+                                   "for up to two months.")
     # searches that found nothing: at most 80 characters of the words, kept for 90 days (MISSED_KEPT_DAYS)
     from landlords.state import MISSED_KEPT_DAYS
 

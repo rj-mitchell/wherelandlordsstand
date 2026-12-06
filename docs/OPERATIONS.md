@@ -132,7 +132,7 @@ Every Thursday the server runs `landlords update`. The owner only needs to appro
 2. If anything is new (files from the publishers, a new version of the site, or a change in the councils Where
    Councils Stand covers), it builds a new set of pages in
    `data/builds/<time>/`. If nothing is new, it builds nothing.
-3. It emails `[publish] notify_to` (wheretheystanduk@gmail.com) a report and two links: one to look at the new
+3. It emails the charity's operations mailbox a report and two links: one to look at the new
    pages, and one to approve them. This happens whether or not the launch switch is on (docs/DECISIONS.md, 12).
    Only the very first pages, when none are live, are published at once. The approve
    link opens a page with the report and a Publish these pages button; opening the link never publishes on its
@@ -162,9 +162,18 @@ and "Subject:" lines, a blank line, then the text (`src/landlords/notify.py`). O
 outbox, and the unit fails, so the server's alert says so; `bash deploy/send-mail.sh` tries again. `landlords
 email-test` leaves a test letter in the outbox the same way (docs/DEPLOY.md, step 5).
 
+The letter is addressed "To: owner". `[publish] notify_to` in `config/settings.toml` is empty, so that the address of
+the charity's operations mailbox is in no file of this repository, which is public (docs/DECISIONS.md, 32); `mail.sh`
+sends a letter to "owner" to the alerts address in the server's own mail settings (`MAIL_TO` in
+`/etc/wheretheystand/mail.env`), which is that mailbox. Nothing is set on this site for it. It needs Where MPs
+Stand's `mail.sh` to be the version that understands "To: owner": run Where MPs Stand's update on the server before
+this site's (docs/DEPLOY.md, "New code"). With an older `mail.sh` the letter is not sent: it waits in the outbox, the
+unit fails and the alert says so, and `bash deploy/send-mail.sh` sends it once `mail.sh` is the new one. To send the
+weekly email somewhere else, put an address in `LANDLORDS_NOTIFY_TO` in `deploy/.env`.
+
 On a developer's own computer, letters just collect in `data/outbox/`. To send them for real while developing, set
 `LANDLORDS_MAIL=smtp` with `LANDLORDS_SMTP_USER` and `LANDLORDS_SMTP_PASSWORD` for the developer's own account (the
-docstring of `src/landlords/notify.py`). Never on the server.
+docstring of `src/landlords/notify.py`); with no address set, the email goes to that account. Never on the server.
 
 By hand, if ever needed:
 
@@ -199,10 +208,22 @@ show the newest first.
 The "report a mistake" form posts to the site's small API, so it works wherever the pages are served by `landlords
 serve` (on the server and on a developer's computer), but not when the built files are opened on their own. Each report has
 a `kind`: `wrong` ("An error"), `unfair` ("An unfair description"), `takedown` (a private person's
-details to remove: deal with these first) or `other` (docs/DECISIONS.md, 15). A link to
+details to remove: deal with these first), `data-protection` (a complaint about how we handle someone's information:
+below) or `other` (docs/DECISIONS.md, 15 and 31). A link to
 `/corrections/?kind=unfair&page=landlords/abri-group/` opens the form with that kind chosen and the page filled in.
 The report form and the statement form each have a hidden field that people never see or reach, labelled "Leave this
 empty": a post with it filled in comes from a robot, so it is thanked like any other and nothing is kept.
+
+One choice on the form is "A complaint about how we handle your information". It is a report of the kind
+`data-protection`, and the law gives it a timetable of its own (Data Protection Act 2018, section 164A): acknowledge
+it within 30 days of the day it arrived, keep the person told of progress, and tell them the outcome. `landlords
+reports list` says so beside each one ("A complaint about how information is handled (acknowledge within 30 days)"),
+and the weekly email counts them apart from the other reports. The site's check answer counts the open ones too
+(`waiting.complaints`; below, "The nightly check"), and the email that Where MPs Stand's `deploy/waiting-alert.sh`
+sends when a new report is waiting names it as a complaint. Enter it in the charity's complaints and requests log, and
+follow the charity's `policies/data-protection/complaints-and-requests.md`. Closing the report deletes its contact
+address, so reply first. The older word `complaint` in a link (`?kind=complaint`) still means "An unfair
+description", as it does on the sister sites.
 
 If a report shows a mistake of ours, fix it and say so in the corrections page's list, the "Corrections log". The
 list is drawn from two places, newest first (`src/landlords/corrections.py`):
@@ -323,20 +344,28 @@ tables (below, "The move onto wts-core").
 
 `landlords nightly` runs after each night's backup (`landlords-backup.service`). In this order, it:
 
-1. deletes the email address of each statement withdrawn, declined or removed three months ago, lapses what nobody
+1. erases again anything a restore from a backup brought back (below, "Restoring a backup");
+2. deletes the email address of each statement withdrawn, declined or removed three months ago, lapses what nobody
    has decided in three months, and deletes the email address of each report open that long;
-2. deletes the words of searches that found nothing once they are 90 days old (`state.MISSED_KEPT_DAYS`; the day
+3. deletes the words of searches that found nothing once they are 90 days old (`state.MISSED_KEPT_DAYS`; the day
    of the search is the first of the 90), as the privacy page ("Searches") says;
-3. until 1 February 2027, deletes the addresses of step 1 from the site's old tables, and from the old copy of any note
+4. until 1 February 2027, deletes the addresses of step 2 from the site's old tables, and from the old copy of any note
    an address was written into; on 1 February 2027 it drops the old tables;
-4. deletes `state.pre-wts-core.<date>.db` once it is more than 60 days old (as long as off-site backups are
+5. deletes `state.pre-wts-core.<date>.db` once it is more than 60 days old (as long as off-site backups are
    kept), because it holds email addresses as they stood that day;
-5. last, writes the database out afresh (wts-core's `wts_core.cli.write_afresh`: SQLite's `VACUUM`). SQLite does not
+6. deletes what was written in each report closed more than six years ago, with the private note and the page it
+   was about (`src/landlords/old_reports.py`; docs/DECISIONS.md, 32). The day, the kind and any public note stay,
+   since the corrections log is made of them. The privacy page ("Reports of mistakes") says so;
+7. notes the day's erasures in the record a restore is checked against (`erased.jsonl`, beside the database);
+8. last, writes the database out afresh (wts-core's `wts_core.cli.write_afresh`: SQLite's `VACUUM`). SQLite does not
    wipe what it deletes by itself, so a deleted address could otherwise stay in the file's unused space, and in each
    backup of it. Every connection the package makes also overwrites what it deletes as it deletes it (`PRAGMA
    secure_delete`), so what the steps above delete is gone even on a night the file cannot be written out afresh.
 
-It prints what it did as one line of JSON, then one line that says whether the file was written out afresh: "Wrote
+It prints what it did as one line of JSON, then one line about old reports ("Reports: 0 closed more than 6 years ago
+had what was written in them deleted."), then one about the record of erasures ("Nothing erased had come
+back: no restore to make good. 1 new erasure(s) noted in erased.jsonl.", or "Erased again after a restore: …"), then
+one line that says whether the file was written out afresh: "Wrote
 the database out afresh: nothing deleted is left in the file.", or, when the site was using the file at that moment,
 "The database was NOT written out afresh tonight: …", which is tried again the next night. It exits 1 (so the alert
 email is sent) if the old tables were due to be dropped and could not be, or if the file could not be written out
@@ -344,6 +373,45 @@ afresh on the second night running ("That is 2 nights running."; the count is ke
 `tidy:nights_not_written_afresh`, and a second run by hand on the same night does not add to it). The backups made
 before a deletion still hold what was deleted, until they age out: the privacy page says backups are kept for up to
 two months.
+
+### Restoring a backup
+
+docs/DEPLOY.md, "Backups", has the commands: stop the site, `landlords restore`, `landlords nightly`, start the site.
+
+A restore must not bring back what was erased after the backup was made: the contact address of a report closed
+since, or a statement withdrawn, declined or removed since (and the address that confirmed its sender). The site keeps
+a record of erasures for this, `erased.jsonl`, beside the database in the data folder: numbers and times only, never a
+name, an address or a word of what was sent (`src/landlords/erased.py`). It keeps each entry for about five months,
+far longer than any backup lasts. `landlords backup` and `landlords
+restore` bring the record up to date first, so a restore records what the database it is about to replace had
+erased. Then whatever the record names is erased again: by `landlords nightly`, by the site when it starts, and by
+hand:
+
+```bash
+docker compose run --rm -T app landlords reapply-erased
+```
+
+It says, for example, "Erased again after a restore: 1 report contact address(es) deleted, 1 statement(s) ended.",
+or "Nothing erased had come back: no restore to make good." The same addresses are deleted again from the old
+tables' rows, and a statement that was ended again is taken out of the live pages and every kept build, should
+anything have written it into them meanwhile. Then:
+
+- A report whose address was deleted again is open again, as it was in the backup: close it again (`landlords
+  reports list`), with its `--public-note` if it had one, or the note leaves the corrections log.
+- What is deleted by its age is not in the record, because a restore cannot bring it back for long: the words of a
+  search that found nothing (after 90 days), the address of a report open for three months, the address of a
+  statement that ended three months ago, what was written in a report closed six years ago, and what the old tables
+  hold. The next `landlords nightly` deletes all of
+  it again and writes the file out afresh, which is why the restore commands run it before the site is started.
+- A landlord's page hidden while a concern was decided after the backup was made is shown again: check `landlords
+  hidden` against `landlords reports list` and the charity's complaints and requests log, and hide it again.
+- An approval link is as it was in the backup: one used since can be used again. `landlords publish` or `landlords
+  rollback` puts the right pages live if that happens.
+- The record is on the server only. After losing the server and its data folder, there is no record: go through
+  the charity's complaints and requests log for the two months before, and do again by hand what each entry says
+  was deleted, withdrawn or removed.
+- While `state.db.before-restore` from an earlier restore is still there, another restore is refused and a backup
+  adds nothing to the record: delete that copy once the site is known to be right.
 
 ### The move onto wts-core
 
@@ -408,7 +476,8 @@ made before the move, while one is still kept.
 The charity checks its sites every night from its own repository (the family check). Once the owner has made the
 family's check token and set it as `LANDLORDS_CHECK_TOKEN` in `deploy/.env` (then `update.sh`), the site answers
 `GET /api/check` to that token alone, with counts and ages and nothing else: how many reports and statements are
-waiting and how many working days the oldest has waited, and how old the newest backup and off-site copy are. Never
+waiting and how many working days the oldest has waited, how many of the open reports are complaints about how we
+handle someone's information (`waiting.complaints`), and how old the newest backup and off-site copy are. Never
 a word of a report or a statement, a name or an address. With no token set, the address does not exist, and the
 nightly check reports this site as not set up.
 

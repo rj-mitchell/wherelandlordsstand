@@ -22,6 +22,7 @@
     landlords hide landlords/SLUG/ --note "..."     # hide a landlord's page while a concern is decided; `unhide`; `hidden`
     landlords backup --to FOLDER        # copy the state database; `restore` puts a copy back; `backup-check`; `offsite`
     landlords nightly                   # the nightly housekeeping: email addresses deleted when their time is up
+    landlords reapply-erased            # after a restore: erase again what was erased after the backup was made
     landlords sister-councils           # which councils Where Councils Stand covers, now (the weekly update does it too)
 
 The commands for reports, statements and backups are the Where They Stand sites' shared ones (wts-core,
@@ -221,8 +222,12 @@ def _replies() -> Replies:
 
 
 def _report_line(r: Mapping[str, Any]) -> list[str]:
+    from landlords.replies import OWNER_LABELS
+
     row = {"id": r["id"], "at": r["at"], "kind": r["kind"], "page": r["page"] or "", "message": r["message"],
            "email": r["contact"]}
+    if r["kind"] in OWNER_LABELS:    # a complaint about how information is handled: the 30 days, said beside it
+        row["what"] = OWNER_LABELS[r["kind"]]
     if r["closed_at"]:        # only `reports list --all` and `reports show` meet a closed one
         row |= {"closed_at": r["closed_at"], "outcome": r["status"], "note": r["resolution"],
                 "public_note": r["public_note"]}
@@ -435,17 +440,24 @@ def nightly() -> None:
     words of searches that found nothing are deleted after 90 days (state.MISSED_KEPT_DAYS); the
     old tables are dropped once their day has come; the copy of the database made before the move onto the shared
     package is deleted once it is older than the backups are kept; and, last, the file is written out afresh, so
-    that nothing deleted is left in it. It changes no page: a statement that lapses was never shown. It prints what
-    it did as one line of JSON, then the shared package's line saying whether the file was written out afresh.
-    Exits 1 if the old tables should have been dropped and could not be, or if the file could not be written out
-    afresh on the second night running."""
-    from landlords.state import State, open_state
+    that nothing deleted is left in it. Before any of that, whatever a restore from a backup brought back is erased
+    again; after it, what was written in a report closed more than six years ago is deleted
+    (src/landlords/old_reports.py), and the day's erasures are noted (src/landlords/erased.py). It changes no page:
+    a statement that lapses was never shown (one ended again after a restore is taken out of the pages, should it be
+    in them), and the corrections log is made of what a closed report keeps. It prints what it did as one line of
+    JSON, then one line about old reports, one about the record of erasures, and the shared package's line saying
+    whether the file was written out afresh. Exits 1 if the old tables should have been dropped and
+    could not be, or if the file could not be written out afresh on the second night running."""
+    from landlords import erased, old_reports
+    from landlords.state import State, erase_again, open_state
 
     settings = load_settings()
     if not settings.state_db.exists():
         typer.echo("No state database yet: nothing to tidy.")
         return
     db = open_state(settings, CLOCK)
+    # first, so that everything below (the deleting by age, the old tables) works on the database as it should be
+    erased_again = erase_again(settings, CLOCK)
     desk = _replies()
     lapsed, contacts = desk.lapse_undecided()
     out = {"emails_deleted": desk.forget_old_emails(), "statements_lapsed": lapsed, "report_emails_deleted": contacts,
@@ -456,6 +468,10 @@ def nightly() -> None:
     out |= {"old_rows_cleared": retired.changed, "old_tables_dropped": list(retired.dropped),
             "old_copies_deleted": [p.name for p in db.forget_old_copies(BACKUPS_KEPT_DAYS)]}
     typer.echo(json.dumps(out))
+    # what was written in a report closed more than six years ago goes (src/landlords/old_reports.py)
+    typer.echo(old_reports.said(old_reports.forget_old_reports(settings.state_db, CLOCK.now())))
+    # after the deletions above, so that a statement that lapsed tonight is in the record tonight
+    typer.echo(erased.said(erased_again, erased.note(settings.state_db, CLOCK.now())))
     if retired.waiting_for:
         typer.echo("The old tables were due to be dropped and were not: the one-off import has not run "
                    f"({', '.join(retired.waiting_for)}). Start the site once, then run this again.")
@@ -505,7 +521,36 @@ OPS_WORDING = shared.OpsWording(
     offsite_help="Check the off-site backup bucket: whether the key works, and how many of this site's backups are "
                  "there.")
 
-app.add_typer(shared.ops_commands(SITE, load_settings, BACKUPS, OPS_WORDING))    # backup, restore, backup-check, offsite
+
+
+def _note_erased() -> None:
+    """Before a backup or a restore: add to the record of erasures what the database has erased
+    (src/landlords/erased.py), so a restore first records what the database it replaces had erased. Never in the way
+    of the command itself."""
+    from landlords import erased
+
+    try:
+        state_db = load_settings().state_db
+        if state_db.with_name(state_db.name + ".before-restore").exists():
+            return  # an earlier restore's kept copy is still there: nothing is touched until the owner has dealt with it
+        erased.note(state_db, CLOCK.now())
+    except Exception:  # noqa: BLE001 - a database too damaged to read is the very thing being restored
+        logging.getLogger(__name__).warning("the record of erasures could not be brought up to date", exc_info=True)
+
+
+# backup, restore, backup-check, offsite
+app.add_typer(shared.ops_commands(SITE, load_settings, BACKUPS, OPS_WORDING, before=_note_erased))
+
+
+@app.command("reapply-erased")
+def reapply_erased() -> None:
+    """After a restore: erase again what was erased after the backup was made (report contact addresses, ended
+    statements), from the record kept beside the database. The site does the same when it starts and every night;
+    this is for doing it at once, and for seeing what was put back."""
+    from landlords import erased
+    from landlords.state import erase_again
+
+    typer.echo(erased.said(erase_again(load_settings(), CLOCK)))
 
 
 @app.command()

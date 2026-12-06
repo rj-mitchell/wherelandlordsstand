@@ -48,6 +48,9 @@ General, Default branch). On the server, as root:
    docker compose run --rm -T app landlords email-test && bash send-mail.sh
    ```
    It arrives from the charity's account, as "Where They Stand", with a subject starting "Where Landlords Stand".
+   It goes to the charity's operations mailbox with no address set here: the letter is addressed "To: owner", which
+   the shared `mail.sh` sends to the alerts address in the server's own mail settings (docs/OPERATIONS.md, "Sending
+   the email"). That needs Where MPs Stand's checkout on the server to be up to date ("New code", below).
 6. The domain: Cloudflare and the front door, as for any site on the server ("Adding a site", above), with
    `wherelandlordsstand.com=wherelandlordsstand` in `SITES` and
    `bash /opt/hansardgpt/deploy/cloudflare.sh site wherelandlordsstand.com`.
@@ -132,7 +135,15 @@ docs/OPERATIONS.md explains each of these in full.
 
 Merge it into `main` on GitHub, then run `bash /opt/wherelandlordsstand/deploy/update.sh`. It builds the new image,
 restarts the site on it, waits for it to answer, and only then installs or refreshes the timers: if the build fails,
-nothing has changed. The next weekly update rebuilds the pages.
+nothing has changed. The next weekly update rebuilds the pages. `/.well-known/security.txt` (how to report a security
+problem; `SECURITY.md`) is answered from the code, so a renewed `Expires` is live as soon as `update.sh` has run.
+
+Where MPs Stand's update comes first whenever both have new code: `bash /opt/hansardgpt/deploy/update.sh`, then
+this site's. Since 6 December 2026 this matters for the weekly email, which is addressed "To: owner"
+(docs/DECISIONS.md, 32): only the `mail.sh` in an up-to-date Where MPs Stand checkout knows that "owner" is the
+alerts address in the server's mail settings. With an older one the letter is not sent: it waits in the outbox, the
+weekly unit fails and the alert email says so. Once Where MPs Stand is updated, `bash send-mail.sh` sends it. No
+setting on the server changes, in `deploy/.env` or anywhere else.
 
 Whichever command first opens the state database on new code makes any change the new code needs to its tables. So:
 
@@ -191,13 +202,23 @@ To put a backup back, with the site stopped (one from B2 goes in `backups/` firs
 ```bash
 cd /opt/wherelandlordsstand/deploy && docker compose stop app
 docker compose run --rm --no-deps app landlords restore /backups/landlords-state-<time>.sqlite.gz
+docker compose run --rm --no-deps -T app landlords nightly
 docker compose up -d app
 ```
 
 `restore` asks first (`--yes` skips the question). It unpacks the backup beside the database and checks it (SQLite's
 integrity check, and that it is this site's database) before anything is replaced. The database it replaces is kept
 as `state.db.before-restore`, which must be moved or deleted before another restore. Delete it once the site is known
-to be right, as it holds email addresses as they stood.
+to be right, as it holds email addresses as they stood
+(`docker compose run --rm --no-deps -T app sh -c 'rm -f /data/state.db.before-restore*'`).
+
+A backup holds what was erased after it was made: the address of a report closed since, a statement withdrawn since.
+The restore must not bring those back, so the site keeps a record of erasures beside the database (`erased.jsonl`:
+numbers and times, never a name or an address). `landlords nightly`, the third command above, erases again whatever
+the record names, deletes again what is deleted by its age (old searches, old addresses) and writes the file out
+afresh; its second line says what was put back as erased. The site also erases again by itself when it starts, and
+`landlords reapply-erased` does it by hand. docs/OPERATIONS.md, "Restoring a backup", says what to check afterwards
+and what the record does not cover.
 
 ### The nightly check
 

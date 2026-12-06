@@ -222,6 +222,10 @@ def write_assets(out: Path, measure: bool = False) -> dict[str, str]:
     # it to confirm the live pages carry the current kit (the kit's other files are under assets/, renamed)
     (out / "family").mkdir(exist_ok=True)
     shutil.copy(FAMILY / "VERSION", out / "family" / "VERSION")
+    # how to report a security problem, at the address RFC 9116 gives (SECURITY.md; the site's API answers the same
+    # address from the same file, so new code serves it before the next pages are approved)
+    (out / ".well-known").mkdir(exist_ok=True)
+    shutil.copy(STATIC / "security.txt", out / ".well-known" / "security.txt")
     # for the API's own pages (the approval page), which use this build's stylesheets
     (out / "assets.json").write_text(json.dumps(names, indent=1) + "\n")
     return names

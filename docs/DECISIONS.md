@@ -466,3 +466,100 @@ had two (`fonts.css` and `family.css`); the build copies it into `assets/` with 
 as it did `fonts.css`. And it gives each font stand-ins sized to it, so a page keeps its lines when the fonts arrive
 instead of rewrapping and moving. The approval page uses `kit.css` too, or a live build's older two files until the
 next build. CI's kit job names 2.7.0.
+
+## 31. Complaints, security headers, security.txt, the secret scan, restores and the measurement test (5 December 2026)
+
+The charity's privacy plan of December 2026, Part C, items 4 to 9, as Where MPs Stand did them (its decision 66).
+
+**Complaints.** The report form on the corrections page gains the family glossary's choice "A complaint about how
+we handle your information", with its hint, after "Remove a private person's details" and before "Something else":
+the law asks for an electronic way to complain (Data Protection Act 2018, section 164A). It is kept as the kind
+`data-protection`. The older word `complaint`, in a link or a post, still means "An unfair description", as on the
+sister sites, and `privacy` is no kind here; a word that is no kind is still kept with no kind. The site's check
+answer counts the open ones (`waiting.complaints`), which Where MPs Stand's `deploy/waiting-alert.sh` reads for every
+site on the server. This site's own lists say it too: `landlords reports list` adds "A complaint about how
+information is handled (acknowledge within 30 days)" beside each one, and the weekly email counts them apart, with
+the 30 days. The form shows each choice's hint under it at all times, as it does for the others. The privacy page
+still gives the email address for a complaint: its words were not part of this change.
+
+**Headers.** On the server the front door sends the family's headers in place of the site's (Where MPs Stand's
+`deploy/Caddyfile`). Run without it, the site sends its own, now the same set: the policy gains `object-src 'none'`
+beside `default-src 'self'`, `form-action 'self'` and `frame-ancestors 'none'`; `Strict-Transport-Security:
+max-age=31536000`, with no `preload`, is new; and `Permissions-Policy` is the family's `camera=(), microphone=(),
+geolocation=(), payment=(), usb=()` in place of `interest-cohort=()`, which named a browser feature (FLoC) that no
+browser has any longer. Two things stay stricter than the family's set, because the site already was: `base-uri
+'none'` (the family's is `'self'`; no page has a `<base>`), and `Referrer-Policy: no-referrer` (the family's is
+`strict-origin-when-cross-origin`). `style-src` and `script-src` stay `'self'`, with no `'unsafe-inline'`. With
+measurement on, the policy still adds exactly the kit's hosts.
+
+**security.txt.** `/.well-known/security.txt` (RFC 9116), with Contact, Expires a year ahead, Preferred-Languages,
+Canonical and a link to `SECURITY.md`, which says how to report a problem privately. The file is
+`src/landlords/static/security.txt`. Every build writes it into its pages, and the site's API also answers the
+address from the same file: the pages live on the server change only when a new build is approved, and this way the
+file is served from the moment `update.sh` has run, and a renewed `Expires` does not wait for an approval. A test
+fails once it has expired, and the charity's nightly check warns 60 days before.
+
+**Secrets and fixtures.** CI's "secrets" job runs gitleaks 8.21.2, pinned by its checksum, over the repository and
+its history, and `scripts/check_fixtures.py`, which fails on an email address in the tests that is not at
+example.org, under `.example` or one of the sites' own. It found 83. None was a person's own address, but none was
+reserved either: the mailbox the weekly email goes to, as `config/settings.toml` names it (`[publish] notify_to`),
+which the tests now read from the settings instead of spelling out; and made-up addresses at `example-housing.org.uk`,
+`example.gov.uk`, `b.org`, `d.org` and `f.org`, now under `.example`. The recorded files in `tests/golden/` were
+changed in the same way by hand, since they were recorded from the code as it was before the move onto wts-core and
+cannot be recorded again from today's. The address in `config/settings.toml`, in `docs/OPERATIONS.md` and in an
+outreach letter is left as it is: it is the charity's own mailbox, and the check reads the tests only.
+
+**Restores.** A restore from a backup would bring back what was erased after the backup was made.
+`src/landlords/erased.py`, Where MPs Stand's module with only its docstring changed, keeps a record of erasures
+beside the database (`erased.jsonl`: numbers and times, never a name or an address): a closed report's contact
+address, and a statement that ended. `landlords backup` and `landlords restore` bring the record up to date first;
+the site erases again whatever it names when it starts, each night in `landlords nightly` (first, before the
+deleting by age), and on `landlords reapply-erased`. A row is matched by its number and its time of arrival together,
+since a restored database reuses numbers. This site adds two steps of its own when something was put back
+(`state.erase_again`): the same addresses are deleted again from the old tables' rows, which are kept until
+1 February 2027, and a statement that was ended again is taken out of the pages, in case anything wrote it into them
+meanwhile. `landlords nightly` prints one more line, about the record, between its two. Not recorded, and said so in
+docs/OPERATIONS.md, "Restoring a backup": what is deleted by its age (the words of a search that found nothing after
+90 days, an old address), which the next `landlords nightly` deletes again, so the restore commands now run it before
+the site is started; a page hidden, not erased, after the backup; and the loss of the server with its data folder,
+where the charity's complaints and requests log is the record. The site has no briefings.
+
+**Measurement.** `scripts/measure-check.mjs` is the family's browser test, copied from the charity's
+`family/tools/`; `scripts/measure-ci.sh` runs it (CI's "measurement" job) against the privacy page and the corrections
+page of a test build with the switch on: no request to a Google host before "Accept", the two buttons the same,
+"Reject" stores only the choice, withdrawing deletes the `_gcl_` cookies. The test build is the family kit's files
+and the pages that need none of the publishers' files, written by the build's own functions; the draft notice in
+`[privacy_measurement]` is finished in a temporary copy of `config/`, never in the repository. All 19 checks passed
+on both pages with no change to the site. Tests: `tests/test_security.py`, `tests/test_erased.py`,
+`tests/test_statements.py`, `tests/test_privacy.py`, `tests/test_measure.py`.
+
+## 32. The operations mailbox's address, and how long a closed report is kept (the owner, 6 December 2026)
+
+After the privacy plan's report, the owner asked for two things, as on Where MPs Stand (its decision 67).
+
+**The address.** The charity's operations Gmail address is no longer in this repository, which is public. It was in
+three places. `[publish] notify_to` in `config/settings.toml` named it as who gets the weekly email: the setting is
+now empty, which means the owner. A letter with nobody named is addressed "To: owner" (`src/landlords/notify.py`),
+and the server's shared `mail.sh`, in Where MPs Stand's checkout, sends that to the alerts address in the server's
+own mail settings, which is the same mailbox. So the weekly approval email goes where it went, and no setting on the
+server changes; but Where MPs Stand's update must be on the server first, since only its new `mail.sh` understands
+"To: owner". Until then the letter waits in the outbox and the weekly unit's failure is alerted. An address in the
+setting or in `LANDLORDS_NOTIFY_TO` still sends the email there instead; by SMTP, the developer's way, with nobody
+named it goes to the account that sends it. docs/OPERATIONS.md now says "the charity's operations mailbox", and the
+record of the letter to the Housing Ombudsman gives the address as "[the charity's email address]"
+(`outreach/README.md` says why). The address is in the server's `/etc/wheretheystand/mail.env` and in the charity's
+own operations notes. A test holds that no tracked file has a Gmail address. The address is still in this
+repository's history.
+
+**Closed reports.** A report's contact address has always gone when the report is closed, but what the reader wrote
+stayed with no limit. `landlords nightly` now blanks, six years after a report is closed, what was written, the
+owner's private note and the page it was about (`src/landlords/old_reports.py`, the same module on each site on the
+server). The day, the kind and any public note stay, since the corrections log is made of them. Six years is how
+long the charity keeps its complaints log, and the time in which most claims can be brought. The step runs after the
+night's other deletions and before the day's erasures are noted, and `landlords nightly` prints one more line for
+it: "Reports: 0 closed more than 6 years ago had what was written in them deleted." Both privacy notices say so
+under "Reports of mistakes" ("What you wrote is deleted six years after the report is closed."), with the sentence
+before it reworded so the two agree, and "Backups" says that what was written in a report can also remain in a
+backup for up to two months. Both are dated 6 December 2026. Like everything deleted by its age, this is not in the
+record of erasures: after a restore, the next `landlords nightly` deletes it again (31). Tests:
+`tests/test_old_reports.py`, `tests/test_mail.py`, `tests/test_approve.py`, `tests/test_parity.py`.

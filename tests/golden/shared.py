@@ -22,7 +22,7 @@ START = "2026-11-13T09:00:00+00:00"          # where every scenario's clock star
 PARTS = ("grade", "bands", "ombudsman", "safety")
 WORDS = "Our survey was carried out after a big change to our repairs service, and we have published newer results."
 FORM = {"name": "Jane Example", "role": "Chief executive, Example Housing", "page": "landlords/example-housing/",
-        "part": "", "text": WORDS, "link": "https://example.org/results", "email": "jane@example-housing.org.uk"}
+        "part": "", "text": WORDS, "link": "https://example.org/results", "email": "jane@example-housing.example"}
 LONG = " ".join(["extraordinarily"] * 140)   # within 150 words, but 2,239 characters
 
 
@@ -362,7 +362,7 @@ API_STEPS: list[dict] = [
             message="A loaded word", email="reader@example.org"),
     {"case": "a report from the form", "post": "/api/corrections",
      "data": {"kind": "takedown", "message": "My name is on a page", "page": "areas/leeds/"}},
-    _report("a report from an older form, with no kind", message="Wrong grade", email="a@b.org"),
+    _report("a report from an older form, with no kind", message="Wrong grade", email="a@b.example"),
     _report("a kind that is none of them", kind="nonsense", message="Something else entirely"),
     _report("an email address with no @ is not kept", kind="wrong", message="Wrong band", email="not-an-address"),
     _report("values that are not text", message=12345, email=None),

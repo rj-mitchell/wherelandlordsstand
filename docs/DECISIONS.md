@@ -60,9 +60,9 @@ A project of Where They Stand (wheretheystand.uk), like the sister sites (owner,
 
 ## 9. Ombudsman data, for now
 
-The Ombudsman's landlord tables are used while its reuse terms are confirmed (owner, 3 November 2026). Still open:
-send the Ombudsman the drafted email asking for its reuse terms and attribution, the number of homes per landlord,
-and its empty Table 6, and record the answer here (docs/BETA.md).
+The Ombudsman's landlord tables are used while its reuse terms are confirmed (owner, 3 November 2026). The owner sent
+the email asking for its reuse terms and attribution, the number of homes per landlord, and its empty Table 6 on 7
+December 2026 (`outreach/2026-11/ombudsman.txt`). Still open: record the answer here (docs/BETA.md).
 
 ## 10. Ombudsman figures
 

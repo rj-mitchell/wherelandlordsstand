@@ -21,8 +21,8 @@ Record each result as a decision in [DECISIONS.md](DECISIONS.md).
 
 ## Other open items
 
-- The Ombudsman's reuse terms: send the drafted email and record the answer (docs/DECISIONS.md, 9; docs/DATA.md,
-  "Open questions").
+- The Ombudsman's reuse terms: the owner sent the email on 7 December 2026; record the answer (docs/DECISIONS.md, 9;
+  docs/DATA.md, "Open questions").
 - Display names: check the 363 names made by rule in `data_static/landlords.csv`, and decide which name to lead with
   where adverts use another (docs/DATA.md, "Open questions").
 - The Information Commission's (the ICO's) pages on freedom of information complaints, quoted on the rights page: check them by

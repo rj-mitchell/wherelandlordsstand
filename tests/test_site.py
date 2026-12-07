@@ -1028,3 +1028,69 @@ def test_the_figures_table_says_which_way_the_decent_homes_figure_and_the_counts
         "Satisfied the home is safe")
     volumes = {m[:4] for m, spec in rules()["measures"].items() if spec["better"] == "volume"}
     assert volumes == set(w["bands"]["volume"])                      # every count has its words
+
+
+def test_a_group_and_its_companies_with_pages_say_which_companies_each_figure_leaves_out():
+    """A group whose companies have pages of their own lists them, says which its survey and homes by area leave out,
+    and shows their earlier Ombudsman figures by the name in each report, linked; each company's page says it is part
+    of the group, and where the group has the Ombudsman's figures for the year and it has none, says so rather than
+    suggesting it had too few findings (docs/DECISIONS.md, 37; the overnight audit, A-09)."""
+    from landlords.config import load_toml
+    from landlords.site import profile_html
+
+    w = load_toml("wording.toml")
+    flagship = {"id": "4651", "name": "Flagship Housing", "slug": "flagship-housing"}
+    livewest = {"id": "4873", "name": "LiveWest Homes", "slug": "livewest-homes"}
+    group = {"parent": None, "subsidiaries": [flagship, livewest], "survey_without": [livewest],
+             "areas_without": [flagship, livewest], "ombudsman_without": [], "parent_ombudsman": None}
+    earlier = [{"period": "2024-25", "name": "Bromford Housing Association Limited", "_source": "",
+                "findings_in_jurisdiction": 86, "maladministration_rate": 0.58},
+               {"period": "2024-25", "name": "Flagship Housing Group Limited", "_source": "", "_page": "flagship-housing",
+                "findings_in_jurisdiction": 35, "maladministration_rate": 0.51}]
+    area = {"gss": "E06000025", "area_name": "South Gloucestershire", "rented_homes": 8561, "basis": "", "source_files": ""}
+    html = profile_html(_page_profile(name="Bromford Flagship LiveWest", group=group, areas=[area],
+                                      homes={"homes": 71149, "period": "2025/26", "source": ""},
+                                      ombudsman={"period": "2025-26", "reports": [], "earlier": earlier}), w)
+    assert "This leaves out LiveWest Homes, which publishes its own tenant survey." in html
+    assert ("We added up the figures for each company in the group, except Flagship Housing and LiveWest Homes, "
+            "which have a page of their own.") in html
+    assert '<h2 id="companies">Companies in this group with their own pages</h2>' in html
+    assert '<a href="../livewest-homes/">LiveWest Homes</a>' in html
+    assert '<td><a href="../flagship-housing/">Flagship Housing Group Limited</a></td>' in html
+    assert "<td>Bromford Housing Association Limited</td>" in html
+
+    part = {"parent": {"id": "L4449", "name": "Bromford Flagship LiveWest", "slug": "bromford-flagship-livewest"},
+            "subsidiaries": [], "survey_without": [], "areas_without": [], "ombudsman_without": [],
+            "parent_ombudsman": {"id": "L4449", "name": "Bromford Flagship LiveWest", "slug": "bromford-flagship-livewest",
+                                 "period": "2025-26"}}
+    sub = profile_html(_page_profile(name="Flagship Housing", group=part,
+                                     ombudsman={"period": "2025-26", "reports": []}), w)
+    assert 'Part of <a href="../bromford-flagship-livewest/">Bromford Flagship LiveWest</a>.' in sub
+    assert ("The Housing Ombudsman did not publish figures under Flagship Housing’s own name for 2025/26. It published "
+            'figures for its group, <a href="../bromford-flagship-livewest/">Bromford Flagship LiveWest</a>.') in sub
+    assert "5 or more findings" not in sub
+
+
+def test_the_safety_checks_list_every_check_that_applies_when_not_all_are_done():
+    """Decision 5: "otherwise each check with the published share", a check at 100% too (Birmingham's water checks,
+    10,506 of 10,506; the overnight audit)."""
+    from landlords.config import load_toml
+    from landlords.site import profile_html
+
+    w = load_toml("wording.toml")
+    checks = [{"key": "BS01", "label": "gas safety checks", "value": 99.9, "status": ""},
+              {"key": "BS04", "label": "water safety (legionella) checks", "value": 100.0, "status": ""},
+              {"key": "BS05", "label": "lift safety checks", "value": None, "status": "undefined"}]
+    html = profile_html(_page_profile(safety={"year": "2026", "all_done": False, "checks": checks, "source": ""}), w)
+    assert "Gas safety checks: done for 99.9% of homes that needed them" in html
+    assert "Water safety (legionella) checks: done for 100.0% of homes that needed them" in html
+    assert "Lift safety" not in html                                     # doesn't apply
+
+
+def test_earlier_names_include_a_name_change_the_regulator_records():
+    from landlords.profile import _BECAME
+
+    text = ("Bromford Flagship Limited became Bromford Flagship LiveWest Limited 2 February 2026. LiveWest Homes became "
+            "a subsidiary 29 January 2026.")
+    assert [m.groups() for m in _BECAME.finditer(text)] == [("Bromford Flagship Limited",
+                                                             "Bromford Flagship LiveWest Limited")]

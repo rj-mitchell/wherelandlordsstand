@@ -810,3 +810,51 @@ Nothing here adds a `style` attribute or a `<style>` element, so the strict poli
 `tests/test_site.py` (the search page: postcodes and addresses not sent, the postcode line, Clear, search.js and the
 server agreeing; the figures table's words), `tests/test_privacy.py` (refused by the server, deleted at start and
 each night, the notices' words), `tests/test_api.py` (the two new addresses).
+
+## 37. Groups, safety checks, the data page's reuse line and legal letters (the overnight audit of 7 December 2026)
+
+On the night of 6 December 2026 the owner had the live sites audited again, and the charity's plan of 7 December
+(`plans/2026-12-07-overnight-audit-plan.md` in wheretheystand-charity, Batch 1, items 10 and 11) kept the findings
+that held up. The owner's answers there: keep `ombudsman.csv` (9), but the data page's reuse line no longer covers it
+(the owner, 7 Dec 2026, question 3); legal letters go to the founder until trustees are appointed, with no personal
+name and no postal address (the owner, 7 Dec 2026, question 4). Everything else here is the implementer's, following
+the plan:
+
+- **The data page.** Its first line under "Using this data" names the five files it covers, and says the Ombudsman's
+  figures in `ombudsman.csv` are different; the Ombudsman's line says its terms are still being confirmed, so the
+  first line doesn't cover that file yet (`[downloads] attribution`).
+- **Legal letters.** "If you're named" says: "Until trustees are appointed, letters claiming legal liability, such as
+  defamation, go to the founder at admin@wheretheystand.uk; once they are appointed, to the trustees." The log of
+  decisions is reviewed by the trustees "once trustees are appointed" (`config/pages.toml`, as the charity's
+  impartiality policy now says).
+- **Safety checks.** When not every check is done, every check that applies is listed with its published share,
+  100.0% too, as 5 always said: the page listed only those under 100%, so Birmingham's water checks (10,506 of
+  10,506 homes) were missing.
+- **Area pages and the count of homes.** Under each area's table: a landlord's own page gives the number of homes it
+  counted for its tenant survey, which can differ a little from the regulator's stock figures used here (Birmingham
+  City Council: 56,961 against 57,243).
+- **Groups with companies that have pages of their own.** A company with a page of its own keeps its own homes by area
+  (the `owners` table), and is left out of its group's tenant survey when it publishes its own; the group's page
+  didn't say so, and said its homes by area "added up the figures for each company in the group". Now
+  (`profile.group_for`): the group's page lists "Companies in this group with their own pages"; says, after the
+  number of homes and under the bands, "This leaves out [company], which publishes its own tenant survey"; says its
+  homes by area leave those companies out; says where the Ombudsman published figures for one of them separately; and
+  shows, under "Earlier Ombudsman figures", their earlier rows by the name in each report, linked to their pages
+  (Bromford Flagship LiveWest: Bromford Housing Association 86, Flagship Housing Group 35, LiveWest Homes 59 for
+  2024/25). Each company's page says "Part of [group]." with a link, and, where its group's page has the Ombudsman's
+  figures for the latest year and it has none, "The Housing Ombudsman did not publish figures under [its] own name for
+  2025/26. It published figures for its group, [group].", in place of the line that it publishes figures only for
+  landlords with 5 or more findings, which suggested the company had fewer. Groups affected today: Bromford Flagship
+  LiveWest, Places for People Group, Hyde Housing Association, Lifestone Homes and Abri Group. `landlords check`
+  already flags the Bromford Flagship LiveWest group's homes.
+- **Earlier names** also come from the regulator's judgements where it records a name change ("Bromford Flagship
+  Limited became Bromford Flagship LiveWest Limited 2 February 2026"), when the new name is the landlord's own
+  (`profile.earlier_names`); before, only names marked "former" in `data_static/aliases.csv` were listed. Two
+  landlords gain one today, Bromford Flagship LiveWest and Connexus Homes (Connexus Housing Limited); the seven other
+  changes the judgements record were already listed.
+- **Corrections.** The eight pages whose words about a named landlord were wrong (the four groups' homes by area and
+  survey, the four companies' Ombudsman line) each have a row dated 7 December 2026 in `data_static/corrections.csv`.
+
+The audit's other points on these pages were dropped by the plan: there were no consumer grades for Bromford,
+Flagship and LiveWest before their merger to show (consumer grading began in April 2024), and the dash in area tables
+has one meaning in each column, which the legend explains. Tests: `tests/test_site.py`.

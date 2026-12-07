@@ -80,6 +80,18 @@ fallback = "{name}: grade, tenant satisfaction compared with similar landlords, 
 heading = "Similar landlords"
 intro = "{name} is compared with {peers} similar landlords: {peer_label}. These are some of those closest to it in size."
 
+[group]
+# A landlord in a group with another company that has a page here (docs/DECISIONS.md, 37). {group} becomes a link to
+# the group's page; {names} are names, "A and B". Where a group's figures leave out a company with a page of its own,
+# the page says which.
+part_of = "Part of {group}."
+heading = "Companies in this group with their own pages"
+intro = "These companies are part of {name}. Each has a page of its own, with its own figures."
+survey_without = "This leaves out {names}, which {publishes} {its} own tenant survey."
+ombudsman_without = "The Ombudsman published figures for {names} separately. See {its} own {page}."
+# on a company's page, where its group's page has the Ombudsman's figures for the latest year and it has none of its own
+no_report = "The Housing Ombudsman did not publish figures under {name}’s own name for {period}. It published figures for its group, {group}."
+
 [types]
 council = "Council"
 "housing association" = "Housing association"
@@ -163,11 +175,14 @@ heading = "Safety checks"
 all_done = "All done. Every home that needed a gas, fire, asbestos, water or lift safety check had one (as at 31 March {year})."
 gaps = "Not all done (as at 31 March {year}):"
 gap_item = "{label}: done for {value} of homes that needed them"
+# A check published as 100% is listed too, so every check that applies is there (docs/DECISIONS.md, 5 and 37)
 not_published = "{label}: no figure published"
 
 [areas]
 heading = "Homes by council area"
 intro = "Homes it owns in each council area, 31 March 2026. We added up the figures for each company in the group."
+# where companies in its group have pages of their own, and so are not counted here (docs/DECISIONS.md, 37)
+intro_without = "Homes it owns in each council area, 31 March 2026. We added up the figures for each company in the group, except {names}, which {have} a page of {their} own."
 # opens the list of the other areas, under the 12 with most homes
 more = "Show {count} more areas"
 council = "{name} is a council. Its homes are in its own area."
@@ -272,6 +287,8 @@ homes = "Homes here"
 grade = "Grade"
 overall = "Satisfaction"
 notes = "Homes here: rented homes each landlord owns in this area on 31 March 2026, from the regulator’s stock data. For a group, we added up the figures for its companies. Landlords with fewer than 1,000 homes across England are not listed, so some landlords here own only a few homes in this area. Each landlord’s overall satisfaction is compared with its own group of similar landlords, which may differ from the groups of the others on this page."
+# The count of homes on a landlord's own page is its tenant survey's, which can differ from the stock data (docs/DECISIONS.md, 37)
+stock_note = "A landlord’s own page gives the number of homes it counted for its tenant survey. That can differ a little from the regulator’s stock figures used here."
 council_note = "A council’s homes are counted in its own area."
 # Under the table, when a grade or a satisfaction band is missing
 dash = "A dash (–) means the regulator has not graded that landlord yet, or there are no tenant survey results to compare."
@@ -314,9 +331,9 @@ description = "Download the figures on Where Landlords Stand as CSV files, with 
 dataset_name = "Social landlords in England: grades, tenant satisfaction, complaints and homes by area"
 attribution_heading = "Using this data"
 attribution = [
-  "Use these files, share them and build on them: just say where each figure came from, as below.",
+  "You can use, share and build on landlords.csv, bands.csv, tenant-satisfaction-measures.csv, regulatory-judgements.csv and homes-by-area.csv: just say where each figure came from, as below. The Ombudsman’s figures, in ombudsman.csv, are different: see below.",
   "Tenant Satisfaction Measures, regulatory judgements and stock figures: Regulator of Social Housing. Contains public sector information licensed under the Open Government Licence v3.0.",
-  "Complaints figures: © Housing Ombudsman Service. We are confirming the Ombudsman’s terms for reuse.",
+  "Complaints figures (ombudsman.csv): © Housing Ombudsman Service. We are confirming the Ombudsman’s terms for reuse, so the first line on this page doesn’t cover this file yet.",
   "Bands, peer groups and homes by area are worked out by Where Landlords Stand from the published figures, as set out on the Methodology page. They are licensed under CC BY 4.0: credit Where Landlords Stand and link to the site (see the small print).",
 ]
 

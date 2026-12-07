@@ -289,7 +289,7 @@ def area_html(a: dict, w: dict, sources: dict) -> str:
         body += (f'<details class="few"><summary id="few">{summary}</summary>'
                  f'<div class="scroll" tabindex="0" role="region" aria-labelledby="few">'
                  + stack_table(heads, [row(*x) for x in few], numeric=(1,)) + "</div></details>")
-    body += (f'<p class="hint">{esc(t["notes"])}</p>'
+    body += (f'<p class="hint">{esc(t["notes"])} {esc(t["stock_note"])}</p>'
              + (f'<p class="hint">{esc(t["dash"])}</p>' if dash else "")
              + (f'<p class="hint">* {esc(t["council_note"])}</p>' if any(x[2] == "council total" for x in a["landlords"]) else "")
              + f'<p class="wts-note">{esc(w["card"]["refusal"])}</p>' + src.ref(*a["sources"])

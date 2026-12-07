@@ -776,6 +776,7 @@ def test_a_public_note_on_a_closed_report_joins_the_list_of_fixes_at_once(client
     from landlords.cli import app
     from landlords.site_pages import corrections_html
 
+    monkeypatch.setattr(corrections, "by_hand", lambda: [])   # the rows kept by hand are not this test's
     (site / "corrections").mkdir()
     built = corrections_html(W)
     (site / "corrections" / "index.html").write_text(built)

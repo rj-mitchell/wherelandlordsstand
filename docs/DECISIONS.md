@@ -60,9 +60,9 @@ A project of Where They Stand (wheretheystand.uk), like the sister sites (owner,
 
 ## 9. Ombudsman data, for now
 
-The Ombudsman's landlord tables are used while its reuse terms are confirmed (owner, 3 November 2026). Still open:
-send the Ombudsman the drafted email asking for its reuse terms and attribution, the number of homes per landlord,
-and its empty Table 6, and record the answer here (docs/BETA.md).
+The Ombudsman's landlord tables are used while its reuse terms are confirmed (owner, 3 November 2026). The owner sent
+the email asking for its reuse terms and attribution, the number of homes per landlord, and its empty Table 6 on 7
+December 2026 (`outreach/2026-11/ombudsman.txt`). Still open: record the answer here (docs/BETA.md).
 
 ## 10. Ombudsman figures
 
@@ -810,3 +810,110 @@ Nothing here adds a `style` attribute or a `<style>` element, so the strict poli
 `tests/test_site.py` (the search page: postcodes and addresses not sent, the postcode line, Clear, search.js and the
 server agreeing; the figures table's words), `tests/test_privacy.py` (refused by the server, deleted at start and
 each night, the notices' words), `tests/test_api.py` (the two new addresses).
+
+## 37. Groups, safety checks, the data page's reuse line and legal letters (the overnight audit of 7 December 2026)
+
+On the night of 6 December 2026 the owner had the live sites audited again, and the charity's plan of 7 December
+(`plans/2026-12-07-overnight-audit-plan.md` in wheretheystand-charity, Batch 1, items 10 and 11) kept the findings
+that held up. The owner's answers there: keep `ombudsman.csv` (9), but the data page's reuse line no longer covers it
+(the owner, 7 Dec 2026, question 3); legal letters go to the founder until trustees are appointed, with no personal
+name and no postal address (the owner, 7 Dec 2026, question 4). Everything else here is the implementer's, following
+the plan:
+
+- **The data page.** Its first line under "Using this data" names the five files it covers, and says the Ombudsman's
+  figures in `ombudsman.csv` are different; the Ombudsman's line says its terms are still being confirmed, so the
+  first line doesn't cover that file yet (`[downloads] attribution`).
+- **Legal letters.** "If you're named" says: "Until trustees are appointed, letters claiming legal liability, such as
+  defamation, go to the founder at admin@wheretheystand.uk; once they are appointed, to the trustees." The log of
+  decisions is reviewed by the trustees "once trustees are appointed" (`config/pages.toml`, as the charity's
+  impartiality policy now says).
+- **Safety checks.** When not every check is done, every check that applies is listed with its published share,
+  100.0% too, as 5 always said: the page listed only those under 100%, so Birmingham's water checks (10,506 of
+  10,506 homes) were missing.
+- **Area pages and the count of homes.** Under each area's table: a landlord's own page gives the number of homes it
+  counted for its tenant survey, which can differ a little from the regulator's stock figures used here (Birmingham
+  City Council: 56,961 against 57,243).
+- **Groups with companies that have pages of their own.** A company with a page of its own keeps its own homes by area
+  (the `owners` table), and is left out of its group's tenant survey when it publishes its own; the group's page
+  didn't say so, and said its homes by area "added up the figures for each company in the group". Now
+  (`profile.group_for`): the group's page lists "Companies in this group with their own pages"; says, after the
+  number of homes and under the bands, "This leaves out [company], which publishes its own tenant survey"; says its
+  homes by area leave those companies out; says where the Ombudsman published figures for one of them separately; and
+  shows, under "Earlier Ombudsman figures", their earlier rows by the name in each report, linked to their pages
+  (Bromford Flagship LiveWest: Bromford Housing Association 86, Flagship Housing Group 35, LiveWest Homes 59 for
+  2024/25). Each company's page says "Part of [group]." with a link, and, where its group's page has the Ombudsman's
+  figures for the latest year and it has none, "The Housing Ombudsman did not publish figures under [its] own name for
+  2025/26. It published figures for its group, [group].", in place of the line that it publishes figures only for
+  landlords with 5 or more findings, which suggested the company had fewer. Groups affected today: Bromford Flagship
+  LiveWest, Places for People Group, Hyde Housing Association, Lifestone Homes and Abri Group. `landlords check`
+  already flags the Bromford Flagship LiveWest group's homes.
+- **Earlier names** also come from the regulator's judgements where it records a name change ("Bromford Flagship
+  Limited became Bromford Flagship LiveWest Limited 2 February 2026"), when the new name is the landlord's own
+  (`profile.earlier_names`); before, only names marked "former" in `data_static/aliases.csv` were listed. Two
+  landlords gain one today, Bromford Flagship LiveWest and Connexus Homes (Connexus Housing Limited); the seven other
+  changes the judgements record were already listed.
+- **Corrections.** The eight pages whose words about a named landlord were wrong (the four groups' homes by area and
+  survey, the four companies' Ombudsman line) each have a row dated 7 December 2026 in `data_static/corrections.csv`.
+
+The audit's other points on these pages were dropped by the plan: there were no consumer grades for Bromford,
+Flagship and LiveWest before their merger to show (consumer grading began in April 2024), and the dash in area tables
+has one meaning in each column, which the legend explains. Tests: `tests/test_site.py`.
+
+## 38. The regulator's other grades, survey sizes, sorting areas, short meanings, rights, compare and the data page (the overnight audit of 7 December 2026)
+
+Batch 4 of the charity's plan of 7 December 2026 (`plans/2026-12-07-overnight-audit-plan.md` in
+wheretheystand-charity). The owner's answers there: show the governance and viability grades beside the consumer
+grade (the owner, 7 Dec 2026, question 21); show the published number of responses and margin of error only, none
+of our own (question 22); sort area pages by name and by homes only, as 2 allows (question 23). How they were carried
+out, and the rest, are the implementer's, following the plan:
+
+- **The regulator's grades.** The card's heading is "The regulator's grade for how it treats tenants". Under the
+  consumer grade, for housing associations and for-profit landlords, "The regulator also grades how well it is run
+  and its money:" with governance (G1 to G4) and viability (V1 to V4), each with its date, the landlord's own or, as
+  for the consumer grade, its nearest registered parent's ("given to its group, …"), from the current judgements
+  (`profile.grade_for`, `others`). A council's card says "Councils get only this grade from the regulator. It doesn't
+  grade how councils are run or their money." Both are in `regulatory-judgements.csv` already.
+- **Survey size.** Under the bands: "2,401 tenants answered Clarion Housing Group's 2025/26 survey. Clarion Housing
+  Group gives its margin of error as 2 percentage points: the real figures could be that much higher or lower."
+  ("… which asked every tenant" for a census), for the homes its bands are worked out on, from the regulator's TSM
+  file as published (`profile.survey_size`; a margin of error is written to two decimal places at most). A new
+  download, `tenant-surveys.csv`, has every survey's tenants, responses, margin of error, census or sample and main
+  method, with each row's source and licence (Open Government Licence), and is hidden with a landlord like the others.
+- **Sorting an area's tables.** "Sort by: Most homes here first (as built) / Name, A to Z" above an area's tables,
+  re-sorting both, with `aria-sort` on the column (`sort.js`). Under 28.3: it is in the page with the `hidden`
+  attribute and only the script shows it, so without JavaScript the table is as before; it is the area page's only
+  script, from the site, so the content security policy is unchanged. Never by grade or satisfaction (2).
+- **Short meanings.** `<details>` on a landlord's page, each opened from its question, where the page uses the word:
+  the housing register (under the line about offers), the Housing Ombudsman and a severe failing (severe
+  maladministration) in the Ombudsman's part, and the Decent Homes Standard and first- and second-stage complaints
+  under the figures table (`[define]`). The words are the implementer's, from the publishers' definitions, and wait
+  for the adviser's sign-off with the rest of the wording (docs/BETA.md).
+- **Rights.** Under the line about turning down an offer, "Your rights if you're offered a home" links to
+  `/rights/#offers`; every heading on the rights page has an id (`id` in `config/rights.toml`: offers, hazards,
+  complaints, standards, information). The plan dropped the audit's "21-day review" warning on every landlord: the
+  review applies only to offers made to homeless applicants, which the rights page explains.
+- **Compare.** Enter in the box adds the best match; `?l=a&l=b` and `?l=a,b` both load (up to three, without
+  repeats); the table has a caption for screen readers.
+- **The data page.** "What each column holds": a table for each file of its columns, what each holds and its unit
+  (`[downloads.columns]`; a test checks every column of every file has its words). Whole numbers are written as whole
+  numbers ("210", not "210.0"), and other numbers without the noise of binary fractions ("53209.93", not
+  "53209.93000000001"); no figure changes. `landlords.csv` has a `gss` column with a council's area code.
+
+Touch: the rights link is 44px tall on a touch screen, the meanings' lines 46px everywhere. Checked in Playwright at
+1440 × 900, 390 × 844 and with touch emulated, and with axe (no serious problems on 18 pages). Tests:
+`tests/test_site.py`, `tests/test_hiding.py`, `tests/test_data.py`.
+
+## 39. Family kit 2.11.0 and wts-core 0.4.1 (7 December 2026)
+
+Batch 3 of the charity's plan of 7 December 2026: the family kit 2.11.0, synced here (`src/landlords/family`,
+`config/privacy`) and named in CI's `kit` job. It makes the footer's links 44px tall on a touch screen at last, and
+adds the family's print rules. This site needs no print rules of its own beyond the kit's (the plan); it marks what the
+kit's rules need marking: the filters and an area's choice of order, and compare's box, `wts-noprint`; a link whose
+words are its address, `wts-print-bare`. Every page that already loads a script loads the kit's `print.js` too, which
+opens closed `<details>` for printing where CSS can't; a landlord's page still loads none, and its "Show N more
+areas" prints open by the kit's CSS in the browsers that support it (checked: a printed PDF of Clarion Housing
+Group's page and of Birmingham's area page).
+
+The shared package is wts-core 0.4.1 (the pinned wheel in `pyproject.toml`, `uv.lock`, and every shared workflow and
+action in CI at `@v0.4.1`). Its change, to the briefing checks' sentence splitting, touches nothing this site uses:
+the site has no briefings (6). The implementer's, following the plan.

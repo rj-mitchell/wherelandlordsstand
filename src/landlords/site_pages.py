@@ -136,7 +136,7 @@ def type_filter(profiles: list[dict], w: dict) -> str:
         return ""
     radios = "".join(f'<label class="wts-choice"><input type="radio" name="type" value="{esc(k)}"'
                      f'{" checked" if not k else ""}> {esc(label)}</label>' for k, label in choices)
-    return (f'<form class="filter" hidden data-status="type-status" data-shown="{esc(s["filter_shown"])}" data-none="">'
+    return (f'<form class="filter wts-noprint" hidden data-status="type-status" data-shown="{esc(s["filter_shown"])}" data-none="">'
             f'<fieldset><legend class="wts-label">{esc(s["filter_legend"])}</legend>'
             f'<div class="filter-choices">{radios}</div></fieldset></form>'
             '<p id="type-status" class="wts-hint filter-status" role="status" aria-live="polite"></p>')
@@ -266,7 +266,8 @@ def area_html(a: dict, w: dict, sources: dict) -> str:
         b = p["bands"].get("headline", {}) if p["bands"] else {}
         band = band_name(b.get("band")) or "–"
         dash = dash or "–" in (g, band)
-        return (f'<tr role="row"><td role="cell"><a href="../../landlords/{esc(p["slug"])}/">{esc(p["name"])}</a>'
+        return (f'<tr role="row" data-name="{esc(p["name"])}" data-homes="{homes:.0f}"><td role="cell">'
+                f'<a href="../../landlords/{esc(p["slug"])}/">{esc(p["name"])}</a>'
                 f'{" *" if basis == "council total" else ""}</td>'
                 f'<td role="cell" class="n" data-label="{esc(t["homes"])}">{homes:,.0f}</td>'
                 f'<td role="cell" data-label="{esc(t["grade"])}">{esc(g)}</td>'
@@ -280,8 +281,13 @@ def area_html(a: dict, w: dict, sources: dict) -> str:
     if not many:
         many, few = few, []
     rows = [row(*x) for x in many]
+    # Sorting by homes or by name, shown only by sort.js (docs/DECISIONS.md, 38): never by grade or satisfaction (2)
+    radios = "".join(f'<label class="wts-choice"><input type="radio" name="sort" value="{k}"{" checked" if k == "homes" else ""}>'
+                     f' {esc(t[f"sort_{k}"])}</label>' for k in ("homes", "name"))
+    sort = (f'<form class="sort wts-noprint" hidden><fieldset><legend class="wts-label">{esc(t["sort"])}</legend>'
+            f'<div class="filter-choices">{radios}</div></fieldset></form>')
     # On a phone each row is drawn as a block, each figure under its heading (stack_table)
-    body = (f"<h1 id=\"area\">{esc(a['name'])}</h1><p>{fill(t['intro'], count=len(a['landlords']))}</p>"
+    body = (f"<h1 id=\"area\">{esc(a['name'])}</h1><p>{fill(t['intro'], count=len(a['landlords']))}</p>{sort}"
             f'<div class="scroll" tabindex="0" role="region" aria-labelledby="area">'
             + stack_table(heads, rows, numeric=(1,)) + "</div>")
     if few:
@@ -289,7 +295,7 @@ def area_html(a: dict, w: dict, sources: dict) -> str:
         body += (f'<details class="few"><summary id="few">{summary}</summary>'
                  f'<div class="scroll" tabindex="0" role="region" aria-labelledby="few">'
                  + stack_table(heads, [row(*x) for x in few], numeric=(1,)) + "</div></details>")
-    body += (f'<p class="hint">{esc(t["notes"])}</p>'
+    body += (f'<p class="hint">{esc(t["notes"])} {esc(t["stock_note"])}</p>'
              + (f'<p class="hint">{esc(t["dash"])}</p>' if dash else "")
              + (f'<p class="hint">* {esc(t["council_note"])}</p>' if any(x[2] == "council total" for x in a["landlords"]) else "")
              + f'<p class="wts-note">{esc(w["card"]["refusal"])}</p>' + src.ref(*a["sources"])
@@ -300,6 +306,7 @@ def area_html(a: dict, w: dict, sources: dict) -> str:
             + src.html(w))
     council = any(p.get("type") == "council" for p, _, _ in a["landlords"])
     return page(area_title(a["name"], council, w), body, w, depth=2, here="areas/", path=f"areas/{a['slug']}/",
+                scripts=("sort.js",),
                 description=area_description(a["name"], [(p["name"], f"{h:,.0f}") for p, h, _ in a["landlords"]], w),
                 data=[breadcrumbs((w["site"]["name"], ""), (t["heading"], "areas/"), (a["name"], f"areas/{a['slug']}/"))])
 
@@ -309,7 +316,7 @@ def areas_index_html(areas: dict[str, dict], w: dict) -> str:
     t = w["area"]
     letters = by_letter(list(areas.values()), lambda a: a["name"])
     # the filter by name, hidden until filter.js shows it (docs/DECISIONS.md, 28)
-    search = (f'<form class="filter" hidden data-status="area-status" data-shown="{esc(t["filter_shown"])}" '
+    search = (f'<form class="filter wts-noprint" hidden data-status="area-status" data-shown="{esc(t["filter_shown"])}" '
               f'data-none="{esc(t["filter_none"])}"><label class="wts-label" for="area-q">{esc(t["filter_label"])}</label>'
               f'<p class="wts-hint" id="area-q-hint">{esc(t["filter_hint"])}</p><input class="wts-field" id="area-q" '
               'type="search" autocomplete="off" aria-describedby="area-q-hint"></form>'
@@ -352,11 +359,12 @@ def compare_html(w: dict) -> str:
     t = w["compare"]
     text = {**{k: t[k] for k in ("measure", "type", "homes", "grade", "overall", "peer", "ombudsman", "safety", "remove", "empty",
                                   "not_graded", "no_report", "at_fault", "findings", "all_done", "not_all_done",
-                                  "caveat", "none")},
+                                  "caveat", "none", "caption")},
             "bands": rules()["scoring"]["bands"]}
     body = (f"<h1 id=\"compare-heading\">{esc(t['heading'])}</h1><p>{esc(t['intro'])}</p>"
-            f'<div id="compare" data-root="../"><label class="wts-label" for="add">{esc(t["add"])}</label>'
-            f'<input class="wts-field" id="add" type="search" autocomplete="off"><ul id="suggest" class="results"></ul>'
+            f'<div id="compare" data-root="../"><label class="wts-label wts-noprint" for="add">{esc(t["add"])}</label>'
+            f'<input class="wts-field wts-noprint" id="add" type="search" autocomplete="off">'
+            f'<ul id="suggest" class="results wts-noprint"></ul>'
             f'<ul id="picks" class="results" aria-live="polite"></ul><div id="table"></div></div>'
             f'<script type="application/json" id="compare-text">{json.dumps(text)}</script>'
             f'<noscript><p>{esc(t["noscript"])}</p></noscript><p class="wts-note">{esc(w["card"]["refusal"])}</p>')
@@ -367,7 +375,17 @@ def compare_html(w: dict) -> str:
 # Data downloads
 
 
+def whole(v):
+    """A whole number written as one ("210", not "210.0"), in the downloads, and any other number without the noise of
+    the binary fractions it was read into ("53209.93", not "53209.93000000001"; docs/DECISIONS.md, 38)."""
+    if not isinstance(v, float) or v != v:
+        return v
+    v = float(f"{v:.12g}")
+    return int(v) if v.is_integer() else v
+
+
 def _csv(rows: list[dict], fields: list[str]) -> str:
+    rows = [{k: whole(v) for k, v in r.items()} for r in rows]
     buf = io.StringIO()
     wr = csv.DictWriter(buf, fieldnames=fields, lineterminator="\n", extrasaction="ignore")
     wr.writeheader()
@@ -389,7 +407,8 @@ def downloads(settings: Settings, profiles: list[dict], out: Path, w: dict) -> l
 
     files = []
     rows = [{"landlord_id": p["id"], "name": p["name"], "legal_name": p["legal_name"], "type": p["type"],
-             "status": p["status"], "page": f"landlords/{p['slug']}/", "consumer_grade": p["grade"].get("grade") or "",
+             # a council's area code (GSS), as Where Councils Stand and the ONS use it; empty for other landlords
+             "gss": p.get("gss", "") if p["type"] == "council" else "", "status": p["status"], "page": f"landlords/{p['slug']}/", "consumer_grade": p["grade"].get("grade") or "",
              "grade_date": p["grade"].get("date") or "", "grade_of": p["grade"].get("by") or "",
              **attr(p["grade"].get("source", ""))} for p in profiles]
     files.append(("landlords.csv", _csv(rows, list(rows[0])), len(rows)))
@@ -408,6 +427,13 @@ def downloads(settings: Settings, profiles: list[dict], out: Path, w: dict) -> l
              "status": t["status"], "numerator": t["numerator"], "denominator": t["denominator"],
              **attr(t["source_file"])} for t in read_table(settings, "tsm") if t["landlord_id"] in ids]
     files.append(("tenant-satisfaction-measures.csv", _csv(rows, list(rows[0])), len(rows)))
+
+    # each survey's size as the landlord published it: the tenants it covers, how many answered and its margin of error
+    rows = [{"landlord_id": t["landlord_id"], "period": t["period"], "stock_type": t["stock_type"],
+             "tenants": t["population"], "responses": t["sample"], "margin_of_error": t["margin_of_error"],
+             "census_or_sample": t["census_or_sample"], "main_method": t["predominant_method"],
+             **attr(t["source_file"])} for t in read_table(settings, "tsm_survey") if t["landlord_id"] in ids]
+    files.append(("tenant-surveys.csv", _csv(rows, list(rows[0])), len(rows)))
 
     owners = {o["landlord_id"]: o["profile_id"] for o in read_table(settings, "owners")}
     rows = [{"landlord_id": o["landlord_id"], "profile_id": owners.get(o["landlord_id"], ""),
@@ -442,7 +468,7 @@ def downloads(settings: Settings, profiles: list[dict], out: Path, w: dict) -> l
 # whole (20 November 2026).
 OGL = "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
 CC_BY = "https://creativecommons.org/licenses/by/4.0/"
-LICENCES = {"landlords.csv": OGL, "bands.csv": CC_BY, "tenant-satisfaction-measures.csv": OGL,
+LICENCES = {"landlords.csv": OGL, "bands.csv": CC_BY, "tenant-satisfaction-measures.csv": OGL, "tenant-surveys.csv": OGL,
             "regulatory-judgements.csv": OGL, "homes-by-area.csv": CC_BY}
 
 
@@ -459,13 +485,32 @@ def dataset(files: list[tuple[str, str, int]], w: dict) -> dict:
                               **({"license": LICENCES[n]} if n in LICENCES else {})} for n, _, _ in files]}
 
 
+def columns_html(files: list[tuple[str, str, int]], w: dict) -> str:
+    """Each file's columns, what each holds and its unit, from [downloads.columns] (docs/DECISIONS.md, 38). Every
+    column of every file has its words (tests/test_site.py)."""
+    t = w["downloads"]
+    out = [f'<h2 id="columns">{esc(t["columns_heading"])}</h2><p>{esc(t["columns_intro"])}</p>']
+    for name, text, _ in files:
+        cols = text.split("\n", 1)[0].split(",")
+        words = t["columns"]
+        rows = "".join(f'<tr><th scope="row"><code>{esc(c)}</code></th><td>{esc(words.get(f"{name}:{c}", words.get(c, ["", ""]))[0])}</td>'
+                       f'<td>{esc(words.get(f"{name}:{c}", words.get(c, ["", ""]))[1])}</td></tr>' for c in cols)
+        fid = "columns-" + name.removesuffix(".csv")
+        out.append(f'<h3 id="{fid}">{esc(name)}</h3><div class="scroll" tabindex="0" role="region" aria-labelledby="{fid}">'
+                   f'<table><caption class="wts-visually-hidden">{fill(t["columns_caption"], file=name)}</caption>'
+                   f'<thead><tr><th scope="col">{esc(t["column"])}</th><th scope="col">{esc(t["meaning"])}</th>'
+                   f'<th scope="col">{esc(t["unit"])}</th></tr></thead><tbody>{rows}</tbody></table></div>')
+    return "".join(out)
+
+
 def downloads_html(files: list[tuple[str, str, int]], w: dict) -> str:
     t = w["downloads"]
     items = "".join(f'<li><a href="{esc(n)}" data-wts-conversion="download">{esc(n)}</a> <span class="hint">({c:,} rows, '
                     f'{file_size(len(text.encode()))})</span>: {esc(t["files"].get(n, ""))}</li>'
                     for n, text, c in files)
     body = (f"<h1>{esc(t['heading'])}</h1><p>{esc(t['intro'])}</p><ul class=\"list\">{items}</ul>"
-            f"<h2>{esc(t['attribution_heading'])}</h2>" + "".join(f"<p>{esc(x)}</p>" for x in t["attribution"]))
+            f"<h2>{esc(t['attribution_heading'])}</h2>" + "".join(f"<p>{esc(x)}</p>" for x in t["attribution"])
+            + columns_html(files, w))
     return page(f"{t['heading']} | {w['site']['name']}", body, w, depth=1, path="data/", description=t["intro"],
                 data=[dataset(files, w)])
 
@@ -702,7 +747,8 @@ def rights_html(w: dict) -> str:
     parts = [f"<h1>{esc(r['heading'])}</h1>"] + [f"<p>{esc(x)}</p>" for x in r["intro"]]
     parts.append(f'<p class="wts-note">{esc(w["card"]["refusal"])}</p>')
     for sec in r["section"]:
-        parts.append(f"<h2>{esc(sec['heading'])}</h2>")
+        # each heading has an id, so other pages can link to it (a landlord's page links to rights/#offers)
+        parts.append(f"<h2 id=\"{esc(sec['id'])}\">{esc(sec['heading'])}</h2>")
         for para in sec["text"]:
             parts.append(f"<p>{esc(para)}</p>")
         if sec.get("list"):

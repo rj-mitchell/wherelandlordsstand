@@ -99,7 +99,10 @@ text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.1
 
 /* A landlord's card: the kit's panel (wts-panel, a spine down its edge), its parts side by side on a wide screen */
 .card{columns:2;column-gap:3rem;margin:1.5rem 0 2rem}
-.card>h2,.card>.warn,.card>.homes{column-span:all}
+.card>h2,.card>.warn,.card>.homes,.card>.define,.card>.rights{column-span:all}
+.card>details.define{margin-block:.25rem}.card>.rights{margin-block:.25rem 1rem}
+.card>.rights a{display:inline-flex;align-items:center;min-block-size:var(--wts-target-min)}
+@media (pointer:coarse){.card>.rights a{min-block-size:var(--wts-target)}}
 .card>section:not(.homes){break-inside:avoid;padding-block-start:1.25rem}
 .card>section>h3:first-child,.card>.homes>:first-child{margin-block-start:0}
 /* no two margins meet here, so the spaces are the same whether or not they would collapse */
@@ -127,8 +130,10 @@ td.n,th.n{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
 ol.sources{font-size:.95rem;padding-inline-start:1.3rem}ol.sources li{margin:.45rem 0;overflow-wrap:anywhere}
 /* lists and tables that open from a line under the main one: the rest of a landlord's areas, an area's landlords
    with only a few homes there */
-details.more,details.few{margin-block:.5rem 1rem}
-:is(details.more,details.few)>summary{cursor:pointer;color:var(--link);text-decoration:underline;
+details.more,details.few,details.define{margin-block:.5rem 1rem}
+/* a word's short meaning, opened from its question (docs/DECISIONS.md, 38) */
+details.define>p{margin-block:.25rem .5rem;max-inline-size:65ch}
+:is(details.more,details.few,details.define)>summary{cursor:pointer;color:var(--link);text-decoration:underline;
 text-underline-offset:.15em;min-block-size:var(--wts-target-min);display:list-item;padding-block:.6rem}
 /* an area's two tables of landlords keep the same columns, one under the other */
 @media (width > 30rem){
@@ -168,7 +173,9 @@ a{transition:color var(--wts-duration) var(--wts-ease-out),text-decoration-color
 
 /* The filters above the two long lists (filter.js): shown only when the script runs */
 .filter{max-inline-size:var(--wts-reading);margin-block:1rem .25rem}
-.filter fieldset{margin:0}
+.filter fieldset,.sort fieldset{margin:0}
+/* an area's choice of order (sort.js): shown only when the script runs */
+.sort{margin-block:1rem .5rem}
 .filter-choices{display:flex;flex-wrap:wrap;gap:0 1.5rem}
 .filter-status{margin-block:.25rem 1rem}
 .filter-status:empty{margin:0}

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import csv
 import json
+import re
 from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import date
@@ -77,6 +78,20 @@ def grade_for(data: Data, lid: str) -> dict:
                    "publication": g["publication_type"], "source": g["source_file"],
                    "by": who, "by_name": landlord_name(data.reg.get(who, {}).get("display_name") or g["name_published"])}
             break
+    # The regulator's grades for governance (how well it is run) and viability (its finances), its own or its nearest
+    # registered parent's, as the consumer grade above. Councils get neither (docs/DECISIONS.md, 38).
+    out["others"] = []
+    for standard in ("governance", "viability"):
+        for who in chain:
+            rows = [g for g in data.index["grades"][who] if g["table"] == "current" and g["standard"] == standard
+                    and g["grade"]]
+            if rows:
+                g = max(rows, key=lambda x: x["grade_date"] or date.min)
+                out["others"].append({"standard": standard, "grade": g["grade"], "date": g["grade_date"],
+                                      "source": g["source_file"], "by": who,
+                                      "by_name": landlord_name(data.reg.get(who, {}).get("display_name")
+                                                               or g["name_published"])})
+                break
     own = data.index["grades"][lid]
     under = [g for g in own if g["table"] == "under-review"]
     if under:
@@ -181,6 +196,22 @@ def ombudsman_for(data: Data, lid: str) -> dict:
     return out
 
 
+def survey_size(data: Data, lid: str) -> dict | None:
+    """The number of tenants who answered the landlord's latest survey and the margin of error it gives, as it
+    published them, for the homes its bands are worked out on (docs/DECISIONS.md, 38). None of our own."""
+    if not data.tsm_periods:
+        return None
+    latest = data.tsm_periods[-1]
+    peer = next((p for p in data.index["peer_groups"][lid] if p["period"] == latest), None)
+    stock = peer["stock_type"] if peer else "LCRA"
+    row = next((s for s in data.index["tsm_survey"][lid] if s["period"] == latest and s["stock_type"] == stock
+                and s["sample"]), None)
+    if not row:
+        return None
+    return {"period": latest, "responses": row["sample"], "margin_of_error": row["margin_of_error"],
+            "census": (row["census_or_sample"] or "").lower() == "census", "source": row["source_file"]}
+
+
 def survey_note(data: Data, lid: str) -> dict | None:
     if not data.tsm_periods:
         return None
@@ -234,6 +265,61 @@ def reporting_for(data: Data, lid: str) -> dict | None:
             if other else None}
 
 
+# "Bromford Flagship Limited became Bromford Flagship LiveWest Limited 2 February 2026.": a name change the regulator
+# records in its judgements, in the row of the company that changed its name (not "became a subsidiary of").
+_BECAME = re.compile(r"([A-Z][^.;]*?) became (?!a subsidiary)([A-Z][^.;]*?)(?=\s*[-–,]|\s+on\b|\s+in\b|\s+\d|\.|$)")
+
+
+def earlier_names(data: Data, lid: str) -> list[str]:
+    """The landlord's earlier names: those marked "former" in aliases.csv, and those the regulator's judgements record
+    it changing from, where the name it changed to is the landlord's own (docs/DECISIONS.md, 37)."""
+    reg = data.reg[lid]
+    own = {normalise(reg["legal_name"]), normalise(reg["display_name"] or "")}
+    names = [a["alias"] for a in data.aliases.get(lid, []) if a["kind"] == "former"]
+    for g in data.index["grades"][lid]:
+        for m in _BECAME.finditer(g.get("name_change") or ""):
+            if normalise(m.group(2)) in own and normalise(m.group(1)) not in own:
+                names.append(m.group(1).strip())
+    out: dict[str, str] = {}
+    for n in names:
+        out.setdefault(normalise(n), tidy_name(n))
+    return sorted(out.values())
+
+
+def _page(data: Data, lid: str) -> dict | None:
+    """A landlord's name and page, where it has a page here."""
+    r = data.reg.get(lid or "", {})
+    if r.get("profiled") != "yes":
+        return None
+    return {"id": lid, "name": landlord_name(r.get("display_name") or r.get("legal_name")), "slug": r.get("slug")}
+
+
+def group_for(data: Data, lid: str) -> dict:
+    """Where a landlord is in a group with another company that has a page of its own (docs/DECISIONS.md, 37): its
+    group's page (``parent``), or the companies in its group with pages of their own (``subsidiaries``), and which of
+    those each of its figures leaves out. A company with a page of its own is never counted in its group's homes by
+    area (the ``owners`` table gives its homes to its own page), and is left out of the group's tenant survey when it
+    published one itself."""
+    out: dict = {"parent": _page(data, data.parents.get(lid, "")), "subsidiaries": [], "survey_without": [],
+                 "areas_without": [], "ombudsman_without": [], "parent_ombudsman": None}
+    subs = sorted((x for x in (_page(data, c) for c, par in data.parents.items() if par == lid) if x),
+                  key=lambda x: x["name"])
+    out["subsidiaries"] = subs
+    latest = data.tsm_periods[-1] if data.tsm_periods else None
+    for s in subs:
+        if latest and any(r["period"] == latest for r in data.index["tsm_survey"][s["id"]]):
+            out["survey_without"].append(s)
+        if any(a["gss"].startswith("E") and a["rented_homes"] for a in data.index["landlord_area"][s["id"]]):
+            out["areas_without"].append(s)
+        if ombudsman_for(data, s["id"])["reports"]:
+            out["ombudsman_without"].append(s)
+    if out["parent"]:
+        reports = ombudsman_for(data, out["parent"]["id"])["reports"]
+        if reports:
+            out["parent_ombudsman"] = {**out["parent"], "period": reports[0]["period"]}
+    return out
+
+
 def registered_as(name: str, legal_name: str) -> str:
     """The landlord's registered name, tidied, where the name its page shows is not that name less "Limited" and the
     like ("London Borough of Camden Council" for Camden Council); otherwise ""."""
@@ -256,14 +342,22 @@ def build_profile(data: Data, lid: str) -> dict:
         # not a name with a `valid_to`, such as a body that no longer manages the council's homes: search still finds it
         "also_known_as": sorted({tidy_name(a["alias"]) for a in al if a["kind"] in ALSO_KNOWN and not a.get("valid_to")}
                                 - {name}),
-        "formerly": sorted({tidy_name(a["alias"]) for a in al if a["kind"] == "former"})[:6],
+        "formerly": earlier_names(data, lid)[:6],
         "homes": homes_for(data, lid), "grade": grade_for(data, lid), "bands": bands_for(data, lid),
-        "survey_note": survey_note(data, lid), "safety": safety_for(data, lid),
+        "survey_note": survey_note(data, lid), "survey_size": survey_size(data, lid), "safety": safety_for(data, lid),
+        "gss": reg.get("gss") or "",
         "ombudsman": ombudsman_for(data, lid), "areas": areas_for(data, lid),
         "regulator_notes": regulator_notes(data, lid),
         "council_link": council_url(data.settings, reg["gss"]) if reg["type"] == "council" else "",
         "reporting": reporting_for(data, lid),
+        "group": group_for(data, lid),
     }
+    # The Ombudsman's earlier figures for the companies in its group with pages of their own, by the name in each
+    # report, so the group's page shows what was published before they joined it (docs/DECISIONS.md, 37)
+    for s in p["group"]["subsidiaries"]:
+        for r in ombudsman_for(data, s["id"])["earlier"]:
+            p["ombudsman"]["earlier"].append({**r, "_page": s["slug"]})
+    p["ombudsman"]["earlier"].sort(key=lambda r: (r["period"], r["name"]))
     used = set()
 
     def collect(x) -> None:

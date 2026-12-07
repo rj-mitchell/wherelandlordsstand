@@ -140,7 +140,8 @@ def test_area_tables_stack_on_a_phone_and_stay_tables():
     assert f'<th scope="col" role="columnheader" class="n">{t["homes"]}</th>' in html
     for label, value in ((t["homes"], "12,345"), (t["grade"], "G1")):
         assert f'data-label="{label}">{value}</td>' in html
-    assert '<tr role="row"><td role="cell"><a href="../../landlords/abri-group/">Abri Group</a></td>' in html
+    assert ('<tr role="row" data-name="Abri Group" data-homes="12345"><td role="cell">'
+            '<a href="../../landlords/abri-group/">Abri Group</a></td>') in html
 
 
 def test_search_tells_screen_readers_the_number_found_not_the_whole_list():
@@ -648,7 +649,7 @@ def test_the_about_small_print_use_it_and_privacy_pages_say_what_the_owner_decid
                   "Social Housing, the Housing Ombudsman Service or any landlord.",
                   "Where They Stand is applying to register as a charity in England and Wales",
                   "Rob Mitchell runs Where Landlords Stand for now, as a Where They Stand project.",
-                  '<a href="https://wheretheystand.uk/about#rob-mitchell">', '<a href="https://wheretheystand.uk/">',
+                  '<a href="https://wheretheystand.uk/about#rob-mitchell">', '<a href="https://wheretheystand.uk/" class="wts-print-bare">',
                   '<a href="https://github.com/rj-mitchell/wherelandlordsstand">read the source code</a>',
                   '<a href="../named/">If you’re named on this site</a>', '<a href="../corrections/#report">'):
         assert words in main, words
@@ -802,7 +803,7 @@ def test_the_long_lists_have_filters_that_only_their_script_shows():
     w = load_toml("wording.toml")
     areas = {n: {"name": n, "slug": n.lower(), "landlords": []} for n in ("Adur", "Bristol", "York")}
     html = areas_index_html(areas, w)
-    form = re.search(r'<form class="filter" hidden [^>]*>.*?</form>', html)[0]
+    form = re.search(r'<form class="filter wts-noprint" hidden [^>]*>.*?</form>', html)[0]
     assert '<label class="wts-label" for="area-q">Find a council area in this list</label>' in form
     assert '<input class="wts-field" id="area-q" type="search" autocomplete="off" aria-describedby="area-q-hint">' in form
     assert 'data-status="area-status" data-shown="Showing {count} of {total} council areas."' in form
@@ -814,14 +815,14 @@ def test_the_long_lists_have_filters_that_only_their_script_shows():
               {"name": "Clarion", "slug": "clarion", "type": "housing association"},
               {"name": "Sage Homes RP", "slug": "sage", "type": "for-profit"}]
     home = index_html(people, w)
-    form = re.search(r'<form class="filter" hidden [^>]*>.*?</form>', home)[0]
+    form = re.search(r'<form class="filter wts-noprint" hidden [^>]*>.*?</form>', home)[0]
     assert re.findall(r'<input type="radio" name="type" value="([^"]*)"', form) == [
         "", "council", "housing association", "for-profit"]
     assert '<legend class="wts-label">Show</legend>' in form and 'value="" checked> All landlords</label>' in form
     assert '<li data-type="council"><a href="landlords/adur-homes/">Adur Homes</a></li>' in home
     assert '<p id="type-status" class="wts-hint filter-status" role="status" aria-live="polite"></p>' in home
     assert [re.sub(r"\.[0-9a-f]{10}\.", ".", x).removeprefix("assets/") for x in re.findall(r'<script src="([^"]+)"', home)
-            ] == ["search.js", "filter.js"]
+            ] == ["search.js", "filter.js", "print.js"]
     # no choice for a type the list doesn't have, and no filter at all for a list of one type
     assert 'value="for-profit"' not in index_html(people[:2], w)
     assert '<form class="filter"' not in index_html(people[:1], w)
@@ -1028,3 +1029,140 @@ def test_the_figures_table_says_which_way_the_decent_homes_figure_and_the_counts
         "Satisfied the home is safe")
     volumes = {m[:4] for m, spec in rules()["measures"].items() if spec["better"] == "volume"}
     assert volumes == set(w["bands"]["volume"])                      # every count has its words
+
+
+def test_a_group_and_its_companies_with_pages_say_which_companies_each_figure_leaves_out():
+    """A group whose companies have pages of their own lists them, says which its survey and homes by area leave out,
+    and shows their earlier Ombudsman figures by the name in each report, linked; each company's page says it is part
+    of the group, and where the group has the Ombudsman's figures for the year and it has none, says so rather than
+    suggesting it had too few findings (docs/DECISIONS.md, 37; the overnight audit, A-09)."""
+    from landlords.config import load_toml
+    from landlords.site import profile_html
+
+    w = load_toml("wording.toml")
+    flagship = {"id": "4651", "name": "Flagship Housing", "slug": "flagship-housing"}
+    livewest = {"id": "4873", "name": "LiveWest Homes", "slug": "livewest-homes"}
+    group = {"parent": None, "subsidiaries": [flagship, livewest], "survey_without": [livewest],
+             "areas_without": [flagship, livewest], "ombudsman_without": [], "parent_ombudsman": None}
+    earlier = [{"period": "2024-25", "name": "Bromford Housing Association Limited", "_source": "",
+                "findings_in_jurisdiction": 86, "maladministration_rate": 0.58},
+               {"period": "2024-25", "name": "Flagship Housing Group Limited", "_source": "", "_page": "flagship-housing",
+                "findings_in_jurisdiction": 35, "maladministration_rate": 0.51}]
+    area = {"gss": "E06000025", "area_name": "South Gloucestershire", "rented_homes": 8561, "basis": "", "source_files": ""}
+    html = profile_html(_page_profile(name="Bromford Flagship LiveWest", group=group, areas=[area],
+                                      homes={"homes": 71149, "period": "2025/26", "source": ""},
+                                      ombudsman={"period": "2025-26", "reports": [], "earlier": earlier}), w)
+    assert "This leaves out LiveWest Homes, which publishes its own tenant survey." in html
+    assert ("We added up the figures for each company in the group, except Flagship Housing and LiveWest Homes, "
+            "which have a page of their own.") in html
+    assert '<h2 id="companies">Companies in this group with their own pages</h2>' in html
+    assert '<a href="../livewest-homes/">LiveWest Homes</a>' in html
+    assert '<td><a href="../flagship-housing/">Flagship Housing Group Limited</a></td>' in html
+    assert "<td>Bromford Housing Association Limited</td>" in html
+
+    part = {"parent": {"id": "L4449", "name": "Bromford Flagship LiveWest", "slug": "bromford-flagship-livewest"},
+            "subsidiaries": [], "survey_without": [], "areas_without": [], "ombudsman_without": [],
+            "parent_ombudsman": {"id": "L4449", "name": "Bromford Flagship LiveWest", "slug": "bromford-flagship-livewest",
+                                 "period": "2025-26"}}
+    sub = profile_html(_page_profile(name="Flagship Housing", group=part,
+                                     ombudsman={"period": "2025-26", "reports": []}), w)
+    assert 'Part of <a href="../bromford-flagship-livewest/">Bromford Flagship LiveWest</a>.' in sub
+    assert ("The Housing Ombudsman did not publish figures under Flagship Housing’s own name for 2025/26. It published "
+            'figures for its group, <a href="../bromford-flagship-livewest/">Bromford Flagship LiveWest</a>.') in sub
+    assert "5 or more findings" not in sub
+
+
+def test_the_safety_checks_list_every_check_that_applies_when_not_all_are_done():
+    """Decision 5: "otherwise each check with the published share", a check at 100% too (Birmingham's water checks,
+    10,506 of 10,506; the overnight audit)."""
+    from landlords.config import load_toml
+    from landlords.site import profile_html
+
+    w = load_toml("wording.toml")
+    checks = [{"key": "BS01", "label": "gas safety checks", "value": 99.9, "status": ""},
+              {"key": "BS04", "label": "water safety (legionella) checks", "value": 100.0, "status": ""},
+              {"key": "BS05", "label": "lift safety checks", "value": None, "status": "undefined"}]
+    html = profile_html(_page_profile(safety={"year": "2026", "all_done": False, "checks": checks, "source": ""}), w)
+    assert "Gas safety checks: done for 99.9% of homes that needed them" in html
+    assert "Water safety (legionella) checks: done for 100.0% of homes that needed them" in html
+    assert "Lift safety" not in html                                     # doesn't apply
+
+
+def test_earlier_names_include_a_name_change_the_regulator_records():
+    from landlords.profile import _BECAME
+
+    text = ("Bromford Flagship Limited became Bromford Flagship LiveWest Limited 2 February 2026. LiveWest Homes became "
+            "a subsidiary 29 January 2026.")
+    assert [m.groups() for m in _BECAME.finditer(text)] == [("Bromford Flagship Limited",
+                                                             "Bromford Flagship LiveWest Limited")]
+
+
+def test_a_landlords_page_shows_the_regulators_other_grades_the_survey_size_and_short_meanings():
+    """Governance and viability beside the consumer grade, with their dates, for housing associations and for-profits;
+    councils' pages say they get the consumer grade only; under the bands, how many tenants answered and the
+    landlord's own margin of error, as published; short meanings in <details>; a link to the rights on offers
+    (docs/DECISIONS.md, 38; the overnight audit's answers 21 and 22)."""
+    from datetime import date
+
+    from landlords.config import load_toml
+    from landlords.site import profile_html
+
+    w = load_toml("wording.toml")
+    others = [{"standard": "governance", "grade": "G1", "date": date(2025, 10, 29), "source": "", "by": "L1", "by_name": ""},
+              {"standard": "viability", "grade": "V2", "date": date(2026, 11, 25), "source": "", "by": "G9",
+               "by_name": "Example Group"}]
+    p = _page_profile(survey_size={"period": "2025/26", "responses": 2401.0, "margin_of_error": 2.0, "census": False,
+                                   "source": ""},
+                      ombudsman={"period": "2025-26", "reports": [{"period": "2025-26", "name": "Example", "_source": "",
+                                                                   "findings_in_jurisdiction": 316,
+                                                                   "maladministration_rate": 0.59,
+                                                                   "severe_maladministration": 2}]})
+    p["grade"] |= {"others": others}
+    p["bands"]["pillars"] = []
+    html = profile_html(p, w)
+    assert '<h3 id="grade">The regulator’s grade for how it treats tenants</h3>' in html
+    assert "How well it is run (governance): G1 on 29 October 2025." in html
+    assert "Whether it has enough money to keep going (viability): V2, given to its group, Example Group, on 25 November 2026." in html
+    assert ("2,401 tenants answered Example Housing’s 2025/26 survey. Example Housing gives its margin of error as 2 "
+            "percentage points") in html
+    for key in ("register", "ombudsman", "severe"):
+        assert f"<summary>{w['define'][key][0]}</summary>" in html, key
+    assert '<a href="../../rights/#offers">Your rights if you’re offered a home</a>' in html
+    council = profile_html(_page_profile(type="council"), w)
+    assert w["grade"]["council_only"] in council and "governance" not in council
+
+
+def test_the_data_page_says_what_every_column_of_every_file_holds_and_writes_whole_numbers_as_whole():
+    from landlords.config import load_toml
+    from landlords.site_pages import columns_html, whole
+
+    w = load_toml("wording.toml")
+    files = [("homes-by-area.csv", "landlord_id,gss,rented_homes\n4846,E08000038,210\n", 1),
+             ("tenant-surveys.csv", "landlord_id,tenants,responses,margin_of_error\n", 0)]
+    html = columns_html(files, w)
+    assert '<h3 id="columns-homes-by-area">homes-by-area.csv</h3>' in html
+    assert "The council area’s code (GSS)" in html                                   # the file's own meaning of gss
+    assert "<caption" in html and "<td></td>" not in html
+    assert (whole(210.0), whole(53209.93000000001), whole(0.5), whole("x")) == (210, 53209.93, 0.5, "x")
+
+
+def test_an_areas_page_can_be_sorted_by_homes_or_by_name_and_never_by_grade():
+    from landlords.config import load_toml
+    from landlords.site_pages import area_html
+
+    w = load_toml("wording.toml")
+    p = {"slug": "abri-group", "name": "Abri Group", "grade": {}, "bands": {}}
+    html = area_html({"name": "Leeds", "slug": "leeds", "landlords": [(p, 100, "")], "sources": set()}, w, {})
+    assert '<form class="sort wts-noprint" hidden>' in html and 'value="homes" checked' in html and 'value="name"' in html
+    assert '<tr role="row" data-name="Abri Group" data-homes="100">' in html
+    assert 'value="grade"' not in html
+
+
+def test_a_link_whose_words_are_its_address_prints_without_it_again():
+    """The family kit prints an outside link's address after its words, except where they are the same (kit 2.11.0)."""
+    from landlords.site import rich
+
+    assert rich("[wheretheystand.uk](https://wheretheystand.uk/) has more") == (
+        '<a href="https://wheretheystand.uk/" class="wts-print-bare">wheretheystand.uk</a> has more')
+    assert rich("[how the sites are paid for](https://wheretheystand.uk/donate)") == (
+        '<a href="https://wheretheystand.uk/donate">how the sites are paid for</a>')

@@ -15,14 +15,16 @@ The three checks that were to come before beta are kept here as a to-do list. Ea
 - A housing-data reviewer has reviewed the method: [METHOD.md](METHOD.md), with its questions for the reviewer.
 - The site has been tested with people who bid for social homes: [USER-TESTING.md](USER-TESTING.md).
 - An adviser has signed off the wording (`config/wording.toml`) and the rights page (`config/rights.toml`),
-  including the plain-English meanings of the regulator's grades.
+  including the plain-English meanings of the regulator's grades (governance and viability too), and the short
+  meanings added on 7 December 2026 (`[define]`: the housing register, the Housing Ombudsman, a severe failing, the
+  Decent Homes Standard, first- and second-stage complaints; docs/DECISIONS.md, 38).
 
 Record each result as a decision in [DECISIONS.md](DECISIONS.md).
 
 ## Other open items
 
-- The Ombudsman's reuse terms: send the drafted email and record the answer (docs/DECISIONS.md, 9; docs/DATA.md,
-  "Open questions").
+- The Ombudsman's reuse terms: the owner sent the email on 7 December 2026; record the answer (docs/DECISIONS.md, 9;
+  docs/DATA.md, "Open questions").
 - Display names: check the 363 names made by rule in `data_static/landlords.csv`, and decide which name to lead with
   where adverts use another (docs/DATA.md, "Open questions").
 - The Information Commission's (the ICO's) pages on freedom of information complaints, quoted on the rights page: check them by

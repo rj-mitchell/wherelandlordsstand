@@ -3,6 +3,7 @@
 
 import dataclasses
 import os
+import re
 import shutil
 import stat
 import subprocess
@@ -61,7 +62,9 @@ def test_no_tracked_file_holds_a_gmail_address():
     import tomllib
 
     assert tomllib.loads((repo / "config" / "settings.toml").read_text())["publish"]["notify_to"] == ""
-    assert "\n[the charity's email address]\n" in (repo / "outreach" / "2026-11" / "ombudsman.txt").read_text()
+    # the letter as the owner sent it (7 December 2026) gives no address but the Ombudsman's own
+    letter = (repo / "outreach" / "2026-11" / "ombudsman.txt").read_text()
+    assert {m.split("@")[1] for m in re.findall(r"[\w.+-]+@[\w.-]+", letter)} == {"housing-ombudsman.org.uk"}
     assert "[the charity's email address]" in (repo / "outreach" / "README.md").read_text()
 
 

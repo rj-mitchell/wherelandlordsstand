@@ -49,7 +49,8 @@ INDEX = r"(?:index\.html)?"
 LANDLORD = re.compile(r"^landlords/([a-z0-9][a-z0-9-]*)/$")
 # the CSV files of the downloads, and the columns that say whose a row is
 DOWNLOADS = {"landlords.csv": ("landlord_id",), "bands.csv": ("landlord_id",),
-             "tenant-satisfaction-measures.csv": ("landlord_id",), "regulatory-judgements.csv": ("landlord_id",),
+             "tenant-satisfaction-measures.csv": ("landlord_id",), "tenant-surveys.csv": ("landlord_id",),
+             "regulatory-judgements.csv": ("landlord_id",),
              "homes-by-area.csv": ("landlord_id",), "ombudsman.csv": ("landlord_id", "profile_id")}
 
 
@@ -117,7 +118,7 @@ def _area_head(area: str, no_council: bool, w: dict) -> str:
         return area
     name = unescape(name[1])
     rows = [(unescape(n), h) for n, h in re.findall(
-        r'<tr role="row"><td role="cell"><a href="[^"]*">([^<]*)</a>(?: \*)?</td><td role="cell" class="n"[^>]*>([^<]*)</td>',
+        r'<tr role="row"[^>]*><td role="cell"><a href="[^"]*">([^<]*)</a>(?: \*)?</td><td role="cell" class="n"[^>]*>([^<]*)</td>',
         area)]
     words = esc(area_description(name, rows, w))
     area = re.sub(r'(<meta (?:name="description"|property="og:description") content=")[^"]*(">)',
@@ -139,7 +140,7 @@ def _few_again(area: str, w: dict) -> str:
     few = re.search(r'<details class="few"><summary id="few">.*?</summary>(.*?)</details>', area, re.S)
     if not few:
         return area
-    left = len(re.findall(r'<tr role="row"><td role="cell">', few[1]))
+    left = len(re.findall(r'<tr role="row"[^>]*><td role="cell">', few[1]))
     if not left:
         return area.replace(few[0], "", 1)
     t = w["area"]
@@ -190,14 +191,14 @@ def _leave_out(pages: _Pages, slug: str, note: str, w: dict) -> None:
         index = index.replace(fill(w["search"]["count"], count=listed), fill(w["search"]["count"], count=listed - 1), 1)
         pages.now["index.html"] = index
 
-    row = re.compile(rf'<tr role="row"><td role="cell"><a href="\.\./\.\./landlords/{re.escape(slug)}/{INDEX}">'
+    row = re.compile(rf'<tr role="row"[^>]*><td role="cell"><a href="\.\./\.\./landlords/{re.escape(slug)}/{INDEX}">'
                      r".*?</tr>", re.S)
     fewer: list[str] = []
     for address in pages.areas():                                       # each council area's table, and its count
         area = pages.read(address)
         if area is None or not row.search(area):
             continue
-        listed = len(re.findall(r'<tr role="row"><td role="cell"><a href="\.\./\.\./landlords/', area))
+        listed = len(re.findall(r'<tr role="row"[^>]*><td role="cell"><a href="\.\./\.\./landlords/', area))
         council = "</a> *</td>" in row.search(area)[0]
         area = row.sub("", area, count=1)
         area = area.replace(fill(w["area"]["intro"], count=listed), fill(w["area"]["intro"], count=listed - 1))

@@ -206,7 +206,8 @@ def write_assets(out: Path, measure: bool = False) -> dict[str, str]:
     files = {"kit.css": kit_css.encode()}
     files |= {name: (FAMILY / name).read_bytes() for name in FAMILY_FILES if name not in ("kit.css", "site.webmanifest")}
     files |= {"styles.css": CSS_FILE.read_bytes()}
-    files |= {name: (STATIC / name).read_bytes() for name in ("search.js", "compare.js", "filter.js")}
+    files |= {name: (STATIC / name).read_bytes() for name in ("search.js", "compare.js", "filter.js", "sort.js")}
+    files["print.js"] = (FAMILY / "print.js").read_bytes()
     if measure:
         files["measure.js"] = (FAMILY / "measure.js").read_bytes()
     for name, content in files.items():
@@ -279,7 +280,9 @@ def rich(text: str, up: str = "") -> str:
         href = html.unescape(m[2])
         if not re.match(r"https://|mailto:", href):
             href = up + href
-        return f'<a href="{esc(href)}">{m[1]}</a>'
+        # a link whose words are its address prints without the address after them (the family kit's print rules)
+        bare = re.sub(r"^https?://|/$", "", href) == re.sub(r"^https?://|/$", "", html.unescape(m[1]))
+        return f'<a href="{esc(href)}"{' class="wts-print-bare"' if bare else ""}>{m[1]}</a>'
 
     return re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", link, esc(text))
 
@@ -351,6 +354,9 @@ def page(title: str, body: str, w: dict, depth: int, description: str = "", scri
     live = launched()
     nav = "".join(f'<a href="{to(up, href)}"{' aria-current="page"' if href == here else ""}>{esc(label)}</a>'
                   for href, label in NAV)
+    # A page that loads a script of its own loads the kit's print.js too, which opens every closed <details> for
+    # printing where the browser can't in CSS (the kit's "Printing", kit 2.11.0). A page with no script gets none.
+    scripts = (*scripts, "print.js") if scripts else ()
     js = "".join(f'<script src="{up}{asset(src)}" defer></script>' for src in scripts)
     if measuring():
         # the kit's consent banner and Google tag loader: nothing loads from Google unless the reader accepts
@@ -504,6 +510,30 @@ def profile_description(p: dict, w: dict) -> str:
     return out if om in out else first_fit(merged, grade, satisfaction, om_short)
 
 
+def names_and(names: list[str]) -> str:
+    """Names as a sentence lists them: "A", "A and B", "A, B and C"."""
+    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+
+
+def group_sentence(template: str, companies: list[dict], **values) -> str:
+    """One of [group]'s sentences about companies in a group, with "it" or "they" as their number needs, escaped."""
+    one = len(companies) == 1
+    return fill(template, names=names_and([c["name"] for c in companies]), its="its" if one else "their",
+                their="its" if one else "their", have="has" if one else "have",
+                publishes="publishes" if one else "publish", page="page" if one else "pages", **values)
+
+
+def define(key: str, w: dict) -> str:
+    """A word's short meaning, opened from its question ([define] in config/wording.toml; docs/DECISIONS.md, 38)."""
+    question, answer = w["define"][key]
+    return f'<details class="define"><summary>{esc(question)}</summary><p>{esc(answer)}</p></details>'
+
+
+def moe(v: float) -> str:
+    """A margin of error as the page writes it: to two decimal places at most, without trailing noughts."""
+    return f"{v:,.2f}".rstrip("0").rstrip(".")
+
+
 def regulator_note(note: str, w: dict) -> str:
     """The regulator's note on a landlord's results, quoted as it wrote it, so its own slips read as its own, then
     what each short name in it means ([bands] regulator_terms in config/wording.toml)."""
@@ -544,7 +574,12 @@ def profile_html(p: dict, w: dict, area_slugs: dict[str, str] | None = None,
         sub.append(w["profile"]["registered_as"].format(legal_name=p["registered_as"]))
     if p["also_known_as"]:
         sub.append("also known as " + ", ".join(p["also_known_as"]))
-    out.append(f'<p class="sub">{esc("; ".join(sub))}. <a href="../../compare/?l={esc(p["slug"])}">'
+    grp = p.get("group") or {}
+    part_of = ""
+    if grp.get("parent"):
+        link = f'<a href="../{esc(grp["parent"]["slug"])}/">{esc(grp["parent"]["name"])}</a>'
+        part_of = fill(w["group"]["part_of"], group="@@GROUP@@").replace("@@GROUP@@", link) + " "
+    out.append(f'<p class="sub">{esc("; ".join(sub))}. {part_of}<a href="../../compare/?l={esc(p["slug"])}">'
                f'{esc(w["card"]["compare_top"])}</a></p>')
     if p["status"] == "merged" and p["successor"]:
         link = f'../{esc(p["successor"]["slug"])}/' if p["successor"].get("slug") else ""
@@ -555,10 +590,13 @@ def profile_html(p: dict, w: dict, area_slugs: dict[str, str] | None = None,
 
     # The card
     card = [f'<section class="card wts-panel" aria-labelledby="card"><h2 id="card">{esc(w["card"]["heading"])}</h2>']
-    card.append(f'<p class="warn">{esc(w["card"]["refusal"])}</p>')
+    card.append(f'<p class="warn">{esc(w["card"]["refusal"])}</p>{define("register", w)}'
+                f'<p class="rights"><a href="../../rights/#offers">{esc(w["card"]["rights_link"])}</a></p>')
     if p["homes"]:
         card.append(f'<section class="homes"><p>{fill(w["card"]["homes"], homes=f"{p["homes"]["homes"]:,.0f}")} '
-                    f'{fill(w["card"]["homes_note"], period=p["homes"]["period"])}</p>'
+                    f'{fill(w["card"]["homes_note"], period=p["homes"]["period"])}'
+                    + (" " + group_sentence(w["group"]["survey_without"], grp["survey_without"])
+                       if grp.get("survey_without") else "") + "</p>"
                     f'{src.ref(p["homes"]["source"])}</section>')
 
     g = p["grade"]
@@ -571,11 +609,21 @@ def profile_html(p: dict, w: dict, area_slugs: dict[str, str] | None = None,
         gs.append(f'<p>{esc(w["grade"].get(g["grade"], ""))} {esc(w["grade"]["scale"])}</p>')
     else:
         gs.append(f'<p>{fill(w["grade"]["not_graded"], name=name)}</p>')
+    if p["type"] == "council":
+        gs.append(f'<p>{esc(w["grade"]["council_only"])}</p>')
+    elif g.get("others"):
+        lis = []
+        for o in g["others"]:
+            by = "" if o["by"] == p["id"] else fill(w["grade"]["by_group"], group=o["by_name"])
+            lis.append(f'<li>{fill(w["grade"][o["standard"]], grade=o["grade"], by="@@BY@@", date=nice_date(o["date"])).replace("@@BY@@", by)}</li>')
+        gs.append(f'<p>{esc(w["grade"]["others"])}</p><ul class="list">{"".join(lis)}</ul>'
+                  f'<p>{esc(w["grade"]["others_scale"])}</p>')
     if g.get("under_review"):
         gs.append(f'<p>{fill(w["grade"]["under_review"], name=name, date=nice_date(g["under_review"]["date"]))}</p>')
     if g.get("enforcement"):
         gs.append(f'<p>{fill(w["grade"]["enforcement"], name=name, date=nice_date(g["enforcement"]["date"]))}</p>')
-    shas = [g.get("source", "")] + [g[k]["source"] for k in ("under_review", "enforcement") if g.get(k)]
+    shas = ([g.get("source", "")] + [g[k]["source"] for k in ("under_review", "enforcement") if g.get(k)]
+            + ([o["source"] for o in g.get("others") or []] if p["type"] != "council" else []))
     card.append("<section>" + "".join(gs) + src.ref(*shas) + slot("grade") + "</section>")
 
     b = p["bands"]
@@ -596,6 +644,15 @@ def profile_html(p: dict, w: dict, area_slugs: dict[str, str] | None = None,
             else:
                 bs.append(f'<p class="band">{meter(None)}<span>{fill(w["bands"]["not_scored"], label=item["label"])}</span></p>')
         bs.append(f'<p class="src">{esc(w["bands"]["explain"])}</p>')
+        size = p.get("survey_size")
+        if size and size["period"] == b["period"]:
+            said = fill(w["bands"]["survey_census" if size["census"] else "survey_size"], name=name,
+                        responses=f'{size["responses"]:,.0f}', period=size["period"])
+            if size.get("margin_of_error") is not None:
+                said += " " + fill(w["bands"]["margin"], name=name, moe=moe(size["margin_of_error"]))
+            bs.append(f'<p class="note">{said}</p>')
+        if grp.get("survey_without"):
+            bs.append(f'<p class="note">{group_sentence(w["group"]["survey_without"], grp["survey_without"])}</p>')
     else:
         bs.append(f'<p>{fill(w["bands"]["no_results"], name=name, period=b.get("period", ""))}</p>')
         why = p.get("reporting")
@@ -635,8 +692,19 @@ def profile_html(p: dict, w: dict, area_slugs: dict[str, str] | None = None,
                 os_.append(" " + esc(t["small"]))
             os_.append("</p>")
         os_.append(f'<p class="src">{esc(t["change"])}</p>')
+        if any(r.get("severe_maladministration") for r in om["reports"]):
+            os_.append(define("severe", w))
+    elif om["period"] and (grp.get("parent_ombudsman") or {}).get("period") == om["period"]:
+        # its group's page has the Ombudsman's figures for the year: say so, not that it had too few findings
+        g_ = grp["parent_ombudsman"]
+        link = f'<a href="../{esc(g_["slug"])}/">{esc(g_["name"])}</a>'
+        os_.append("<p>" + fill(w["group"]["no_report"], name=name, period=year(om["period"]),
+                                group="@@GROUP@@").replace("@@GROUP@@", link) + "</p>")
     elif om["period"]:
         os_.append(f'<p>{fill(w["ombudsman"]["no_report"], name=name, period=year(om["period"]))}</p>')
+    if grp.get("ombudsman_without"):
+        os_.append(f'<p class="note">{group_sentence(w["group"]["ombudsman_without"], grp["ombudsman_without"])}</p>')
+    os_.append(define("ombudsman", w))
     card.append("<section>" + "".join(os_) + src.ref(*[r["_source"] for r in om["reports"]]) + slot("ombudsman")
                 + "</section>")
 
@@ -652,7 +720,7 @@ def profile_html(p: dict, w: dict, area_slugs: dict[str, str] | None = None,
                     continue
                 if c["value"] is None:
                     items.append(f'<li>{fill(w["safety"]["not_published"], label=c["label"].capitalize())}</li>')
-                elif c["value"] < 100:
+                else:
                     items.append(f'<li>{fill(w["safety"]["gap_item"], label=c["label"].capitalize(), value=pct(c["value"]))}</li>')
             ss.append(f'<p>{fill(w["safety"]["gaps"], year=sf["year"])}</p><ul class="list">{"".join(items)}</ul>')
         card.append("<section>" + "".join(ss) + src.ref(sf["source"]) + slot("safety") + "</section>")
@@ -678,10 +746,15 @@ def profile_html(p: dict, w: dict, area_slugs: dict[str, str] | None = None,
         out.append(f'<h2 id="figures">The figures, {esc(b["period"])}</h2><div class="scroll" tabindex="0" role="region" '
                    f'aria-labelledby="figures"><table><thead><tr><th scope="col">Measure</th>'
                    f'<th scope="col" class="n">Figure</th><th scope="col">Among similar landlords</th></tr></thead>'
-                   f'<tbody>{"".join(rows)}</tbody></table></div>{src.ref(b.get("source", ""))}')
+                   f'<tbody>{"".join(rows)}</tbody></table></div>{src.ref(b.get("source", ""))}'
+                   + define("decent_homes", w) + define("complaints", w))
 
     if om["earlier"]:
-        rows = "".join(f'<tr><td>{esc(year(r["period"]))}</td><td>{esc(r["name"])}</td><td class="n">{r.get("findings_in_jurisdiction", 0):,.0f}</td>'
+        def named(r: dict) -> str:
+            # a report on a company in the group with a page of its own links to that page
+            return f'<a href="../{esc(r["_page"])}/">{esc(r["name"])}</a>' if r.get("_page") else esc(r["name"])
+
+        rows = "".join(f'<tr><td>{esc(year(r["period"]))}</td><td>{named(r)}</td><td class="n">{r.get("findings_in_jurisdiction", 0):,.0f}</td>'
                        f'<td class="n">{100 * r.get("maladministration_rate", 0):.0f}%</td></tr>' for r in om["earlier"])
         out.append(f'<h2 id="earlier">Earlier Ombudsman figures</h2><p>{esc(w["ombudsman"]["change"])}</p>'
                    f'<div class="scroll" tabindex="0" role="region" aria-labelledby="earlier"><table><thead><tr>'
@@ -705,8 +778,15 @@ def profile_html(p: dict, w: dict, area_slugs: dict[str, str] | None = None,
             others = "".join(f'<li>{_area_link(a, area_slugs)}: {a["rented_homes"]:,.0f}</li>' for a in rest)
             more = (f'<details class="more"><summary>{fill(w["areas"]["more"], count=len(rest))}</summary>'
                     f'<ul class="list cols">{others}</ul></details>')
-        out.append(f'<h2>{esc(w["areas"]["heading"])}</h2><p>{esc(w["areas"]["intro"])}</p><ul class="list cols">{items}</ul>'
+        intro = (group_sentence(w["areas"]["intro_without"], grp["areas_without"]) if grp.get("areas_without")
+                 else esc(w["areas"]["intro"]))
+        out.append(f'<h2>{esc(w["areas"]["heading"])}</h2><p>{intro}</p><ul class="list cols">{items}</ul>'
                    f'{more}{src.ref(*{s for a in p["areas"] for s in a["source_files"].split(",")})}')
+    if grp.get("subsidiaries"):
+        t = w["group"]
+        items = "".join(f'<li><a href="../{esc(x["slug"])}/">{esc(x["name"])}</a></li>' for x in grp["subsidiaries"])
+        out.append(f'<section aria-labelledby="companies"><h2 id="companies">{esc(t["heading"])}</h2>'
+                   f'<p>{fill(t["intro"], name=name)}</p><ul class="list cols">{items}</ul></section>')
     if similar and bands_shown(p):
         t = w["similar"]
         items = "".join(f'<li><a href="../{esc(x["slug"])}/">{esc(x["name"])}</a></li>' for x in similar)

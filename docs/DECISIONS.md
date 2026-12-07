@@ -902,3 +902,18 @@ out, and the rest, are the implementer's, following the plan:
 Touch: the rights link is 44px tall on a touch screen, the meanings' lines 46px everywhere. Checked in Playwright at
 1440 × 900, 390 × 844 and with touch emulated, and with axe (no serious problems on 18 pages). Tests:
 `tests/test_site.py`, `tests/test_hiding.py`, `tests/test_data.py`.
+
+## 39. Family kit 2.11.0 and wts-core 0.4.1 (7 December 2026)
+
+Batch 3 of the charity's plan of 7 December 2026: the family kit 2.11.0, synced here (`src/landlords/family`,
+`config/privacy`) and named in CI's `kit` job. It makes the footer's links 44px tall on a touch screen at last, and
+adds the family's print rules. This site needs no print rules of its own beyond the kit's (the plan); it marks what the
+kit's rules need marking: the filters and an area's choice of order, and compare's box, `wts-noprint`; a link whose
+words are its address, `wts-print-bare`. Every page that already loads a script loads the kit's `print.js` too, which
+opens closed `<details>` for printing where CSS can't; a landlord's page still loads none, and its "Show N more
+areas" prints open by the kit's CSS in the browsers that support it (checked: a printed PDF of Clarion Housing
+Group's page and of Birmingham's area page).
+
+The shared package is wts-core 0.4.1 (the pinned wheel in `pyproject.toml`, `uv.lock`, and every shared workflow and
+action in CI at `@v0.4.1`). Its change, to the briefing checks' sentence splitting, touches nothing this site uses:
+the site has no briefings (6). The implementer's, following the plan.

@@ -207,6 +207,7 @@ def write_assets(out: Path, measure: bool = False) -> dict[str, str]:
     files |= {name: (FAMILY / name).read_bytes() for name in FAMILY_FILES if name not in ("kit.css", "site.webmanifest")}
     files |= {"styles.css": CSS_FILE.read_bytes()}
     files |= {name: (STATIC / name).read_bytes() for name in ("search.js", "compare.js", "filter.js", "sort.js")}
+    files["print.js"] = (FAMILY / "print.js").read_bytes()
     if measure:
         files["measure.js"] = (FAMILY / "measure.js").read_bytes()
     for name, content in files.items():
@@ -279,7 +280,9 @@ def rich(text: str, up: str = "") -> str:
         href = html.unescape(m[2])
         if not re.match(r"https://|mailto:", href):
             href = up + href
-        return f'<a href="{esc(href)}">{m[1]}</a>'
+        # a link whose words are its address prints without the address after them (the family kit's print rules)
+        bare = re.sub(r"^https?://|/$", "", href) == re.sub(r"^https?://|/$", "", html.unescape(m[1]))
+        return f'<a href="{esc(href)}"{' class="wts-print-bare"' if bare else ""}>{m[1]}</a>'
 
     return re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", link, esc(text))
 
@@ -351,6 +354,9 @@ def page(title: str, body: str, w: dict, depth: int, description: str = "", scri
     live = launched()
     nav = "".join(f'<a href="{to(up, href)}"{' aria-current="page"' if href == here else ""}>{esc(label)}</a>'
                   for href, label in NAV)
+    # A page that loads a script of its own loads the kit's print.js too, which opens every closed <details> for
+    # printing where the browser can't in CSS (the kit's "Printing", kit 2.11.0). A page with no script gets none.
+    scripts = (*scripts, "print.js") if scripts else ()
     js = "".join(f'<script src="{up}{asset(src)}" defer></script>' for src in scripts)
     if measuring():
         # the kit's consent banner and Google tag loader: nothing loads from Google unless the reader accepts

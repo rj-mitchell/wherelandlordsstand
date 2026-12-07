@@ -239,17 +239,19 @@ def test_only_the_home_page_the_lists_of_areas_and_compare_load_scripts_and_each
         assert all((SITE / "assets").glob(f"{name}.*.js") for _, name in found), path
         return [name for _, name in found]
 
-    assert scripts(SITE / "index.html") == ["search", "filter"]
-    assert scripts(SITE / "areas" / "index.html") == ["filter"]
-    assert scripts(SITE / "compare" / "index.html") == ["search", "compare"]
+    # and the kit's print.js after them, on every page that loads a script (the kit's "Printing", kit 2.11.0)
+    assert scripts(SITE / "index.html") == ["search", "filter", "print"]
+    assert scripts(SITE / "areas" / "index.html") == ["filter", "print"]
+    assert scripts(SITE / "compare" / "index.html") == ["search", "compare", "print"]
     for path in (SITE / "areas").glob("*/index.html"):
-        assert scripts(path) == ["sort"], path
-        assert '<form class="sort" hidden>' in path.read_text()
+        assert scripts(path) == ["sort", "print"], path
+        assert '<form class="sort wts-noprint" hidden>' in path.read_text()
     for path in (SITE / "landlords").glob("*/index.html"):
         assert "<script" not in re.sub(r'<script type="application/ld\+json">.*?</script>', "", path.read_text()), path
     home = (SITE / "index.html").read_text()
     assert len(re.findall(r'<li data-type="(?:council|housing association|for-profit)"><a href="landlords/', home)) >= 360
-    assert '<form class="filter" hidden ' in home and '<form class="filter" hidden ' in (SITE / "areas" / "index.html").read_text()
+    hidden = '<form class="filter wts-noprint" hidden '
+    assert hidden in home and hidden in (SITE / "areas" / "index.html").read_text()
 
 
 @pytest.mark.skipif(not (SITE / "index.html").exists(), reason="pages not built (`landlords build`)")

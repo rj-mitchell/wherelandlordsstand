@@ -136,7 +136,7 @@ def type_filter(profiles: list[dict], w: dict) -> str:
         return ""
     radios = "".join(f'<label class="wts-choice"><input type="radio" name="type" value="{esc(k)}"'
                      f'{" checked" if not k else ""}> {esc(label)}</label>' for k, label in choices)
-    return (f'<form class="filter" hidden data-status="type-status" data-shown="{esc(s["filter_shown"])}" data-none="">'
+    return (f'<form class="filter wts-noprint" hidden data-status="type-status" data-shown="{esc(s["filter_shown"])}" data-none="">'
             f'<fieldset><legend class="wts-label">{esc(s["filter_legend"])}</legend>'
             f'<div class="filter-choices">{radios}</div></fieldset></form>'
             '<p id="type-status" class="wts-hint filter-status" role="status" aria-live="polite"></p>')
@@ -284,7 +284,7 @@ def area_html(a: dict, w: dict, sources: dict) -> str:
     # Sorting by homes or by name, shown only by sort.js (docs/DECISIONS.md, 38): never by grade or satisfaction (2)
     radios = "".join(f'<label class="wts-choice"><input type="radio" name="sort" value="{k}"{" checked" if k == "homes" else ""}>'
                      f' {esc(t[f"sort_{k}"])}</label>' for k in ("homes", "name"))
-    sort = (f'<form class="sort" hidden><fieldset><legend class="wts-label">{esc(t["sort"])}</legend>'
+    sort = (f'<form class="sort wts-noprint" hidden><fieldset><legend class="wts-label">{esc(t["sort"])}</legend>'
             f'<div class="filter-choices">{radios}</div></fieldset></form>')
     # On a phone each row is drawn as a block, each figure under its heading (stack_table)
     body = (f"<h1 id=\"area\">{esc(a['name'])}</h1><p>{fill(t['intro'], count=len(a['landlords']))}</p>{sort}"
@@ -316,7 +316,7 @@ def areas_index_html(areas: dict[str, dict], w: dict) -> str:
     t = w["area"]
     letters = by_letter(list(areas.values()), lambda a: a["name"])
     # the filter by name, hidden until filter.js shows it (docs/DECISIONS.md, 28)
-    search = (f'<form class="filter" hidden data-status="area-status" data-shown="{esc(t["filter_shown"])}" '
+    search = (f'<form class="filter wts-noprint" hidden data-status="area-status" data-shown="{esc(t["filter_shown"])}" '
               f'data-none="{esc(t["filter_none"])}"><label class="wts-label" for="area-q">{esc(t["filter_label"])}</label>'
               f'<p class="wts-hint" id="area-q-hint">{esc(t["filter_hint"])}</p><input class="wts-field" id="area-q" '
               'type="search" autocomplete="off" aria-describedby="area-q-hint"></form>'
@@ -362,8 +362,9 @@ def compare_html(w: dict) -> str:
                                   "caveat", "none", "caption")},
             "bands": rules()["scoring"]["bands"]}
     body = (f"<h1 id=\"compare-heading\">{esc(t['heading'])}</h1><p>{esc(t['intro'])}</p>"
-            f'<div id="compare" data-root="../"><label class="wts-label" for="add">{esc(t["add"])}</label>'
-            f'<input class="wts-field" id="add" type="search" autocomplete="off"><ul id="suggest" class="results"></ul>'
+            f'<div id="compare" data-root="../"><label class="wts-label wts-noprint" for="add">{esc(t["add"])}</label>'
+            f'<input class="wts-field wts-noprint" id="add" type="search" autocomplete="off">'
+            f'<ul id="suggest" class="results wts-noprint"></ul>'
             f'<ul id="picks" class="results" aria-live="polite"></ul><div id="table"></div></div>'
             f'<script type="application/json" id="compare-text">{json.dumps(text)}</script>'
             f'<noscript><p>{esc(t["noscript"])}</p></noscript><p class="wts-note">{esc(w["card"]["refusal"])}</p>')

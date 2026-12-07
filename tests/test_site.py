@@ -649,7 +649,7 @@ def test_the_about_small_print_use_it_and_privacy_pages_say_what_the_owner_decid
                   "Social Housing, the Housing Ombudsman Service or any landlord.",
                   "Where They Stand is applying to register as a charity in England and Wales",
                   "Rob Mitchell runs Where Landlords Stand for now, as a Where They Stand project.",
-                  '<a href="https://wheretheystand.uk/about#rob-mitchell">', '<a href="https://wheretheystand.uk/">',
+                  '<a href="https://wheretheystand.uk/about#rob-mitchell">', '<a href="https://wheretheystand.uk/" class="wts-print-bare">',
                   '<a href="https://github.com/rj-mitchell/wherelandlordsstand">read the source code</a>',
                   '<a href="../named/">If you’re named on this site</a>', '<a href="../corrections/#report">'):
         assert words in main, words
@@ -803,7 +803,7 @@ def test_the_long_lists_have_filters_that_only_their_script_shows():
     w = load_toml("wording.toml")
     areas = {n: {"name": n, "slug": n.lower(), "landlords": []} for n in ("Adur", "Bristol", "York")}
     html = areas_index_html(areas, w)
-    form = re.search(r'<form class="filter" hidden [^>]*>.*?</form>', html)[0]
+    form = re.search(r'<form class="filter wts-noprint" hidden [^>]*>.*?</form>', html)[0]
     assert '<label class="wts-label" for="area-q">Find a council area in this list</label>' in form
     assert '<input class="wts-field" id="area-q" type="search" autocomplete="off" aria-describedby="area-q-hint">' in form
     assert 'data-status="area-status" data-shown="Showing {count} of {total} council areas."' in form
@@ -815,14 +815,14 @@ def test_the_long_lists_have_filters_that_only_their_script_shows():
               {"name": "Clarion", "slug": "clarion", "type": "housing association"},
               {"name": "Sage Homes RP", "slug": "sage", "type": "for-profit"}]
     home = index_html(people, w)
-    form = re.search(r'<form class="filter" hidden [^>]*>.*?</form>', home)[0]
+    form = re.search(r'<form class="filter wts-noprint" hidden [^>]*>.*?</form>', home)[0]
     assert re.findall(r'<input type="radio" name="type" value="([^"]*)"', form) == [
         "", "council", "housing association", "for-profit"]
     assert '<legend class="wts-label">Show</legend>' in form and 'value="" checked> All landlords</label>' in form
     assert '<li data-type="council"><a href="landlords/adur-homes/">Adur Homes</a></li>' in home
     assert '<p id="type-status" class="wts-hint filter-status" role="status" aria-live="polite"></p>' in home
     assert [re.sub(r"\.[0-9a-f]{10}\.", ".", x).removeprefix("assets/") for x in re.findall(r'<script src="([^"]+)"', home)
-            ] == ["search.js", "filter.js"]
+            ] == ["search.js", "filter.js", "print.js"]
     # no choice for a type the list doesn't have, and no filter at all for a list of one type
     assert 'value="for-profit"' not in index_html(people[:2], w)
     assert '<form class="filter"' not in index_html(people[:1], w)
@@ -1153,6 +1153,16 @@ def test_an_areas_page_can_be_sorted_by_homes_or_by_name_and_never_by_grade():
     w = load_toml("wording.toml")
     p = {"slug": "abri-group", "name": "Abri Group", "grade": {}, "bands": {}}
     html = area_html({"name": "Leeds", "slug": "leeds", "landlords": [(p, 100, "")], "sources": set()}, w, {})
-    assert '<form class="sort" hidden>' in html and 'value="homes" checked' in html and 'value="name"' in html
+    assert '<form class="sort wts-noprint" hidden>' in html and 'value="homes" checked' in html and 'value="name"' in html
     assert '<tr role="row" data-name="Abri Group" data-homes="100">' in html
     assert 'value="grade"' not in html
+
+
+def test_a_link_whose_words_are_its_address_prints_without_it_again():
+    """The family kit prints an outside link's address after its words, except where they are the same (kit 2.11.0)."""
+    from landlords.site import rich
+
+    assert rich("[wheretheystand.uk](https://wheretheystand.uk/) has more") == (
+        '<a href="https://wheretheystand.uk/" class="wts-print-bare">wheretheystand.uk</a> has more')
+    assert rich("[how the sites are paid for](https://wheretheystand.uk/donate)") == (
+        '<a href="https://wheretheystand.uk/donate">how the sites are paid for</a>')

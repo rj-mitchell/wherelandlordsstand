@@ -36,8 +36,13 @@ page, and copies nothing from the folder into the pages (docs/DECISIONS.md, 35).
   (`https://wheretheystand.uk/#org`) as the site's publisher. Every page carries it where the site's address is
   known, as for the site's own structured data (`site.json_ld`): landlords' and areas' pages a BreadcrumbList, and
   the data page a Dataset with each CSV file and its licence, its publisher read from `publisher.json`. It is a
-  block of data that browsers never run and that loads nothing, so a landlord's or an area's page still loads no
-  script.
+  block of data that browsers never run and that loads nothing, so a landlord's page still loads no script.
+- `print.js` (kit 2.11.0) opens every closed `<details>` before printing, for browsers that can't in CSS. Every page
+  that loads a script of its own (the home page, the list of areas, an area's page and compare) loads it after its
+  own, fingerprinted under `assets/` like them; a landlord's page, which loads no script, relies on the kit's CSS
+  (`::details-content`), as the kit says. The kit's print rules leave off the search, the filters and an area's
+  choice of order (marked `wts-noprint`), and compare's box for adding a landlord; a link whose words are its
+  address is marked `wts-print-bare` (`site.rich`).
 - `family.css` draws the header, the same on every site in the family since kit 2.4.0 (docs/DECISIONS.md, 21): the
   band (`wts-masthead`), the mark, the name, the menu (`wts-nav`) and, since kit 2.8.0, the phase tag
   (`wts-phase-tag`) beside the name. Since kit 2.5.0

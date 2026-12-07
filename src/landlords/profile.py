@@ -78,6 +78,20 @@ def grade_for(data: Data, lid: str) -> dict:
                    "publication": g["publication_type"], "source": g["source_file"],
                    "by": who, "by_name": landlord_name(data.reg.get(who, {}).get("display_name") or g["name_published"])}
             break
+    # The regulator's grades for governance (how well it is run) and viability (its finances), its own or its nearest
+    # registered parent's, as the consumer grade above. Councils get neither (docs/DECISIONS.md, 38).
+    out["others"] = []
+    for standard in ("governance", "viability"):
+        for who in chain:
+            rows = [g for g in data.index["grades"][who] if g["table"] == "current" and g["standard"] == standard
+                    and g["grade"]]
+            if rows:
+                g = max(rows, key=lambda x: x["grade_date"] or date.min)
+                out["others"].append({"standard": standard, "grade": g["grade"], "date": g["grade_date"],
+                                      "source": g["source_file"], "by": who,
+                                      "by_name": landlord_name(data.reg.get(who, {}).get("display_name")
+                                                               or g["name_published"])})
+                break
     own = data.index["grades"][lid]
     under = [g for g in own if g["table"] == "under-review"]
     if under:
@@ -180,6 +194,22 @@ def ombudsman_for(data: Data, lid: str) -> dict:
         entry = {"period": period, "name": name, **m}
         (out["reports"] if period == latest else out["earlier"]).append(entry)
     return out
+
+
+def survey_size(data: Data, lid: str) -> dict | None:
+    """The number of tenants who answered the landlord's latest survey and the margin of error it gives, as it
+    published them, for the homes its bands are worked out on (docs/DECISIONS.md, 38). None of our own."""
+    if not data.tsm_periods:
+        return None
+    latest = data.tsm_periods[-1]
+    peer = next((p for p in data.index["peer_groups"][lid] if p["period"] == latest), None)
+    stock = peer["stock_type"] if peer else "LCRA"
+    row = next((s for s in data.index["tsm_survey"][lid] if s["period"] == latest and s["stock_type"] == stock
+                and s["sample"]), None)
+    if not row:
+        return None
+    return {"period": latest, "responses": row["sample"], "margin_of_error": row["margin_of_error"],
+            "census": (row["census_or_sample"] or "").lower() == "census", "source": row["source_file"]}
 
 
 def survey_note(data: Data, lid: str) -> dict | None:
@@ -314,7 +344,8 @@ def build_profile(data: Data, lid: str) -> dict:
                                 - {name}),
         "formerly": earlier_names(data, lid)[:6],
         "homes": homes_for(data, lid), "grade": grade_for(data, lid), "bands": bands_for(data, lid),
-        "survey_note": survey_note(data, lid), "safety": safety_for(data, lid),
+        "survey_note": survey_note(data, lid), "survey_size": survey_size(data, lid), "safety": safety_for(data, lid),
+        "gss": reg.get("gss") or "",
         "ombudsman": ombudsman_for(data, lid), "areas": areas_for(data, lid),
         "regulator_notes": regulator_notes(data, lid),
         "council_link": council_url(data.settings, reg["gss"]) if reg["type"] == "council" else "",

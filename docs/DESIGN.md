@@ -142,7 +142,10 @@ the kit's scale since 2.8.0 (h1 36px to 56px, h2 26px to 36px, h3 22px; the home
   filter is in the page with the `hidden` attribute and only the script shows it, so without the script the lists
   are exactly as before.
 - An area's table lists the landlords with 10 or more homes there; those with fewer are in a second table with the
-  same columns, which opens from a line under the first (a `<details>`, which needs no script). A landlord's page
+  same columns, which opens from a line under the first (a `<details>`, which needs no script). Above them, a choice
+  of order, "Most homes here first" (as built) or "Name, A to Z", re-sorts both tables (`sort.js`, the page's only
+  script; it is in the page with the `hidden` attribute and only the script shows it; never by grade or satisfaction,
+  docs/DECISIONS.md, 2 and 38). A landlord's page
   lists its 12 council areas with most homes, and the rest open from "Show N more areas" under them. Under its name,
   beside its type, is a link to compare it with another landlord.
 - A landlord's card, "Before you bid", is one panel, the kit's spine down its edge (`wts-panel`). Its parts (the grade, how it compares, complaints, safety

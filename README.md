@@ -46,8 +46,8 @@ GOV.UK and the Ombudsman ──fetch──▶ data/raw/ ──load──▶ data
    aliases in `data_static/aliases.csv`: a name is never matched by guesswork.
 4. `landlords build` places each landlord among similar ones (`config/scoring.toml`) and writes every page. Every
    sentence comes from `config/*.toml`, written for a reading age of about 9. Pages load nothing from other sites and
-   stay under 100 KB; landlords' and areas' pages load no script. Search, compare and the two list filters use small
-   scripts of the site's own (the content security policy allows scripts from the site only, and none written in a
+   stay under 100 KB; landlords' pages load no script. Search, compare, the two list filters and the choice of order
+   on an area's page use small scripts of the site's own (the content security policy allows scripts from the site only, and none written in a
    page), and the lists work without them ([docs/DESIGN.md](docs/DESIGN.md)).
 
 Every week the server looks for new files. New pages go live only after a person has looked at them and approved them

@@ -858,3 +858,47 @@ the plan:
 The audit's other points on these pages were dropped by the plan: there were no consumer grades for Bromford,
 Flagship and LiveWest before their merger to show (consumer grading began in April 2024), and the dash in area tables
 has one meaning in each column, which the legend explains. Tests: `tests/test_site.py`.
+
+## 38. The regulator's other grades, survey sizes, sorting areas, short meanings, rights, compare and the data page (the overnight audit of 7 December 2026)
+
+Batch 4 of the charity's plan of 7 December 2026 (`plans/2026-12-07-overnight-audit-plan.md` in
+wheretheystand-charity). The owner's answers there: show the governance and viability grades beside the consumer
+grade (the owner, 7 Dec 2026, question 21); show the published number of responses and margin of error only, none
+of our own (question 22); sort area pages by name and by homes only, as 2 allows (question 23). How they were carried
+out, and the rest, are the implementer's, following the plan:
+
+- **The regulator's grades.** The card's heading is "The regulator's grade for how it treats tenants". Under the
+  consumer grade, for housing associations and for-profit landlords, "The regulator also grades how well it is run
+  and its money:" with governance (G1 to G4) and viability (V1 to V4), each with its date, the landlord's own or, as
+  for the consumer grade, its nearest registered parent's ("given to its group, …"), from the current judgements
+  (`profile.grade_for`, `others`). A council's card says "Councils get only this grade from the regulator. It doesn't
+  grade how councils are run or their money." Both are in `regulatory-judgements.csv` already.
+- **Survey size.** Under the bands: "2,401 tenants answered Clarion Housing Group's 2025/26 survey. Clarion Housing
+  Group gives its margin of error as 2 percentage points: the real figures could be that much higher or lower."
+  ("… which asked every tenant" for a census), for the homes its bands are worked out on, from the regulator's TSM
+  file as published (`profile.survey_size`; a margin of error is written to two decimal places at most). A new
+  download, `tenant-surveys.csv`, has every survey's tenants, responses, margin of error, census or sample and main
+  method, with each row's source and licence (Open Government Licence), and is hidden with a landlord like the others.
+- **Sorting an area's tables.** "Sort by: Most homes here first (as built) / Name, A to Z" above an area's tables,
+  re-sorting both, with `aria-sort` on the column (`sort.js`). Under 28.3: it is in the page with the `hidden`
+  attribute and only the script shows it, so without JavaScript the table is as before; it is the area page's only
+  script, from the site, so the content security policy is unchanged. Never by grade or satisfaction (2).
+- **Short meanings.** `<details>` on a landlord's page, each opened from its question, where the page uses the word:
+  the housing register (under the line about offers), the Housing Ombudsman and a severe failing (severe
+  maladministration) in the Ombudsman's part, and the Decent Homes Standard and first- and second-stage complaints
+  under the figures table (`[define]`). The words are the implementer's, from the publishers' definitions, and wait
+  for the adviser's sign-off with the rest of the wording (docs/BETA.md).
+- **Rights.** Under the line about turning down an offer, "Your rights if you're offered a home" links to
+  `/rights/#offers`; every heading on the rights page has an id (`id` in `config/rights.toml`: offers, hazards,
+  complaints, standards, information). The plan dropped the audit's "21-day review" warning on every landlord: the
+  review applies only to offers made to homeless applicants, which the rights page explains.
+- **Compare.** Enter in the box adds the best match; `?l=a&l=b` and `?l=a,b` both load (up to three, without
+  repeats); the table has a caption for screen readers.
+- **The data page.** "What each column holds": a table for each file of its columns, what each holds and its unit
+  (`[downloads.columns]`; a test checks every column of every file has its words). Whole numbers are written as whole
+  numbers ("210", not "210.0"), and other numbers without the noise of binary fractions ("53209.93", not
+  "53209.93000000001"); no figure changes. `landlords.csv` has a `gss` column with a council's area code.
+
+Touch: the rights link is 44px tall on a touch screen, the meanings' lines 46px everywhere. Checked in Playwright at
+1440 × 900, 390 × 844 and with touch emulated, and with axe (no serious problems on 18 pages). Tests:
+`tests/test_site.py`, `tests/test_hiding.py`, `tests/test_data.py`.

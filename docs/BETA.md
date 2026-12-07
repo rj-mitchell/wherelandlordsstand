@@ -15,7 +15,9 @@ The three checks that were to come before beta are kept here as a to-do list. Ea
 - A housing-data reviewer has reviewed the method: [METHOD.md](METHOD.md), with its questions for the reviewer.
 - The site has been tested with people who bid for social homes: [USER-TESTING.md](USER-TESTING.md).
 - An adviser has signed off the wording (`config/wording.toml`) and the rights page (`config/rights.toml`),
-  including the plain-English meanings of the regulator's grades.
+  including the plain-English meanings of the regulator's grades (governance and viability too), and the short
+  meanings added on 7 December 2026 (`[define]`: the housing register, the Housing Ombudsman, a severe failing, the
+  Decent Homes Standard, first- and second-stage complaints; docs/DECISIONS.md, 38).
 
 Record each result as a decision in [DECISIONS.md](DECISIONS.md).
 

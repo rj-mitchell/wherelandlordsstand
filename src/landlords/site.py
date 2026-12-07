@@ -206,7 +206,7 @@ def write_assets(out: Path, measure: bool = False) -> dict[str, str]:
     files = {"kit.css": kit_css.encode()}
     files |= {name: (FAMILY / name).read_bytes() for name in FAMILY_FILES if name not in ("kit.css", "site.webmanifest")}
     files |= {"styles.css": CSS_FILE.read_bytes()}
-    files |= {name: (STATIC / name).read_bytes() for name in ("search.js", "compare.js", "filter.js")}
+    files |= {name: (STATIC / name).read_bytes() for name in ("search.js", "compare.js", "filter.js", "sort.js")}
     if measure:
         files["measure.js"] = (FAMILY / "measure.js").read_bytes()
     for name, content in files.items():
@@ -517,6 +517,17 @@ def group_sentence(template: str, companies: list[dict], **values) -> str:
                 publishes="publishes" if one else "publish", page="page" if one else "pages", **values)
 
 
+def define(key: str, w: dict) -> str:
+    """A word's short meaning, opened from its question ([define] in config/wording.toml; docs/DECISIONS.md, 38)."""
+    question, answer = w["define"][key]
+    return f'<details class="define"><summary>{esc(question)}</summary><p>{esc(answer)}</p></details>'
+
+
+def moe(v: float) -> str:
+    """A margin of error as the page writes it: to two decimal places at most, without trailing noughts."""
+    return f"{v:,.2f}".rstrip("0").rstrip(".")
+
+
 def regulator_note(note: str, w: dict) -> str:
     """The regulator's note on a landlord's results, quoted as it wrote it, so its own slips read as its own, then
     what each short name in it means ([bands] regulator_terms in config/wording.toml)."""
@@ -573,7 +584,8 @@ def profile_html(p: dict, w: dict, area_slugs: dict[str, str] | None = None,
 
     # The card
     card = [f'<section class="card wts-panel" aria-labelledby="card"><h2 id="card">{esc(w["card"]["heading"])}</h2>']
-    card.append(f'<p class="warn">{esc(w["card"]["refusal"])}</p>')
+    card.append(f'<p class="warn">{esc(w["card"]["refusal"])}</p>{define("register", w)}'
+                f'<p class="rights"><a href="../../rights/#offers">{esc(w["card"]["rights_link"])}</a></p>')
     if p["homes"]:
         card.append(f'<section class="homes"><p>{fill(w["card"]["homes"], homes=f"{p["homes"]["homes"]:,.0f}")} '
                     f'{fill(w["card"]["homes_note"], period=p["homes"]["period"])}'
@@ -591,11 +603,21 @@ def profile_html(p: dict, w: dict, area_slugs: dict[str, str] | None = None,
         gs.append(f'<p>{esc(w["grade"].get(g["grade"], ""))} {esc(w["grade"]["scale"])}</p>')
     else:
         gs.append(f'<p>{fill(w["grade"]["not_graded"], name=name)}</p>')
+    if p["type"] == "council":
+        gs.append(f'<p>{esc(w["grade"]["council_only"])}</p>')
+    elif g.get("others"):
+        lis = []
+        for o in g["others"]:
+            by = "" if o["by"] == p["id"] else fill(w["grade"]["by_group"], group=o["by_name"])
+            lis.append(f'<li>{fill(w["grade"][o["standard"]], grade=o["grade"], by="@@BY@@", date=nice_date(o["date"])).replace("@@BY@@", by)}</li>')
+        gs.append(f'<p>{esc(w["grade"]["others"])}</p><ul class="list">{"".join(lis)}</ul>'
+                  f'<p>{esc(w["grade"]["others_scale"])}</p>')
     if g.get("under_review"):
         gs.append(f'<p>{fill(w["grade"]["under_review"], name=name, date=nice_date(g["under_review"]["date"]))}</p>')
     if g.get("enforcement"):
         gs.append(f'<p>{fill(w["grade"]["enforcement"], name=name, date=nice_date(g["enforcement"]["date"]))}</p>')
-    shas = [g.get("source", "")] + [g[k]["source"] for k in ("under_review", "enforcement") if g.get(k)]
+    shas = ([g.get("source", "")] + [g[k]["source"] for k in ("under_review", "enforcement") if g.get(k)]
+            + ([o["source"] for o in g.get("others") or []] if p["type"] != "council" else []))
     card.append("<section>" + "".join(gs) + src.ref(*shas) + slot("grade") + "</section>")
 
     b = p["bands"]
@@ -616,6 +638,13 @@ def profile_html(p: dict, w: dict, area_slugs: dict[str, str] | None = None,
             else:
                 bs.append(f'<p class="band">{meter(None)}<span>{fill(w["bands"]["not_scored"], label=item["label"])}</span></p>')
         bs.append(f'<p class="src">{esc(w["bands"]["explain"])}</p>')
+        size = p.get("survey_size")
+        if size and size["period"] == b["period"]:
+            said = fill(w["bands"]["survey_census" if size["census"] else "survey_size"], name=name,
+                        responses=f'{size["responses"]:,.0f}', period=size["period"])
+            if size.get("margin_of_error") is not None:
+                said += " " + fill(w["bands"]["margin"], name=name, moe=moe(size["margin_of_error"]))
+            bs.append(f'<p class="note">{said}</p>')
         if grp.get("survey_without"):
             bs.append(f'<p class="note">{group_sentence(w["group"]["survey_without"], grp["survey_without"])}</p>')
     else:
@@ -657,6 +686,8 @@ def profile_html(p: dict, w: dict, area_slugs: dict[str, str] | None = None,
                 os_.append(" " + esc(t["small"]))
             os_.append("</p>")
         os_.append(f'<p class="src">{esc(t["change"])}</p>')
+        if any(r.get("severe_maladministration") for r in om["reports"]):
+            os_.append(define("severe", w))
     elif om["period"] and (grp.get("parent_ombudsman") or {}).get("period") == om["period"]:
         # its group's page has the Ombudsman's figures for the year: say so, not that it had too few findings
         g_ = grp["parent_ombudsman"]
@@ -667,6 +698,7 @@ def profile_html(p: dict, w: dict, area_slugs: dict[str, str] | None = None,
         os_.append(f'<p>{fill(w["ombudsman"]["no_report"], name=name, period=year(om["period"]))}</p>')
     if grp.get("ombudsman_without"):
         os_.append(f'<p class="note">{group_sentence(w["group"]["ombudsman_without"], grp["ombudsman_without"])}</p>')
+    os_.append(define("ombudsman", w))
     card.append("<section>" + "".join(os_) + src.ref(*[r["_source"] for r in om["reports"]]) + slot("ombudsman")
                 + "</section>")
 
@@ -708,7 +740,8 @@ def profile_html(p: dict, w: dict, area_slugs: dict[str, str] | None = None,
         out.append(f'<h2 id="figures">The figures, {esc(b["period"])}</h2><div class="scroll" tabindex="0" role="region" '
                    f'aria-labelledby="figures"><table><thead><tr><th scope="col">Measure</th>'
                    f'<th scope="col" class="n">Figure</th><th scope="col">Among similar landlords</th></tr></thead>'
-                   f'<tbody>{"".join(rows)}</tbody></table></div>{src.ref(b.get("source", ""))}')
+                   f'<tbody>{"".join(rows)}</tbody></table></div>{src.ref(b.get("source", ""))}'
+                   + define("decent_homes", w) + define("complaints", w))
 
     if om["earlier"]:
         def named(r: dict) -> str:

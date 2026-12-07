@@ -140,7 +140,8 @@ def test_area_tables_stack_on_a_phone_and_stay_tables():
     assert f'<th scope="col" role="columnheader" class="n">{t["homes"]}</th>' in html
     for label, value in ((t["homes"], "12,345"), (t["grade"], "G1")):
         assert f'data-label="{label}">{value}</td>' in html
-    assert '<tr role="row"><td role="cell"><a href="../../landlords/abri-group/">Abri Group</a></td>' in html
+    assert ('<tr role="row" data-name="Abri Group" data-homes="12345"><td role="cell">'
+            '<a href="../../landlords/abri-group/">Abri Group</a></td>') in html
 
 
 def test_search_tells_screen_readers_the_number_found_not_the_whole_list():
@@ -1094,3 +1095,64 @@ def test_earlier_names_include_a_name_change_the_regulator_records():
             "a subsidiary 29 January 2026.")
     assert [m.groups() for m in _BECAME.finditer(text)] == [("Bromford Flagship Limited",
                                                              "Bromford Flagship LiveWest Limited")]
+
+
+def test_a_landlords_page_shows_the_regulators_other_grades_the_survey_size_and_short_meanings():
+    """Governance and viability beside the consumer grade, with their dates, for housing associations and for-profits;
+    councils' pages say they get the consumer grade only; under the bands, how many tenants answered and the
+    landlord's own margin of error, as published; short meanings in <details>; a link to the rights on offers
+    (docs/DECISIONS.md, 38; the overnight audit's answers 21 and 22)."""
+    from datetime import date
+
+    from landlords.config import load_toml
+    from landlords.site import profile_html
+
+    w = load_toml("wording.toml")
+    others = [{"standard": "governance", "grade": "G1", "date": date(2025, 10, 29), "source": "", "by": "L1", "by_name": ""},
+              {"standard": "viability", "grade": "V2", "date": date(2026, 11, 25), "source": "", "by": "G9",
+               "by_name": "Example Group"}]
+    p = _page_profile(survey_size={"period": "2025/26", "responses": 2401.0, "margin_of_error": 2.0, "census": False,
+                                   "source": ""},
+                      ombudsman={"period": "2025-26", "reports": [{"period": "2025-26", "name": "Example", "_source": "",
+                                                                   "findings_in_jurisdiction": 316,
+                                                                   "maladministration_rate": 0.59,
+                                                                   "severe_maladministration": 2}]})
+    p["grade"] |= {"others": others}
+    p["bands"]["pillars"] = []
+    html = profile_html(p, w)
+    assert '<h3 id="grade">The regulator’s grade for how it treats tenants</h3>' in html
+    assert "How well it is run (governance): G1 on 29 October 2025." in html
+    assert "Whether it has enough money to keep going (viability): V2, given to its group, Example Group, on 25 November 2026." in html
+    assert ("2,401 tenants answered Example Housing’s 2025/26 survey. Example Housing gives its margin of error as 2 "
+            "percentage points") in html
+    for key in ("register", "ombudsman", "severe"):
+        assert f"<summary>{w['define'][key][0]}</summary>" in html, key
+    assert '<a href="../../rights/#offers">Your rights if you’re offered a home</a>' in html
+    council = profile_html(_page_profile(type="council"), w)
+    assert w["grade"]["council_only"] in council and "governance" not in council
+
+
+def test_the_data_page_says_what_every_column_of_every_file_holds_and_writes_whole_numbers_as_whole():
+    from landlords.config import load_toml
+    from landlords.site_pages import columns_html, whole
+
+    w = load_toml("wording.toml")
+    files = [("homes-by-area.csv", "landlord_id,gss,rented_homes\n4846,E08000038,210\n", 1),
+             ("tenant-surveys.csv", "landlord_id,tenants,responses,margin_of_error\n", 0)]
+    html = columns_html(files, w)
+    assert '<h3 id="columns-homes-by-area">homes-by-area.csv</h3>' in html
+    assert "The council area’s code (GSS)" in html                                   # the file's own meaning of gss
+    assert "<caption" in html and "<td></td>" not in html
+    assert (whole(210.0), whole(53209.93000000001), whole(0.5), whole("x")) == (210, 53209.93, 0.5, "x")
+
+
+def test_an_areas_page_can_be_sorted_by_homes_or_by_name_and_never_by_grade():
+    from landlords.config import load_toml
+    from landlords.site_pages import area_html
+
+    w = load_toml("wording.toml")
+    p = {"slug": "abri-group", "name": "Abri Group", "grade": {}, "bands": {}}
+    html = area_html({"name": "Leeds", "slug": "leeds", "landlords": [(p, 100, "")], "sources": set()}, w, {})
+    assert '<form class="sort" hidden>' in html and 'value="homes" checked' in html and 'value="name"' in html
+    assert '<tr role="row" data-name="Abri Group" data-homes="100">' in html
+    assert 'value="grade"' not in html

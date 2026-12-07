@@ -230,9 +230,10 @@ def test_london_boroughs_are_shown_as_their_tenants_know_them_and_found_by_their
 
 
 @pytest.mark.skipif(not (SITE / "index.html").exists(), reason="pages not built (`landlords build`)")
-def test_only_the_home_page_the_list_of_areas_and_compare_load_scripts_and_each_from_the_site():
-    """README, "How it works": a landlord's page and an area's page load no script; the list of areas loads the filter
-    (filter.js), the home page search and the filter, and compare its own (docs/DECISIONS.md, 28)."""
+def test_only_the_home_page_the_lists_of_areas_and_compare_load_scripts_and_each_from_the_site():
+    """README, "How it works": a landlord's page loads no script; the list of areas loads the filter (filter.js), each
+    area's page its sorting (sort.js), the home page search and the filter, and compare its own (docs/DECISIONS.md, 28
+    and 38)."""
     def scripts(path):
         found = re.findall(r'<script src="((?:\.\./)*)assets/([a-z]+)\.[0-9a-f]{10}\.js" defer></script>', path.read_text())
         assert all((SITE / "assets").glob(f"{name}.*.js") for _, name in found), path
@@ -241,7 +242,10 @@ def test_only_the_home_page_the_list_of_areas_and_compare_load_scripts_and_each_
     assert scripts(SITE / "index.html") == ["search", "filter"]
     assert scripts(SITE / "areas" / "index.html") == ["filter"]
     assert scripts(SITE / "compare" / "index.html") == ["search", "compare"]
-    for path in [*(SITE / "areas").glob("*/index.html"), *(SITE / "landlords").glob("*/index.html")]:
+    for path in (SITE / "areas").glob("*/index.html"):
+        assert scripts(path) == ["sort"], path
+        assert '<form class="sort" hidden>' in path.read_text()
+    for path in (SITE / "landlords").glob("*/index.html"):
         assert "<script" not in re.sub(r'<script type="application/ld\+json">.*?</script>', "", path.read_text()), path
     home = (SITE / "index.html").read_text()
     assert len(re.findall(r'<li data-type="(?:council|housing association|for-profit)"><a href="landlords/', home)) >= 360
@@ -307,7 +311,7 @@ def test_the_launch_switch(tmp_path):
     assert data["license"] == "https://example.org/small-print/#reuse"
     licences = {d["name"]: d.get("license") for d in data["distribution"]}
     assert licences == {"landlords.csv": OGL, "bands.csv": CC_BY, "tenant-satisfaction-measures.csv": OGL,
-                        "ombudsman.csv": None, "regulatory-judgements.csv": OGL, "homes-by-area.csv": CC_BY}
+                        "tenant-surveys.csv": OGL, "ombudsman.csv": None, "regulatory-judgements.csv": OGL, "homes-by-area.csv": CC_BY}
     site.build(settings, settings.data_dir / "site")  # put the test-version pages back
 
 

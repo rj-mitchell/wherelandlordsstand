@@ -89,6 +89,7 @@ def build(root: Path) -> Path:
         ("tenant-satisfaction-measures.csv", [{"landlord_id": p["id"], "measure": "TP01", "value": 71.5,
                                                "source_title": 'A title, with a comma and a "quote"\nand a new line'}
                                               for p in LANDLORDS]),
+        ("tenant-surveys.csv", [{"landlord_id": p["id"], "responses": 400, "margin_of_error": 4.5} for p in LANDLORDS]),
         ("ombudsman.csv", [{"landlord_id": "LA2", "profile_id": "LA2", "measure": "findings", "value": 12},
                            {"landlord_id": "L7", "profile_id": "LA2", "measure": "findings", "value": 3},
                            {"landlord_id": "L8", "profile_id": "", "measure": "findings", "value": 1},
@@ -136,7 +137,7 @@ def site(settings):
 def test_a_hidden_landlord_is_left_out_of_every_list_and_its_page_shows_the_note(settings, site):
     before = tree(site)
     assert run("hide", "landlords/example-council/", "--note", NOTE) == (0, json.dumps({
-        "hidden": "landlords/example-council/", "note": NOTE, "pages_changed": 17}) + "\n")
+        "hidden": "landlords/example-council/", "note": NOTE, "pages_changed": 18}) + "\n")
     now = {name: text.decode() for name, text in tree(site).items()}
 
     # its own page: its name, the sentence and the note, in place of its figures; nothing else of the page changes
@@ -215,7 +216,7 @@ def test_showing_it_again_puts_back_exactly_what_was_there(settings, site):
                                             "at": open_replies(settings).all_hidden()[0]["at"]}) + "\n")
     assert json.loads(run("waiting")[1])["hidden"] == 1
     assert run("unhide", "landlords/example-council/") == (0, json.dumps({
-        "shown": "landlords/example-council/", "pages_changed": 17}) + "\n")
+        "shown": "landlords/example-council/", "pages_changed": 18}) + "\n")
     assert tree(site) == before
     assert not (settings.data_dir / "hidden-originals").exists()
     assert run("hidden") == (0, "") and run("unhide", "landlords/example-council/")[0] == 1
@@ -232,7 +233,7 @@ def test_two_landlords_are_hidden_and_shown_again_in_any_order(settings, site):
     both = tree(site)
     assert "1 social landlords" in both["index.html"].decode()
     assert "1 landlords we cover own homes in this area." in both["areas/leeds/index.html"].decode()
-    assert both["areas/leeds/index.html"].decode().count('<tr role="row"><td role="cell"><a href=') == 1
+    assert len(re.findall(r'<tr role="row"[^>]*><td role="cell"><a href=', both["areas/leeds/index.html"].decode())) == 1
     assert json.loads(both["names.json"])[0]["s"] == "other-homes"
     assert 'aria-labelledby="similar"' not in both["landlords/other-homes/index.html"].decode()   # nobody left in it
     run("unhide", "landlords/example-council/")                     # the one hidden first is shown first
@@ -331,7 +332,7 @@ def test_every_set_of_pages_that_can_be_live_is_written_and_a_cleared_build_take
         (publish.builds_dir(settings) / name / "build-info.json").write_text(json.dumps({"build": name,
                                                                                          "checks_failed": []}))
     publish.publish(settings, "20261110-000000")
-    assert json.loads(run("hide", "landlords/example-council/", "--note", NOTE)[1])["pages_changed"] == 51
+    assert json.loads(run("hide", "landlords/example-council/", "--note", NOTE)[1])["pages_changed"] == 54
     for folder in (settings.data_dir / "live", publish.builds_dir(settings) / "20261111-000000", site):
         assert HIDDEN in (folder / "landlords" / "example-council" / "index.html").read_text()
     publish.publish(settings, "20261111-000000")                    # approving the waiting pages keeps it hidden
@@ -342,7 +343,7 @@ def test_every_set_of_pages_that_can_be_live_is_written_and_a_cleared_build_take
     assert sorted(p.name for p in kept.iterdir()) == ["builds__20261110-000000", "builds__20261111-000000", "site"]
     publish._prune(settings, 1, {"20261111-000000"})                 # an old build is cleared away
     assert sorted(p.name for p in kept.iterdir()) == ["builds__20261111-000000", "site"]
-    assert json.loads(run("unhide", "landlords/example-council/")[1])["pages_changed"] == 34
+    assert json.loads(run("unhide", "landlords/example-council/")[1])["pages_changed"] == 36
     assert "Grade C3" in (publish.builds_dir(settings) / "20261111-000000" / "landlords" / "example-council"
                           / "index.html").read_text()
 
@@ -365,9 +366,9 @@ def test_an_areas_table_of_landlords_with_a_few_homes_there_is_counted_again_or_
             "landlords": [(LANDLORDS[2], 300, ""), (few[0], 5, ""), (few[1], 2, "")]}
     html = area_html(area, W, {})
     assert '<summary id="few">2 more landlords own fewer than 10 homes in Leeds</summary>' in html
-    one = hiding._few_again(re.sub(r'<tr role="row"><td role="cell"><a href="\.\./\.\./landlords/example-housing-0/">'
+    one = hiding._few_again(re.sub(r'<tr role="row"[^>]*><td role="cell"><a href="\.\./\.\./landlords/example-housing-0/">'
                                    r".*?</tr>", "", html, count=1, flags=re.S), W)
     assert '<summary id="few">1 more landlord owns fewer than 10 homes in Leeds</summary>' in one
-    none = hiding._few_again(re.sub(r'<tr role="row"><td role="cell"><a href="\.\./\.\./landlords/example-council-1/">'
+    none = hiding._few_again(re.sub(r'<tr role="row"[^>]*><td role="cell"><a href="\.\./\.\./landlords/example-council-1/">'
                                     r".*?</tr>", "", one, count=1, flags=re.S), W)
     assert "<details" not in none and "Other Homes" in none

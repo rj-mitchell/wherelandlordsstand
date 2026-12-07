@@ -14,6 +14,8 @@ intro = [
 not_advice = "This page gives general information. For advice about your own situation, contact Shelter, Citizens Advice or your council’s housing team."
 
 [[section]]
+# its address on the page: rights/#offers (docs/DECISIONS.md, 38)
+id = "offers"
 heading = "If you are offered a home"
 text = [
   "Your council must tell you about decisions on your housing application. You can ask for a review of those decisions. How to ask, and how long you have, is set out in your council’s allocation scheme.",
@@ -30,6 +32,8 @@ checked = "2026-11-03"
 recheck = "2027-05-03"
 
 [[section]]
+# its address on the page: rights/#hazards (docs/DECISIONS.md, 38)
+id = "hazards"
 heading = "Dangerous damp, mould and other hazards (Awaab’s Law)"
 text = [
   "Since 27 October 2025, council landlords and housing associations must deal with some dangers in your home in set times. This is the law. It covers emergency hazards, and damp and mould that could seriously harm you.",
@@ -63,6 +67,8 @@ recheck = "2027-03-01"
 note = "It applies to homes you rent with a tenancy, including some temporary and supported housing. It does not cover homes you live in under a licence, or shared ownership."
 
 [[section]]
+# its address on the page: rights/#complaints (docs/DECISIONS.md, 38)
+id = "complaints"
 heading = "Complaints"
 text = [
   "Complain to your landlord first. Your landlord must tell you it has your complaint within 5 working days. It must reply within 10 working days after that.",
@@ -83,6 +89,8 @@ checked = "2026-11-18"
 recheck = "2026-12-31"
 
 [[section]]
+# its address on the page: rights/#standards (docs/DECISIONS.md, 38)
+id = "standards"
 heading = "If a landlord is not meeting the standards"
 text = [
   "The Regulator of Social Housing sets standards for how all social landlords treat tenants, including safety and repairs. If you think a landlord is not meeting them, you can tell the regulator. It does not sort out individual complaints: those go to the Housing Ombudsman.",
@@ -98,6 +106,8 @@ checked = "2026-12-03"
 recheck = "2027-03-03"
 
 [[section]]
+# its address on the page: rights/#information (docs/DECISIONS.md, 38)
+id = "information"
 heading = "Getting information from your landlord"
 text = [
   "Housing association tenants and shared owners: since 1 October 2026, housing associations must publish information about how they manage their homes, such as repairs, complaints and anti-social behaviour. From 1 April 2027 you can ask for information in writing. The landlord must answer within 30 days. If you are not happy, ask the landlord to look again, then you can go to the Housing Ombudsman within 3 months. This is called STAIRs.",

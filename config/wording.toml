@@ -313,6 +313,19 @@ found = "{count} landlords found"
 found_none = "No landlord has that name"
 found_small = "That landlord is too small for this site to cover"
 found_unlisted = "This site doesn’t have a page for that landlord"
+found_topic = "This box finds landlords by name. There is a note about that topic"
+found_suggest = "No landlord has that name. There are names spelt nearly the same"
+found_similar = "No landlord has that name. There are similar names"
+# Guesses, never matches (docs/DECISIONS.md, 40): a landlord with a page whose name is spelt nearly as typed, offered
+# as a question ({names} links to each, joined by suggest_or); and names with a page that match once "housing",
+# "homes", "trust" and "council" are left out, under the line "similar". Neither ever says a landlord is small.
+suggest = "Did you mean {names}?"
+suggest_or = " or "
+similar = "No landlord has exactly that name. These names are similar, but may not be the one you want:"
+# After a topic's note ([[search_topics.topic]] below): {rights} links to the sections of Your rights it names
+topic_rights = "On Your rights, see {rights}."
+topic_and = " and "
+topic_name = "To see a landlord’s figures, type its name in the box."
 # Above the list of all landlords: a few well-known landlords, each a link to its page, for someone with no advert to
 # hand (docs/DECISIONS.md, 31). Each is [words shown, the landlord's slug]; one whose page is hidden is left out.
 examples = "Or try one:"
@@ -649,3 +662,38 @@ send = "Send statement"
 after = "Your statement is shown with your name and role once we have confirmed it’s from you."
 thanks_heading = "Statement sent"
 thanks = "Thank you. We have your statement, and will write to confirm it’s from you before it is shown."
+
+
+# Topics typed into the search box in place of a name (docs/DECISIONS.md, 40; the research plan of 8 December 2026,
+# L6). A fixed list: a topic is answered only when the words typed, as search.js's norm() leaves them, are one of its
+# `words`, and names still match as before. `text` says where the topic is on a landlord's page; `rights` names
+# sections of Your rights by their id in config/rights.toml (the page's own headings are shown).
+[[search_topics.topic]]
+words = ["repairs", "repair", "repairs and maintenance"]
+text = "Each landlord’s page shows how satisfied its tenants are with repairs, and how many repairs it did on time, under “Repairs and homes” in “The figures”."
+rights = ["hazards", "standards"]
+
+[[search_topics.topic]]
+words = ["damp", "mould", "mold", "damp and mould", "damp mould", "damp and mold", "condensation"]
+text = "Our figures don’t count damp and mould. Each landlord’s page shows how satisfied its tenants are that their home is well maintained, under “Repairs and homes” in “The figures”."
+rights = ["hazards"]
+
+[[search_topics.topic]]
+words = ["complaints", "complaint", "complain", "complaining", "ombudsman", "housing ombudsman"]
+text = "Each landlord’s page shows what the Housing Ombudsman found when complaints about it went to the Ombudsman, under “Complaints to the Housing Ombudsman”. It also shows how satisfied its tenants are with how complaints are handled, under “Being heard” in “The figures”."
+rights = ["complaints"]
+
+[[search_topics.topic]]
+words = ["service charge", "service charges"]
+text = "Our figures don’t cover service charges."
+rights = ["information"]
+
+[[search_topics.topic]]
+words = ["shared ownership", "shared owner", "shared owners"]
+text = "Where a landlord has shared owners, its page shows what they said in the regulator’s survey, under “Shared owners”."
+rights = ["complaints", "information"]
+
+[[search_topics.topic]]
+words = ["rent increase", "rent increases", "rent rise", "rent rises", "rent"]
+text = "Our figures don’t cover rents. For advice about your own rent, contact Shelter, Citizens Advice or your council’s housing team."
+rights = []

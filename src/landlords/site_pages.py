@@ -42,6 +42,9 @@ from landlords.statements import slot
 # Search
 
 
+_ASSOCIATION = re.compile(r"\bhousing association\b", re.IGNORECASE)
+
+
 def names_json(profiles: list[dict], reg: dict, aliases: list[dict], w: dict, parents: dict[str, str] | None = None,
                small: set[str] | frozenset[str] = frozenset(), successors: dict[str, str] | None = None) -> list[dict]:
     """Every name a reader might search for. Profiled landlords carry their slug (``s``). Every other active landlord
@@ -62,12 +65,19 @@ def names_json(profiles: list[dict], reg: dict, aliases: list[dict], w: dict, pa
     by_id: dict[str, set[str]] = defaultdict(set)
     for a in aliases:
         by_id[a["landlord_id"]].add(a["alias"])
+
+    def keys(names) -> list[str]:
+        # each name as normalise() leaves it, and as typed without "Association" ("Hyde Housing" is the start of "Hyde
+        # Housing Association", which normalise() leaves as "hyde"; docs/DECISIONS.md, 40)
+        return sorted({k for n in names for k in (normalise(n), normalise(_ASSOCIATION.sub("Housing", n)))} - {""})
+
     out = []
     profiled = {p["id"]: p for p in profiles}
     for p in profiles:
-        names = {p["name"], p["legal_name"], *by_id[p["id"]]}
+        # with its earlier names, as the regulator's judgements and aliases.csv record them (docs/DECISIONS.md, 37, 40)
+        names = {p["name"], p["legal_name"], *by_id[p["id"]], *p.get("formerly", [])}
         out.append({"n": p["name"], "s": p["slug"], "t": w["types"].get(p["type"], p["type"]),
-                    "a": p["also_known_as"][:4], "k": sorted({normalise(n) for n in names} - {""})})
+                    "a": p["also_known_as"][:4], "k": keys(names)})
     covered_keys = {k for e in out for k in e["k"]}
     successors = successors or {}
     rest = [lid for lid, r in reg.items() if lid not in profiled and r["status"] == "active"]
@@ -79,7 +89,7 @@ def names_json(profiles: list[dict], reg: dict, aliases: list[dict], w: dict, pa
     for lid in rest:
         r = reg[lid]
         shown = landlord_name(r["legal_name"])
-        e = {"n": shown, "k": sorted({normalise(n) for n in (shown, r["legal_name"], *by_id[lid])} - {""})}
+        e = {"n": shown, "k": keys((shown, r["legal_name"], *by_id[lid]))}
         pid, how = owners[lid][0], "part"
         mates = in_group.get(r.get("group_id") or lid, set())      # a group's top parent has no group_id of its own
         if not pid and len(mates) == 1:
@@ -225,9 +235,16 @@ def index_html(profiles: list[dict], w: dict, snap: dict | None = None) -> str:
     area; then every landlord, A to Z."""
     s = w["search"]
     letters = by_letter(profiles, lambda p: p["name"])
-    text = json.dumps({"areas": s["areas_link"],
+    # topics typed in place of a name, each with the headings of the sections of Your rights it names (docs/DECISIONS.md,
+    # 40)
+    rights = {r["id"]: r["heading"] for r in load_toml("rights.toml").get("section", [])}
+    topics = [{"words": t["words"], "text": t["text"], "rights": [[i, rights[i]] for i in t["rights"]]}
+              for t in w.get("search_topics", {}).get("topic", [])]
+    text = json.dumps({"areas": s["areas_link"], "topics": topics,
                        **{k: s[k] for k in ("none", "noted", "small", "unlisted", "unlisted_areas", "part", "group", "now",
                                             "found_one", "found", "found_none", "found_small", "found_unlisted",
+                                            "found_topic", "found_suggest", "found_similar", "suggest", "suggest_or",
+                                            "similar", "topic_rights", "topic_and", "topic_name",
                                             "postcode", "postcode_areas", "postcode_finder", "finder_url", "clear")}})
     parts = [f'<h1 class="wts-display">{esc(s["heading"])}</h1><p class="wts-lede">{esc(s["intro"])}</p>',
              '<div class="wts-ask-live lead"><div class="lead-main">'

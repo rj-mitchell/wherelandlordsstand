@@ -1337,3 +1337,103 @@ def test_an_areas_page_says_what_share_of_each_landlords_homes_are_there_and_whe
     assert "One Manchester’s own page gives 11,328 homes in all of England, fewer than the 11,566 here." in html
     assert "Mosscare’s own page" not in html
     assert share(1, 1000) == "under 1%" and share(5, 0) == "–"
+
+
+# Search that finds what people type, topics, and guesses that are never matches (docs/DECISIONS.md, 40: the research
+# plan of 8 December 2026, L6, L8 and L10)
+
+
+def _search(names: list[dict], *queries: str) -> list[dict]:
+    """search.js's ``search`` on each query, run by node."""
+    import json
+    import shutil
+    import subprocess
+    from pathlib import Path
+
+    if not shutil.which("node"):
+        import pytest
+
+        pytest.skip("node not installed")
+    js = Path(__file__).parents[1] / "src/landlords/static/search.js"
+    script = (f"global.window={{}};global.document={{getElementById(){{return null}}}};require({json.dumps(str(js))});"
+              f"const n={json.dumps(names)};console.log(JSON.stringify({json.dumps(list(queries))}.map((q) => "
+              "{ const r = window.WLS.search(n, q); return Object.fromEntries(Object.entries(r).map(([k, v]) => "
+              "[k, Array.isArray(v) ? v.map((e) => e.n) : v])); })))")
+    return json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
+
+
+MESSY = [
+    {"n": "Cornerstone Housing", "s": "cornerstone", "k": ["cornerstone housing"], "t": "", "a": []},
+    {"n": "Paragon Asra Housing", "s": "paragon-asra", "k": ["pa housing", "paragon asra housing"], "t": "", "a": []},
+    {"n": "Peabody Trust", "s": "peabody-trust", "k": ["peabody trust"], "t": "", "a": []},
+    {"n": "Sanctuary Housing Association", "s": "sanctuary", "k": ["sanctuary", "sanctuary housing"], "t": "", "a": []},
+    {"n": "Lewisham Council", "s": "lewisham-council", "k": ["lewisham council", "london borough of lewisham"], "t": "", "a": []},
+    {"n": "One Vision Housing", "s": "one-vision", "k": ["one vision housing"], "t": "", "a": []},
+    {"n": "One Housing Group Limited", "k": ["one housing"], "s": "riverside", "g": "The Riverside Group", "r": "now"},
+    {"n": "Pal Homes Limited", "k": ["pal homes"], "z": 1},
+]
+
+
+def test_search_never_matches_in_the_middle_of_a_word_or_by_two_letters():
+    one, pa, pal = _search(MESSY, "one", "pa", "pal")
+    assert "Cornerstone Housing" not in one["covered"]                  # "one" is the end of "Cornerstone"
+    assert pa["covered"] == ["Paragon Asra Housing"]                     # only through its short name, "PA Housing"
+    assert pa["small"] == [] and pal["small"] == ["Pal Homes Limited"]   # "pa" is not the start of "Pal"
+
+
+def test_search_accepts_a_trailing_s_and_lists_a_better_matching_company_first():
+    plural, owner, one = _search(MESSY, "Peabodys", "Peabody's", "One Housing")
+    assert plural["covered"] == owner["covered"] == ["Peabody Trust"]
+    assert one["part"] == ["One Housing Group Limited"] and one["partFirst"] is True
+
+
+def test_similar_names_and_suggestions_are_never_matches_and_never_small():
+    lewisham, sanctury, nobody = _search(MESSY, "Lewisham Homes", "Sanctury", "Nobody At All")
+    assert lewisham["covered"] == [] and lewisham["similar"] == ["Lewisham Council"]
+    assert sanctury["covered"] == [] and sanctury["suggest"] == ["Sanctuary Housing Association"]
+    assert sanctury["small"] == [] and nobody["suggest"] == nobody["similar"] == []
+    # a guess is only for a name with a page, never one we know only as small
+    assert _search(MESSY, "Pal Hoes")[0]["suggest"] == []
+
+
+def test_the_search_page_offers_did_you_mean_and_similar_names_and_still_logs_the_miss():
+    from landlords.config import load_toml
+
+    s = load_toml("wording.toml")["search"]
+    r = _run_search_page(MESSY, "Sanctury")
+    assert r["items"][0] == s["suggest"].replace("{names}", '<a href="landlords/sanctuary/">Sanctuary Housing Association</a>')
+    assert r["status"] == s["found_suggest"] and r["posts"] == [{"q": "Sanctury"}]
+    assert "fewer than 1,000" not in "".join(r["items"])
+    r = _run_search_page(MESSY, "Lewisham Homes")
+    assert r["items"][:2] == [s["similar"], '<a href="landlords/lewisham-council/">Lewisham Council</a>']
+    assert r["status"] == s["found_similar"] and r["posts"] == [{"q": "Lewisham Homes"}]
+
+
+def test_a_topic_gets_a_short_answer_with_the_rights_page_and_names_still_match():
+    from landlords.config import load_toml
+
+    w = load_toml("wording.toml")
+    s = w["search"]
+    topics = w["search_topics"]["topic"]
+    assert {"repairs", "damp", "mould", "complaints", "service charge", "shared ownership", "rent increase"} <= {
+        x for t in topics for x in t["words"]}
+    ids = {r["id"] for r in load_toml("rights.toml")["section"]}
+    assert all(set(t["rights"]) <= ids for t in topics)
+    r = _run_search_page(MESSY, "damp")
+    damp = next(t for t in topics if "damp" in t["words"])
+    assert r["items"][0].startswith(damp["text"]) and '<a href="rights/#hazards">' in r["items"][0]
+    assert s["topic_name"] in r["items"][0] and r["items"][0].endswith(f'<button class="clear">{s["clear"]}</button>')
+    assert r["status"] == s["found_topic"] and r["posts"] == [] and len(r["items"]) == 1
+    # a name still matches as before, under the note
+    r = _run_search_page([*MESSY, {"n": "Repairs Homes", "s": "repairs-homes", "k": ["repairs homes"], "t": "", "a": []}], "Repairs")
+    assert r["items"][1].startswith('<a href="landlords/repairs-homes/">') and r["status"] == s["found_one"]
+
+
+def test_search_finds_a_landlord_by_its_earlier_names_and_without_association():
+    from landlords.config import load_toml
+    from landlords.site_pages import names_json
+
+    profiles = [{**SEARCH_PROFILES[0], "name": "Hyde Housing Association", "legal_name": "Hyde Housing Association Limited",
+                 "formerly": ["Old Name Homes Limited"]}]
+    names = names_json(profiles, SEARCH_REGISTER, [], load_toml("wording.toml"))
+    assert {"old name homes", "hyde", "hyde housing"} <= set(names[0]["k"])

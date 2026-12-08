@@ -1026,3 +1026,36 @@ all of England ("under 1%" below a half; worked out here, and the note under the
 page gives fewer homes for England than the table gives for the area, a line under the table says they are two
 different counts, the survey count and the regulator's stock figures (16 area pages). Implementer's choice: the share
 uses the stock figures on both sides, so it never goes over 100%; council totals (marked *) are left out of the note.
+
+**Topics in the search box (L6).** A search for a topic rather than a name ("repairs", "damp", "mould",
+"complaints", "service charge", "shared ownership", "rent increase" and a few forms of each) gets a short note: where
+the topic is on a landlord's page, the sections of Your rights on it (linked by their ids, with the rights page's own
+headings), and "To see a landlord's figures, type its name in the box", with the Clear button. The words are a fixed
+list (`[[search_topics.topic]]` in `config/wording.toml`), matched only whole, as `norm()` leaves them; names still
+match as before, listed under the note. Implementer's choices: where the site has no figures on a topic (damp and
+mould, service charges, rents) the note says so first; a topic is not sent as a missed search, since it is not a
+name.
+
+**Search that finds what people type (L8).** `search.js` no longer matches in the middle of a word (Cornerstone for
+"one"), and a word of one or two letters matches only a whole word (so "pa" is not the start of "Paragon"); 1,452
+searches for the start of every landlord's name rank no landlord lower than before. A trailing "s" is accepted
+("Peabodys", "Peabody's"). Where a company in a group matches better than any landlord with a page and links to
+another landlord's page, it is listed first ("One Housing": One Housing Group, now part of Riverside, before One Vision
+Housing). When nothing with a page matches, search tries again without "housing", "homes", "trust" and "council", and
+lists what that finds under "No landlord has exactly that name. These names are similar, but may not be the one you
+want:", never as a match ("Lewisham Homes" lists Lewisham Council). A landlord's earlier names (decision 37) are now
+search keys, and each name is also a key with "Housing Association" as "Housing" ("Hyde Housing", which `normalise()`
+turned into "hyde housing" against the name's "hyde"). Aliases added, each with its primary source in `source`: MTVH
+(Metropolitan Housing Trust, a new row beside the Ombudsman's "MTV"), SNG, PA Housing, PCH (each as the regulator's
+judgement names it), Barnet Homes (managing body for Barnet Council: the regulator's judgement of 29 October 2025) and
+Yarlington Housing Group (former, Abri: Abri's own notice of 30 June 2021). Still leads, with no primary source found
+in this round: Family Mosaic, Circle, WCHG, MSV, AmicusHorizon, Viridian, Guinness Trust, Lewisham Homes, Homes for
+Haringey. Chelmer Housing Partnership was already a name of Delta Housing. No bare "pa" or "YHG". The real
+missed-search log is on the server, so it is for the owner's weekly email, not this round.
+
+**"Did you mean …?" (L10; the owner, 8 Dec 2026, answer 9).** When nothing with a page matches, a landlord with a page
+whose name, or its first words, is one letter from what was typed (two for eight letters or more; five letters at the
+least, so no initials are guessed) is offered as "Did you mean Sanctuary Housing Association?", a link, never as a
+match. Only landlords with a page are suggested, so a suggestion never says "fewer than 1,000 homes" about a name the
+reader didn't type. A search answered only by a suggestion or similar names is still sent as a missed search, so the
+owner can add the name.

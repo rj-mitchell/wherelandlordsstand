@@ -347,6 +347,14 @@ satisfaction (telephone 65% at 73.0%, internet 16% at 64.5%, face to face 10% at
 70.0%) within 0.1. The share of landlords mainly using telephone again differs slightly: 72.5% in the data; the report
 gives 73.5% in Figure 18, and 73% and 74% in its text.
 
+The report's Figure 6 gives median overall satisfaction (TP01, rented homes) by predominant region: London 63.1%,
+South 74.4%, North 76.9%, Midlands 77.2%, Mixed 70.5%. The 2025/26 file gives each landlord's region more finely
+(South East, East of England …, or Mixed where no region has half its homes); the 2024/25 file gave the report's five,
+and the two files together show how the regulator groups them (East of England is in the South). From the file,
+London and the Midlands reproduce exactly; the South (74.8%), North (77.2%) and Mixed (69.1%) don't, because a
+landlord with no fine region holding half its homes can still have half in the South or North. Pages show the
+report's figure for a landlord's region, and none for the 31 the file calls Mixed (docs/DECISIONS.md, 40).
+
 The regulator changed its download:
 
 * Files renamed: "Combined_Perception" for "COMB_perception", inside names such as

@@ -1007,3 +1007,12 @@ keep the publishers' names. The description keeps its build (merger, grade, surv
 12.5% satisfied with complaints handling." last, where it still fits in 160 characters, which today it does on no page,
 as the other four fill them; a landlord with only shared owners gives "Shared owners' survey 2025/26: 40.2%
 satisfied." in place of the survey sentence (5 pages).
+
+**The regional median, as context (L4).** Under the overall satisfaction band: "For context, the regulator's middle
+figure for overall satisfaction, among landlords with most of their homes in the South, was 74.4% in 2025/26. This is
+not a rank.", with the headline report as its source. It is the regulator's own figure (TSM 2025/26 Headline Report,
+Figure 6), not one worked out here, so nothing is added to the method; the landlord's region is the TSM file's
+"Predominant region", put in the report's groups as the regulator's own 2024/25 file grouped the same landlords
+(`[regional_median]` in `config/scoring.toml`; docs/DATA.md, "TSM 2025/26"). It is shown for rented homes only (the
+figure is for rented homes), in the year it is for, and not for the 31 landlords the file calls "Mixed", whose group in
+the report the file doesn't give: 321 pages have it. No band, no order, nothing compared with it (2).

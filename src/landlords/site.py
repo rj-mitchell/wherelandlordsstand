@@ -648,6 +648,11 @@ def profile_html(p: dict, w: dict, area_slugs: dict[str, str] | None = None,
                     key = "up" if t["direction"] == "up" else "down"
                     trend = f' <span class="trend">{"↑" if key == "up" else "↓"} {fill(w["bands"][key], old_band=band_name(t["old_band"]), old_period=t["old_period"])}</span>'
                 bs.append(f'<p class="band">{meter(item["band"])}<span>{text}{trend}</span></p>')
+                rm = p.get("regional_median")
+                if is_head and rm and rm["period"] == b["period"]:
+                    # the regulator's median for the region, as context: not a rank (docs/DECISIONS.md, 40)
+                    bs.append(f'<p class="note">{fill(w["regional"]["text"], area=w["regional"]["areas"][rm["group"]], median=pct(rm["median"]), period=rm["period"])}</p>'
+                              + src.ref(rm["source"]))
             else:
                 bs.append(f'<p class="band">{meter(None)}<span>{fill(w["bands"]["not_scored"], label=item["label"])}</span></p>')
         bs.append(f'<p class="src">{esc(w["bands"]["explain"])}</p>')

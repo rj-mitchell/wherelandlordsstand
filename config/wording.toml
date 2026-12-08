@@ -191,6 +191,12 @@ survey_size = "{responses} tenants answered {name}’s {period} survey."
 survey_census = "{responses} tenants answered {name}’s {period} survey, which asked every tenant."
 margin = "{name} gives its margin of error as {moe} percentage points: the real figures could be that much higher or lower."
 
+[regional]
+# Under the overall satisfaction band: the regulator's median for landlords in the same region, as context, not a rank
+# (config/scoring.toml, [regional_median]; docs/DECISIONS.md, 40). {area} is one of these.
+text = "For context, the regulator’s middle figure for overall satisfaction, among landlords with most of their homes in {area}, was {median} in {period}. This is not a rank."
+areas = { London = "London", South = "the South", North = "the North", Midlands = "the Midlands" }
+
 [method_note]
 # How the landlord asked most of its tenants, on every page that compares it ("same" where most similar landlords asked
 # the same way), then "why": checked against the regulator's TSM 2025/26 Headline Report (Table 2: average satisfaction

@@ -50,6 +50,16 @@ class Data:
             key = "profile_id" if name == "landlord_area" else "landlord_id"
             for r in self.tables[name]:
                 idx[r[key]].append(r)
+        # the regulator's headline report for each TSM year, which the page cites for the regional median
+        from landlords.fetch import read_index
+
+        self.reports = {}
+        for r in read_index(self.settings, "tsm"):
+            if r["role"] == "report" and "headline" in r.get("title", "").lower():
+                self.reports[r["period"]] = r["sha256"]
+                self.sources.setdefault(r["sha256"], {k: r.get(k) for k in (
+                    "source", "role", "period", "title", "url", "page", "publisher", "licence", "fetched_at", "file",
+                    "bytes")})
         self.om_by_profile = defaultdict(list)
         owner = {o["landlord_id"]: o["profile_id"] for o in self.tables["owners"]}
         for r in self.tables["ombudsman"]:
@@ -240,6 +250,22 @@ def shared_owners(data: Data, lid: str) -> dict | None:
             "margin_of_error": survey["margin_of_error"] if survey else None}
 
 
+def regional_median(data: Data, lid: str) -> dict | None:
+    """The regulator's median overall satisfaction for landlords in the same region as this one, as context beside its
+    band, never a rank (config/scoring.toml, [regional_median]; docs/DECISIONS.md, 40). Only for rented homes, in the
+    year the figure is for, and only where the landlord's region is one of the report's (not "Mixed")."""
+    spec = rules().get("regional_median") or {}
+    period = spec.get("period")
+    if not data.tsm_periods or data.tsm_periods[-1] != period or not data.reports.get(period):
+        return None
+    peer = next((p for p in data.index["peer_groups"][lid] if p["period"] == period), None)
+    cov = next((c for c in data.index["tsm_coverage"][lid] if c["period"] == period), None)
+    group = spec["regions"].get(cov["region"]) if cov else None
+    if not peer or peer["stock_type"] != "LCRA" or group not in spec["medians"]:
+        return None
+    return {"period": period, "group": group, "median": spec["medians"][group], "source": data.reports[period]}
+
+
 def survey_note(data: Data, lid: str) -> dict | None:
     """How the landlord asked most of its tenants in its latest survey, and how most similar landlords did: shown on
     every page that compares it, whether or not they differ (docs/DECISIONS.md, 40)."""
@@ -375,7 +401,7 @@ def build_profile(data: Data, lid: str) -> dict:
         "formerly": earlier_names(data, lid)[:6],
         "homes": homes_for(data, lid), "grade": grade_for(data, lid), "bands": bands_for(data, lid),
         "survey_note": survey_note(data, lid), "survey_size": survey_size(data, lid), "safety": safety_for(data, lid),
-        "shared_owners": shared_owners(data, lid),
+        "shared_owners": shared_owners(data, lid), "regional_median": regional_median(data, lid),
         "gss": reg.get("gss") or "",
         "ombudsman": ombudsman_for(data, lid), "areas": areas_for(data, lid),
         "regulator_notes": regulator_notes(data, lid),

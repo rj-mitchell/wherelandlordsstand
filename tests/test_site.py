@@ -1298,3 +1298,22 @@ def test_shared_owners_results_have_a_section_of_their_own_and_are_never_banded(
     assert "Example Housing’s 2025/26 survey results are for shared owners only." in html
     assert "These are the answers of Example Housing’s shared owners" in html
     assert "There are no tenant survey results" not in html
+
+
+def test_the_regional_median_is_the_regulators_and_is_context_not_a_rank():
+    """Beside overall satisfaction, the regulator's median for landlords in the same region, from its headline report,
+    labelled as context and not a rank (docs/DECISIONS.md, 40); none for a landlord in no one region."""
+    from landlords.config import load_toml
+    from landlords.score import rules
+    from landlords.site import profile_html
+
+    w = load_toml("wording.toml")
+    spec = rules()["regional_median"]
+    # the report's Figure 6, 2025/26, and the regulator's own grouping of regions (its 2024/25 file)
+    assert spec["medians"] == {"London": 63.1, "South": 74.4, "North": 76.9, "Midlands": 77.2}
+    assert spec["regions"]["East of England"] == "South" and "Mixed" not in spec["regions"]
+    html = profile_html(_page_profile(regional_median={"period": "2025/26", "group": "South", "median": 74.4,
+                                                       "source": ""}), w)
+    assert ("For context, the regulator’s middle figure for overall satisfaction, among landlords with most of their "
+            "homes in the South, was 74.4% in 2025/26. This is not a rank.") in html
+    assert "middle figure" not in profile_html(_page_profile(regional_median=None), w)

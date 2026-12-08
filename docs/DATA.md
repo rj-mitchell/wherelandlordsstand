@@ -171,7 +171,13 @@ row for each landlord's latest judgement since April 2024: 317 rows, 206 private
   stored as `for_profit` and removed from the grade.
 * Changes are written in words: "First grading", "Assessed and unchanged", "Upgrade", "Downgrade", "Regrade V1 to V2",
   "Based on previous assessment", "Interim grading" (also spelled "Interim Grading"), "First Grade".
-* Dates are real dates, except where there is no grade ("-").
+* Dates are real dates, except where there is no grade ("-"). In the table of 25 November 2026, 34 of them (15
+  consumer, 19 governance, all "Based on previous assessment") fall on the 1st of a month and seem to stand for the
+  month, and three don't fit the judgements: Midland Heart's C1 (26 March 2026; its judgement says March 2025),
+  Southern Housing's C2 (1 August 2025; its judgement says August 2024) and Mosscare St Vincent's G1 (26 November
+  2026, the day after its judgement). Pages give every grade date as a month and year, and `landlords check` compares
+  each grade's date with the landlord's judgements and warns ("grade dates fit each landlord's judgements";
+  docs/DECISIONS.md, 40). The dates are kept as published.
 * Other columns: the kind of publication (Narrative RJ 310, Interim RJ 5, Grading Under Review 2), its date, the
   engagement that led to it (Inspection 164, Stability Check 86, Responsive Engagement 57, and combinations), other
   landlords the judgement covers, and the regulator's note of name changes and mergers ("Octavia Housing merged with
@@ -341,6 +347,14 @@ satisfaction (telephone 65% at 73.0%, internet 16% at 64.5%, face to face 10% at
 70.0%) within 0.1. The share of landlords mainly using telephone again differs slightly: 72.5% in the data; the report
 gives 73.5% in Figure 18, and 73% and 74% in its text.
 
+The report's Figure 6 gives median overall satisfaction (TP01, rented homes) by predominant region: London 63.1%,
+South 74.4%, North 76.9%, Midlands 77.2%, Mixed 70.5%. The 2025/26 file gives each landlord's region more finely
+(South East, East of England …, or Mixed where no region has half its homes); the 2024/25 file gave the report's five,
+and the two files together show how the regulator groups them (East of England is in the South). From the file,
+London and the Midlands reproduce exactly; the South (74.8%), North (77.2%) and Mixed (69.1%) don't, because a
+landlord with no fine region holding half its homes can still have half in the South or North. Pages show the
+report's figure for a landlord's region, and none for the 31 the file calls Mixed (docs/DECISIONS.md, 40).
+
 The regulator changed its download:
 
 * Files renamed: "Combined_Perception" for "COMB_perception", inside names such as
@@ -422,7 +436,13 @@ in this order:
    of …", linking to that page. Failing that, if exactly one company in its group has a page, "… is in the same group
    of companies as …". On 18 November 2026, 86 companies were linked this way (none by the second rule), among them
    the 45 the SDR calls Large, such as Clarion Housing Association, Aster Communities and Jigsaw Homes North.
-2. "fewer than 1,000 homes", only where the regulator's figures say so: the SDR's "Size of organisation" is Small, or
+   Failing both, a company the regulator's judgements record as merged into or made part of a landlord with a page
+   ("One Housing Group Limited became a subsidiary of The Riverside Group Limited on 1 December 2021"; also
+   "amalgamated to form", "merged with … to form", "merged with" and "transferred engagements to"), each name matched
+   only as exactly one landlord's registered name (`site_pages.judgement_successors`): "… is now part of …, the
+   regulator says." (docs/DECISIONS.md, 40).
+2. "fewer than 1,000 homes", only where the regulator's figures say so, and never where one of its names is also a
+   name of a landlord with a page: the SDR's "Size of organisation" is Small, or
    a council's own return (LADR, "All - Total - All") counts fewer homes than `[coverage] min_homes`. 1,064 on
    18 November 2026.
 3. otherwise a neutral line that the site has no page for it, with no claim about its size (64, among them 3 the SDR

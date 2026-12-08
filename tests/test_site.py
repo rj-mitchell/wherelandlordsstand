@@ -256,6 +256,37 @@ def test_search_sends_a_groups_companies_to_the_page_of_the_landlord_we_cover():
     assert "Gone Homes Limited" not in by_name
 
 
+def test_merged_landlords_are_never_called_small():
+    """A company the regulator records as merged into a landlord we cover is said to be part of it now, and a company
+    whose name is a name of a landlord we cover is never said to have fewer than 1,000 homes (docs/DECISIONS.md, 40:
+    Optivo and One Housing Group, still on the register as small shells of Southern Housing and Riverside)."""
+    from landlords.config import load_toml
+    from landlords.site_pages import judgement_successors, names_json
+
+    register = {**SEARCH_REGISTER,
+                "M1": {"legal_name": "Merged Homes Limited", "group_id": "", "status": "active"},
+                "M2": {"legal_name": "Optivo", "group_id": "", "status": "active"},
+                "M3": {"legal_name": "Joined Housing Limited", "group_id": "", "status": "active"}}
+    grades = [{"name_change": "Merged Homes Limited and Optivo amalgamated to form Example Group Limited 16 December "
+                              "2022."},
+              {"name_change": "Joined Housing Limited became a subsidiary of Sibling Homes Limited on 1 December 2021."},
+              {"name_change": "Someone Else Limited became a subsidiary of Nobody Limited on 1 May 2020."}]
+    successors = judgement_successors(grades, register)
+    assert successors == {"M1": "G1", "M2": "G1", "M3": "P1"}
+    aliases = [*SEARCH_ALIASES, {"landlord_id": "G1", "alias": "Optivo", "kind": "former", "valid_to": ""}]
+    small = SEARCH_SMALL | {"M1", "M2", "M3"}
+    names = {e["n"]: e for e in names_json(SEARCH_PROFILES, register, aliases, load_toml("wording.toml"),
+                                           SEARCH_PARENTS, small, successors)}
+    assert {k: names["Merged Homes Limited"][k] for k in ("s", "r")} == {"s": "example-group", "r": "now"}
+    assert {k: names["Joined Housing Limited"][k] for k in ("s", "r")} == {"s": "sibling-homes", "r": "now"}
+    assert "optivo" in names["Example Group"]["k"]
+    # without the regulator's line, a shell whose name is a covered landlord's name is still never called small
+    names = {e["n"]: e for e in names_json(SEARCH_PROFILES, register, aliases, load_toml("wording.toml"),
+                                           SEARCH_PARENTS, small)}
+    assert "z" not in names["Optivo"] and "s" not in names["Optivo"]
+    assert names["Merged Homes Limited"].get("z") == 1      # no line and no shared name: the regulator's size stands
+
+
 def test_no_company_in_a_covered_group_gets_the_small_wording():
     profiled = {p["id"] for p in SEARCH_PROFILES}
     covered_groups = {SEARCH_REGISTER[i]["group_id"] or i for i in profiled}
@@ -367,6 +398,12 @@ def test_the_search_page_links_a_groups_company_to_the_group_and_counts_no_miss(
     r = _run_search_page(_search_names(), "Sibling Care")
     assert r["items"] == [s["group"].replace("{name}", "Sibling Care Limited").replace(
         "{group}", '<a href="landlords/sibling-homes/">Sibling Homes</a>')]
+    # a company the regulator records as merged into a landlord we cover (docs/DECISIONS.md, 40)
+    names = [*_search_names(), {"n": "Merged Homes Limited", "k": ["merged homes"], "s": "example-group",
+                                "g": "Example Group", "r": "now"}]
+    r = _run_search_page(names, "Merged Homes")
+    assert r["items"] == [s["now"].replace("{name}", "Merged Homes Limited").replace(
+        "{group}", '<a href="landlords/example-group/">Example Group</a>')]
 
 
 def test_the_search_page_counts_a_miss_when_it_finds_only_landlords_without_a_page():
@@ -502,7 +539,16 @@ def test_a_landlords_description_is_made_from_the_figures_its_page_shows():
     text = profile_description(merged, w)
     assert text.startswith("Joined A Much Longer Named Housing Group in April 2025. Grade C1") and len(text) <= 160
     assert "Ombudsman" not in text                                         # what doesn't fit is left out whole
-    for p in (_profile(), group, nothing, merged):
+    # shared owners' satisfaction with complaints handling, where it still fits, and for a landlord with only shared
+    # owners in place of the survey sentence (docs/DECISIONS.md, 40)
+    shared = {"period": "2025/26", "figures": [{"key": "TP01", "value": 40.2}, {"key": "TP09", "value": 12.5}]}
+    with_shared = _profile(grade={"grade": "C1", "date": "2026-03-04", "by": "L1", "by_name": ""},
+                           ombudsman={"period": "", "reports": []}, shared_owners=shared)
+    assert profile_description(with_shared, w).endswith("Shared owners: 12.5% satisfied with complaints handling.")
+    only = _profile(bands={"period": "2025/26", "peer": None, "headline": {"band": None}, "pillars": []},
+                    ombudsman={"period": "2025-26", "reports": []}, shared_owners=shared)
+    assert "Shared owners’ survey 2025/26: 40.2% satisfied." in profile_description(only, w)
+    for p in (_profile(), group, nothing, merged, with_shared, only):
         assert len(profile_description(p, w)) <= 160 and "review" not in profile_description(p, w).lower()
 
 
@@ -524,10 +570,11 @@ def test_titles_say_what_the_page_is_and_keep_the_sites_name_where_it_fits():
     p["bands"] |= {"other": [], "source": ""}
     p["ombudsman"] = {**p["ombudsman"], "earlier": [], "reports": [{**p["ombudsman"]["reports"][0], "_source": ""}]}
     html = profile_html(p, w)
-    assert "<title>Example Housing: tenant satisfaction and complaints | Where Landlords Stand</title>" in html
+    assert "<title>Example Housing: repairs, complaints and the regulator’s grade | Where Landlords Stand</title>" in html
     assert ('<meta name="description" content="Grade C1 (March 2026). Tenant survey 2025/26: 65.5% satisfied, bottom '
             'quarter of similar landlords. Ombudsman found fault in 59% of 316 findings (2025/26).">') in html
-    assert titled("Abri Group: tenant satisfaction and complaints", w).endswith(" | Where Landlords Stand")
+    assert titled("Abri Group: repairs, complaints and the regulator’s grade", w).endswith(" | Where Landlords Stand")
+    assert "review" not in w["profile"]["title"].lower()
 
 
 def test_an_areas_description_counts_its_landlords_and_names_the_one_with_most_homes():
@@ -644,7 +691,10 @@ def test_the_about_small_print_use_it_and_privacy_pages_say_what_the_owner_decid
     about = text_page(settings, w, "about")
     main = about.split('<main id="main" class="wts-wrap">')[1]
     assert main.startswith('<h1>About</h1><p class="wts-lede">Where Landlords Stand helps you find out what a social '
-                           "landlord is like before you bid for a home or accept an offer.")
+                           "landlord is like: your own landlord, if you rent from one or are a shared owner, or one named on a home "
+                           "you could bid for.")
+    # nothing says some readers are in a dispute with their landlord (the owner, 8 December 2026; docs/DECISIONS.md, 40)
+    assert "dispute" not in main and "complaint against your landlord" not in main
     for words in ("Where Landlords Stand is independent. It is not affiliated with or endorsed by the Regulator of "
                   "Social Housing, the Housing Ombudsman Service or any landlord.",
                   "Where They Stand is applying to register as a charity in England and Wales",
@@ -717,6 +767,12 @@ def test_the_ombudsman_section_counts_in_good_english_and_says_why_a_groups_comp
     html = profile_html(_page_profile(ombudsman={"period": "2025-26", "reports": reports,
                                                  "earlier": [{**reports[0], "period": "2024-25"}]}), w)
     assert "18 of the findings were severe failings." in html and "1 of the findings was a severe failing." in html
+    # Complaint Handling Failure Orders, by the Ombudsman's name, with its own definition (docs/DECISIONS.md, 40)
+    reports[0]["chfos"], reports[1]["chfos"] = 4.0, 0.0
+    chfo = profile_html(_page_profile(ombudsman={"period": "2025-26", "reports": reports, "earlier": []}), w)
+    assert "It issued 4 Complaint Handling Failure Orders." in chfo
+    assert "It issued no Complaint Handling Failure Orders." in chfo
+    assert "<summary>What is a Complaint Handling Failure Order?</summary>" in chfo
     assert "1 of the findings were" not in html
     assert "Little Homes is part of Example Housing. In 2025/26, the Housing Ombudsman looked at complaints about Little Homes." in html
     assert html.count("is part of") == 1                                     # not for the landlord's own report
@@ -1121,8 +1177,10 @@ def test_a_landlords_page_shows_the_regulators_other_grades_the_survey_size_and_
     p["bands"]["pillars"] = []
     html = profile_html(p, w)
     assert '<h3 id="grade">The regulator’s grade for how it treats tenants</h3>' in html
-    assert "How well it is run (governance): G1 on 29 October 2025." in html
-    assert "Whether it has enough money to keep going (viability): V2, given to its group, Example Group, on 25 November 2026." in html
+    assert "How well it is run (governance): G1 in October 2025." in html
+    assert "Whether it has enough money to keep going (viability): V2, given to its group, Example Group, in November 2026." in html
+    # grade dates as month and year only, as the judgements give them (docs/DECISIONS.md, 40)
+    assert "29 October 2025" not in html
     assert ("2,401 tenants answered Example Housing’s 2025/26 survey. Example Housing gives its margin of error as 2 "
             "percentage points") in html
     for key in ("register", "ombudsman", "severe"):
@@ -1166,3 +1224,216 @@ def test_a_link_whose_words_are_its_address_prints_without_it_again():
         '<a href="https://wheretheystand.uk/" class="wts-print-bare">wheretheystand.uk</a> has more')
     assert rich("[how the sites are paid for](https://wheretheystand.uk/donate)") == (
         '<a href="https://wheretheystand.uk/donate">how the sites are paid for</a>')
+
+
+def test_grade_dates_are_checked_against_each_landlords_judgements(tmp_path):
+    """`landlords check` warns where a grade's date doesn't fit the landlord's judgements, and changes nothing
+    (docs/DECISIONS.md, 40): a grade dated after the judgement that gives it (Mosscare's governance grade, 26 November
+    2026, in its judgement of 25 November), and a consumer grade dated before consumer grading began."""
+    from datetime import date
+
+    from landlords.checks import Report, check_grade_dates
+    from landlords.config import load_settings
+    from landlords.load.common import write_table
+    from landlords.load.grades import SCHEMA
+
+    s = load_settings(env={"LANDLORDS_DATA_DIR": str(tmp_path)})
+    base = {"name_published": "", "table": "current", "publication_type": "Narrative RJ", "for_profit": False,
+            "engagement": "", "explanation": "", "other_landlords": "", "name_change": "", "source_file": "",
+            "change": "Based on previous assessment", "publication_date": date(2026, 11, 25)}
+    write_table(s, "grades", [
+        {**base, "landlord_id": "A", "standard": "governance", "grade": "G1", "grade_date": date(2026, 11, 26)},
+        {**base, "landlord_id": "B", "standard": "consumer", "grade": "C1", "grade_date": date(2024, 3, 1)},
+        {**base, "landlord_id": "C", "standard": "consumer", "grade": "C2", "grade_date": date(2025, 8, 1)},
+    ], SCHEMA)
+    rep = Report()
+    check_grade_dates(s, rep)
+    (c,) = rep.checks
+    assert c["level"] == "warn" and c["ok"]
+    assert {(r["landlord_id"], r["why"]) for r in c["rows"]} >= {
+        ("A", "dated after the judgement that gives it"),
+        ("B", "a consumer grade dated before consumer grading began")}
+    assert not any(r["landlord_id"] == "C" for r in c["rows"])
+    assert "2 consumer" in c["detail"]          # dates on the 1st of a month are counted
+
+
+def test_every_compared_page_says_how_the_survey_was_done_and_why_it_matters():
+    """How a landlord asked its tenants is on every page that compares it, not only where it differs from similar
+    landlords, with one sentence on why it matters, checked against the regulator's 2025/26 report (docs/DECISIONS.md,
+    40)."""
+    from landlords.config import load_toml
+    from landlords.site import profile_html
+
+    w = load_toml("wording.toml")
+    same = profile_html(_page_profile(survey_note={"method": "telephone", "peer_method": "telephone", "same": True}), w)
+    assert "Example Housing asked tenants mostly by telephone, like most similar landlords. " + w["method_note"]["why"] \
+        in same
+    other = profile_html(_page_profile(survey_note={"method": "postal", "peer_method": "telephone", "same": False}), w)
+    assert "Example Housing asked tenants mostly by post. Most similar landlords asked by telephone." in other
+    assert w["method_note"]["why"] in other
+
+
+def test_shared_owners_results_have_a_section_of_their_own_and_are_never_banded():
+    """Shared owners' results, loaded and in the CSV, are on the page in a section of their own, as published, with no
+    band; a landlord with only shared owners says its results are below (docs/DECISIONS.md, 40)."""
+    from landlords.config import load_toml
+    from landlords.site import profile_html
+
+    w = load_toml("wording.toml")
+    shared = {"period": "2025/26", "source": "", "responses": 637.0, "margin_of_error": 3.5, "figures": [
+        {"key": "TP01", "label": "Satisfied with the landlord’s service overall", "unit": "%", "better": "higher",
+         "value": 27.6, "status": "value"},
+        {"key": "CH01_1", "label": "First-stage complaints per 1,000 homes", "unit": "", "better": "volume",
+         "value": 206.4, "status": "value"}]}
+    html = profile_html(_page_profile(shared_owners=shared), w)
+    section = html.split('<section aria-labelledby="shared">')[1].split("</section>")[0]
+    assert '<h2 id="shared">Shared owners, 2025/26</h2>' in section
+    assert "Example Housing also asked its shared owners." in section
+    assert "637 shared owners answered Example Housing’s 2025/26 survey." in section
+    assert "<td class=\"n\">27.6%</td>" in section and "<td class=\"n\">206.4</td>" in section
+    assert "quarter" not in section and "meter" not in section                 # never banded
+    only = _page_profile(shared_owners=shared, bands={"period": "2025/26", "peer": None, "headline": {"band": None},
+                                                       "pillars": [], "other": [], "source": ""})
+    html = profile_html(only, w)
+    assert "Example Housing’s 2025/26 survey results are for shared owners only." in html
+    assert "These are the answers of Example Housing’s shared owners" in html
+    assert "There are no tenant survey results" not in html
+
+
+def test_the_regional_median_is_the_regulators_and_is_context_not_a_rank():
+    """Beside overall satisfaction, the regulator's median for landlords in the same region, from its headline report,
+    labelled as context and not a rank (docs/DECISIONS.md, 40); none for a landlord in no one region."""
+    from landlords.config import load_toml
+    from landlords.score import rules
+    from landlords.site import profile_html
+
+    w = load_toml("wording.toml")
+    spec = rules()["regional_median"]
+    # the report's Figure 6, 2025/26, and the regulator's own grouping of regions (its 2024/25 file)
+    assert spec["medians"] == {"London": 63.1, "South": 74.4, "North": 76.9, "Midlands": 77.2}
+    assert spec["regions"]["East of England"] == "South" and "Mixed" not in spec["regions"]
+    html = profile_html(_page_profile(regional_median={"period": "2025/26", "group": "South", "median": 74.4,
+                                                       "source": ""}), w)
+    assert ("For context, the regulator’s middle figure for overall satisfaction, among landlords with most of their "
+            "homes in the South, was 74.4% in 2025/26. This is not a rank.") in html
+    assert "middle figure" not in profile_html(_page_profile(regional_median=None), w)
+
+
+def test_an_areas_page_says_what_share_of_each_landlords_homes_are_there_and_when_two_counts_differ():
+    """Research plan of 8 December 2026, L9 (docs/DECISIONS.md, 40)."""
+    from landlords.config import load_toml
+    from landlords.site_pages import area_html, share
+
+    w = load_toml("wording.toml")
+    t = w["area"]
+    p = {"id": "L1", "slug": "one-manchester", "name": "One Manchester", "grade": {}, "bands": {},
+         "homes": {"homes": 11328}}
+    q = {"id": "L2", "slug": "mosscare", "name": "Mosscare", "grade": {}, "bands": {}, "homes": {"homes": 9000}}
+    area = {"name": "Manchester", "slug": "manchester", "landlords": [(p, 11566, ""), (q, 4000, "")],
+            "sources": set(), "totals": {"L1": 11566, "L2": 8500}}
+    html = area_html(area, w, {})
+    assert t["share"] in html and t["share_note"] in html
+    assert 'data-label="Share of its homes">100%</td>' in html and ">47%</td>" in html
+    assert "One Manchester’s own page gives 11,328 homes in all of England, fewer than the 11,566 here." in html
+    assert "Mosscare’s own page" not in html
+    assert share(1, 1000) == "under 1%" and share(5, 0) == "–"
+
+
+# Search that finds what people type, topics, and guesses that are never matches (docs/DECISIONS.md, 40: the research
+# plan of 8 December 2026, L6, L8 and L10)
+
+
+def _search(names: list[dict], *queries: str) -> list[dict]:
+    """search.js's ``search`` on each query, run by node."""
+    import json
+    import shutil
+    import subprocess
+    from pathlib import Path
+
+    if not shutil.which("node"):
+        import pytest
+
+        pytest.skip("node not installed")
+    js = Path(__file__).parents[1] / "src/landlords/static/search.js"
+    script = (f"global.window={{}};global.document={{getElementById(){{return null}}}};require({json.dumps(str(js))});"
+              f"const n={json.dumps(names)};console.log(JSON.stringify({json.dumps(list(queries))}.map((q) => "
+              "{ const r = window.WLS.search(n, q); return Object.fromEntries(Object.entries(r).map(([k, v]) => "
+              "[k, Array.isArray(v) ? v.map((e) => e.n) : v])); })))")
+    return json.loads(subprocess.run(["node", "-e", script], capture_output=True, text=True, check=True).stdout)
+
+
+MESSY = [
+    {"n": "Cornerstone Housing", "s": "cornerstone", "k": ["cornerstone housing"], "t": "", "a": []},
+    {"n": "Paragon Asra Housing", "s": "paragon-asra", "k": ["pa housing", "paragon asra housing"], "t": "", "a": []},
+    {"n": "Peabody Trust", "s": "peabody-trust", "k": ["peabody trust"], "t": "", "a": []},
+    {"n": "Sanctuary Housing Association", "s": "sanctuary", "k": ["sanctuary", "sanctuary housing"], "t": "", "a": []},
+    {"n": "Lewisham Council", "s": "lewisham-council", "k": ["lewisham council", "london borough of lewisham"], "t": "", "a": []},
+    {"n": "One Vision Housing", "s": "one-vision", "k": ["one vision housing"], "t": "", "a": []},
+    {"n": "One Housing Group Limited", "k": ["one housing"], "s": "riverside", "g": "The Riverside Group", "r": "now"},
+    {"n": "Pal Homes Limited", "k": ["pal homes"], "z": 1},
+]
+
+
+def test_search_never_matches_in_the_middle_of_a_word_or_by_two_letters():
+    one, pa, pal = _search(MESSY, "one", "pa", "pal")
+    assert "Cornerstone Housing" not in one["covered"]                  # "one" is the end of "Cornerstone"
+    assert pa["covered"] == ["Paragon Asra Housing"]                     # only through its short name, "PA Housing"
+    assert pa["small"] == [] and pal["small"] == ["Pal Homes Limited"]   # "pa" is not the start of "Pal"
+
+
+def test_search_accepts_a_trailing_s_and_lists_a_better_matching_company_first():
+    plural, owner, one = _search(MESSY, "Peabodys", "Peabody's", "One Housing")
+    assert plural["covered"] == owner["covered"] == ["Peabody Trust"]
+    assert one["part"] == ["One Housing Group Limited"] and one["partFirst"] is True
+
+
+def test_similar_names_and_suggestions_are_never_matches_and_never_small():
+    lewisham, sanctury, nobody = _search(MESSY, "Lewisham Homes", "Sanctury", "Nobody At All")
+    assert lewisham["covered"] == [] and lewisham["similar"] == ["Lewisham Council"]
+    assert sanctury["covered"] == [] and sanctury["suggest"] == ["Sanctuary Housing Association"]
+    assert sanctury["small"] == [] and nobody["suggest"] == nobody["similar"] == []
+    # a guess is only for a name with a page, never one we know only as small
+    assert _search(MESSY, "Pal Hoes")[0]["suggest"] == []
+
+
+def test_the_search_page_offers_did_you_mean_and_similar_names_and_still_logs_the_miss():
+    from landlords.config import load_toml
+
+    s = load_toml("wording.toml")["search"]
+    r = _run_search_page(MESSY, "Sanctury")
+    assert r["items"][0] == s["suggest"].replace("{names}", '<a href="landlords/sanctuary/">Sanctuary Housing Association</a>')
+    assert r["status"] == s["found_suggest"] and r["posts"] == [{"q": "Sanctury"}]
+    assert "fewer than 1,000" not in "".join(r["items"])
+    r = _run_search_page(MESSY, "Lewisham Homes")
+    assert r["items"][:2] == [s["similar"], '<a href="landlords/lewisham-council/">Lewisham Council</a>']
+    assert r["status"] == s["found_similar"] and r["posts"] == [{"q": "Lewisham Homes"}]
+
+
+def test_a_topic_gets_a_short_answer_with_the_rights_page_and_names_still_match():
+    from landlords.config import load_toml
+
+    w = load_toml("wording.toml")
+    s = w["search"]
+    topics = w["search_topics"]["topic"]
+    assert {"repairs", "damp", "mould", "complaints", "service charge", "shared ownership", "rent increase"} <= {
+        x for t in topics for x in t["words"]}
+    ids = {r["id"] for r in load_toml("rights.toml")["section"]}
+    assert all(set(t["rights"]) <= ids for t in topics)
+    r = _run_search_page(MESSY, "damp")
+    damp = next(t for t in topics if "damp" in t["words"])
+    assert r["items"][0].startswith(damp["text"]) and '<a href="rights/#hazards">' in r["items"][0]
+    assert s["topic_name"] in r["items"][0] and r["items"][0].endswith(f'<button class="clear">{s["clear"]}</button>')
+    assert r["status"] == s["found_topic"] and r["posts"] == [] and len(r["items"]) == 1
+    # a name still matches as before, under the note
+    r = _run_search_page([*MESSY, {"n": "Repairs Homes", "s": "repairs-homes", "k": ["repairs homes"], "t": "", "a": []}], "Repairs")
+    assert r["items"][1].startswith('<a href="landlords/repairs-homes/">') and r["status"] == s["found_one"]
+
+
+def test_search_finds_a_landlord_by_its_earlier_names_and_without_association():
+    from landlords.config import load_toml
+    from landlords.site_pages import names_json
+
+    profiles = [{**SEARCH_PROFILES[0], "name": "Hyde Housing Association", "legal_name": "Hyde Housing Association Limited",
+                 "formerly": ["Old Name Homes Limited"]}]
+    names = names_json(profiles, SEARCH_REGISTER, [], load_toml("wording.toml"))
+    assert {"old name homes", "hyde", "hyde housing"} <= set(names[0]["k"])

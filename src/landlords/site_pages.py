@@ -27,6 +27,7 @@ from landlords.site import (
     fill,
     fill_html,
     first_fit,
+    month,
     nice_date,
     page,
     rich,
@@ -41,15 +42,22 @@ from landlords.statements import slot
 # Search
 
 
+_ASSOCIATION = re.compile(r"\bhousing association\b", re.IGNORECASE)
+
+
 def names_json(profiles: list[dict], reg: dict, aliases: list[dict], w: dict, parents: dict[str, str] | None = None,
-               small: set[str] | frozenset[str] = frozenset()) -> list[dict]:
+               small: set[str] | frozenset[str] = frozenset(), successors: dict[str, str] | None = None) -> list[dict]:
     """Every name a reader might search for. Profiled landlords carry their slug (``s``). Every other active landlord
     is listed too, so a search can say what we know of it:
 
     * in the group of a profiled landlord (``parents``, the SDR's group structure): that landlord's slug and name
       (``g``), with ``r`` "part" if it is the company's nearest profiled parent, or "group" if it is the one profiled
       company in the same group;
-    * known from the regulator's figures to have fewer than 1,000 homes (``small``): ``z``;
+    * otherwise, merged into or made part of a landlord with a page, as the regulator's judgements record it
+      (``successors``, ``judgement_successors``): that landlord, with ``r`` "now";
+    * known from the regulator's figures to have fewer than 1,000 homes (``small``): ``z``, but never where one of
+      its names is also a name of a landlord with a page (Optivo, now Southern Housing's former name): the reader
+      typed that landlord's name, so its size is not this company's to give (docs/DECISIONS.md, 40);
     * otherwise nothing more, and search claims nothing about its size.
     """
     from landlords.area import owner_map
@@ -57,12 +65,21 @@ def names_json(profiles: list[dict], reg: dict, aliases: list[dict], w: dict, pa
     by_id: dict[str, set[str]] = defaultdict(set)
     for a in aliases:
         by_id[a["landlord_id"]].add(a["alias"])
+
+    def keys(names) -> list[str]:
+        # each name as normalise() leaves it, and as typed without "Association" ("Hyde Housing" is the start of "Hyde
+        # Housing Association", which normalise() leaves as "hyde"; docs/DECISIONS.md, 40)
+        return sorted({k for n in names for k in (normalise(n), normalise(_ASSOCIATION.sub("Housing", n)))} - {""})
+
     out = []
     profiled = {p["id"]: p for p in profiles}
     for p in profiles:
-        names = {p["name"], p["legal_name"], *by_id[p["id"]]}
+        # with its earlier names, as the regulator's judgements and aliases.csv record them (docs/DECISIONS.md, 37, 40)
+        names = {p["name"], p["legal_name"], *by_id[p["id"]], *p.get("formerly", [])}
         out.append({"n": p["name"], "s": p["slug"], "t": w["types"].get(p["type"], p["type"]),
-                    "a": p["also_known_as"][:4], "k": sorted({normalise(n) for n in names} - {""})})
+                    "a": p["also_known_as"][:4], "k": keys(names)})
+    covered_keys = {k for e in out for k in e["k"]}
+    successors = successors or {}
     rest = [lid for lid, r in reg.items() if lid not in profiled and r["status"] == "active"]
     owners = owner_map(parents or {}, set(profiled), set(rest))
     in_group: dict[str, set[str]] = defaultdict(set)     # a group's top parent -> its profiled companies
@@ -72,14 +89,16 @@ def names_json(profiles: list[dict], reg: dict, aliases: list[dict], w: dict, pa
     for lid in rest:
         r = reg[lid]
         shown = landlord_name(r["legal_name"])
-        e = {"n": shown, "k": sorted({normalise(n) for n in (shown, r["legal_name"], *by_id[lid])} - {""})}
+        e = {"n": shown, "k": keys((shown, r["legal_name"], *by_id[lid]))}
         pid, how = owners[lid][0], "part"
         mates = in_group.get(r.get("group_id") or lid, set())      # a group's top parent has no group_id of its own
         if not pid and len(mates) == 1:
             pid, how = next(iter(mates)), "group"
+        if not pid and successors.get(lid) in profiled:
+            pid, how = successors[lid], "now"
         if pid:
             e |= {"s": profiled[pid]["slug"], "g": profiled[pid]["name"], "r": how}
-        elif lid in small:
+        elif lid in small and not covered_keys & set(e["k"]):
             e["z"] = 1
         out.append(e)
     return out
@@ -98,6 +117,43 @@ def search_facts(settings: Settings) -> tuple[dict[str, str], set[str]]:
     small |= {r["landlord_id"] for r in read_table(settings, "stock_area")
               if r["basis"] == "council total" and r["measure"] == "all_owned" and r["value"] < least}
     return parents, small
+
+
+# The regulator's lines on mergers in its judgements ("One Housing Group Limited became a subsidiary of The Riverside
+# Group Limited on 1 December 2021."; "Southern Housing Group Limited and Optivo amalgamated to form Southern Housing 16
+# December 2022."): the companies before the verb, the landlord after it
+_NAMES = r"[A-Z][\w&'’.() ,-]*?"
+_END = r"(?=\s+on\b|\s+-|\s+\(|\s+\d|\.|$)"
+_JOINED = [re.compile(rf"(?P<a>{_NAMES}) became (?:a subsidiary|subsidiaries) of (?P<b>{_NAMES}){_END}"),
+           re.compile(rf"(?P<a>{_NAMES}) (?:amalgamated|merged)(?: with (?P<c>{_NAMES}))? to (?:form|become) "
+                      rf"(?P<b>{_NAMES}){_END}"),
+           re.compile(rf"(?P<a>{_NAMES}) merged with (?P<b>{_NAMES}){_END}"),
+           re.compile(rf"(?P<a>{_NAMES}) transferred (?:its |their )?engagements to (?P<b>{_NAMES}){_END}")]
+
+
+def judgement_successors(grades: list[dict], reg: dict) -> dict[str, str]:
+    """Each registered company the regulator's judgements record as merged into, or made part of, another, by its
+    exact registered name: the code of the landlord it is now part of (docs/DECISIONS.md, 40). Only names that are
+    exactly one landlord's registered name count, so nothing is matched by guesswork; a line is read once."""
+    exact: dict[str, set[str]] = defaultdict(set)
+    for lid, r in reg.items():
+        exact[re.sub(r"\s+", " ", r["legal_name"]).strip().casefold()].add(lid)
+
+    def one(name: str) -> str:
+        ids = exact.get(re.sub(r"\s+", " ", name).strip().casefold(), set())
+        return next(iter(ids)) if len(ids) == 1 else ""
+
+    out: dict[str, str] = {}
+    for text in sorted({g.get("name_change") or "" for g in grades} - {""}):
+        for pattern in _JOINED:
+            for m in pattern.finditer(text):
+                to = one(m["b"])
+                before = m["a"] + (", " + m["c"] if m.groupdict().get("c") else "")
+                for name in re.split(r",\s*|\s+and\s+", before):
+                    lid = one(name)
+                    if lid and to and lid != to:
+                        out.setdefault(lid, to)
+    return out
 
 
 def filed_as(name: str) -> str:
@@ -179,9 +235,16 @@ def index_html(profiles: list[dict], w: dict, snap: dict | None = None) -> str:
     area; then every landlord, A to Z."""
     s = w["search"]
     letters = by_letter(profiles, lambda p: p["name"])
-    text = json.dumps({"areas": s["areas_link"],
-                       **{k: s[k] for k in ("none", "noted", "small", "unlisted", "unlisted_areas", "part", "group",
+    # topics typed in place of a name, each with the headings of the sections of Your rights it names (docs/DECISIONS.md,
+    # 40)
+    rights = {r["id"]: r["heading"] for r in load_toml("rights.toml").get("section", [])}
+    topics = [{"words": t["words"], "text": t["text"], "rights": [[i, rights[i]] for i in t["rights"]]}
+              for t in w.get("search_topics", {}).get("topic", [])]
+    text = json.dumps({"areas": s["areas_link"], "topics": topics,
+                       **{k: s[k] for k in ("none", "noted", "small", "unlisted", "unlisted_areas", "part", "group", "now",
                                             "found_one", "found", "found_none", "found_small", "found_unlisted",
+                                            "found_topic", "found_suggest", "found_similar", "suggest", "suggest_or",
+                                            "similar", "topic_rights", "topic_and", "topic_name",
                                             "postcode", "postcode_areas", "postcode_finder", "finder_url", "clear")}})
     parts = [f'<h1 class="wts-display">{esc(s["heading"])}</h1><p class="wts-lede">{esc(s["intro"])}</p>',
              '<div class="wts-ask-live lead"><div class="lead-main">'
@@ -216,6 +279,12 @@ def area_rows(settings: Settings, profiles: list[dict]) -> dict[str, dict]:
 
     by_id = {p["id"]: p for p in profiles}
     areas: dict[str, dict] = {}
+    # each landlord's rented homes in all of England's areas, from the same stock figures, for the share in each area
+    # (docs/DECISIONS.md, 40)
+    totals: dict[str, float] = defaultdict(float)
+    for a in read_table(settings, "landlord_area"):
+        if a["gss"].startswith("E") and a["rented_homes"]:
+            totals[a["profile_id"]] += a["rented_homes"]
     for a in read_table(settings, "landlord_area"):
         if not a["gss"].startswith("E") or a["profile_id"] not in by_id or not a["rented_homes"]:
             continue
@@ -232,7 +301,16 @@ def area_rows(settings: Settings, profiles: list[dict]) -> dict[str, dict]:
         a["landlords"].sort(key=lambda x: -x[1])
         a["council_url"] = council_url(settings, a["gss"])
         a["council_name"] = councils_covered(settings).get(a["gss"], "")
+        a["totals"] = {p["id"]: totals[p["id"]] for p, _, _ in a["landlords"]}
     return areas
+
+
+def share(homes: float, total: float) -> str:
+    """The share of a landlord's homes in England that are in one area, as a whole percentage ("under 1%" for a few)."""
+    if not total:
+        return "–"
+    value = 100 * homes / total
+    return "under 1%" if value < 0.5 else f"{value:.0f}%"
 
 
 def area_title(name: str, council: bool, w: dict) -> str:
@@ -270,10 +348,11 @@ def area_html(a: dict, w: dict, sources: dict) -> str:
                 f'<a href="../../landlords/{esc(p["slug"])}/">{esc(p["name"])}</a>'
                 f'{" *" if basis == "council total" else ""}</td>'
                 f'<td role="cell" class="n" data-label="{esc(t["homes"])}">{homes:,.0f}</td>'
+                f'<td role="cell" class="n" data-label="{esc(t["share"])}">{share(homes, a.get("totals", {}).get(p.get("id"), 0))}</td>'
                 f'<td role="cell" data-label="{esc(t["grade"])}">{esc(g)}</td>'
                 f'<td role="cell" data-label="{esc(t["overall"])}">{esc(band)}</td></tr>')
 
-    heads = [t["landlord"], t["homes"], t["grade"], t["overall"]]
+    heads = [t["landlord"], t["homes"], t["share"], t["grade"], t["overall"]]
     # Landlords with only a few homes here are in a second table, closed until opened, under the main one (where there
     # is a main one): they are listed, but don't fill the page
     few = [x for x in a["landlords"] if x[1] < t["few_under"]]
@@ -287,15 +366,21 @@ def area_html(a: dict, w: dict, sources: dict) -> str:
     sort = (f'<form class="sort wts-noprint" hidden><fieldset><legend class="wts-label">{esc(t["sort"])}</legend>'
             f'<div class="filter-choices">{radios}</div></fieldset></form>')
     # On a phone each row is drawn as a block, each figure under its heading (stack_table)
-    body = (f"<h1 id=\"area\">{esc(a['name'])}</h1><p>{fill(t['intro'], count=len(a['landlords']))}</p>{sort}"
+    # what the figures cover: all of each landlord's homes, not this area (docs/DECISIONS.md, 40)
+    body = (f"<h1 id=\"area\">{esc(a['name'])}</h1><p>{fill(t['intro'], count=len(a['landlords']))} "
+            f"{fill(t['covers'], area=a['name'])}</p>{sort}"
             f'<div class="scroll" tabindex="0" role="region" aria-labelledby="area">'
-            + stack_table(heads, rows, numeric=(1,)) + "</div>")
+            + stack_table(heads, rows, numeric=(1, 2)) + "</div>")
     if few:
         summary = fill(t["few_one"] if len(few) == 1 else t["few"], count=len(few), few=t["few_under"], area=a["name"])
         body += (f'<details class="few"><summary id="few">{summary}</summary>'
                  f'<div class="scroll" tabindex="0" role="region" aria-labelledby="few">'
-                 + stack_table(heads, [row(*x) for x in few], numeric=(1,)) + "</div></details>")
-    body += (f'<p class="hint">{esc(t["notes"])} {esc(t["stock_note"])}</p>'
+                 + stack_table(heads, [row(*x) for x in few], numeric=(1, 2)) + "</div></details>")
+    # where a landlord's page gives fewer homes for all of England than this table gives for the area: two counts
+    counts = [fill(t["two_counts"], name=p["name"], page=f'{p["homes"]["homes"]:,.0f}', here=f"{h:,.0f}", area=a["name"])
+              for p, h, basis in a["landlords"] if basis != "council total" and p.get("homes") and h > p["homes"]["homes"]]
+    body += (f'<p class="hint">{esc(t["notes"])} {esc(t["share_note"])} {esc(t["stock_note"])}</p>'
+             + "".join(f'<p class="hint">{c}</p>' for c in counts)
              + (f'<p class="hint">{esc(t["dash"])}</p>' if dash else "")
              + (f'<p class="hint">* {esc(t["council_note"])}</p>' if any(x[2] == "council total" for x in a["landlords"]) else "")
              + f'<p class="wts-note">{esc(w["card"]["refusal"])}</p>' + src.ref(*a["sources"])
@@ -347,7 +432,7 @@ def landlord_json(p: dict, w: dict) -> dict:
     return {
         "name": p["name"], "slug": p["slug"], "type": w["types"].get(p["type"], p["type"]),
         "homes": round(p["homes"]["homes"]) if p["homes"] else None,
-        "grade": p["grade"].get("grade"), "grade_date": nice_date(p["grade"]["date"]) if p["grade"].get("date") else "",
+        "grade": p["grade"].get("grade"), "grade_date": month(p["grade"]["date"]) if p["grade"].get("date") else "",
         "overall": head.get("value"), "overall_band": head.get("band"),
         "pillars": [{"label": x["label"], "band": x["band"]} for x in b.get("pillars", [])],
         "peer_group": (b.get("peer") or {}).get("peer_group_label", ""), "period": b.get("period", ""),
@@ -939,10 +1024,13 @@ def build_extra(settings: Settings, profiles: list[dict], out: Path, w: dict, ar
     """Write every page except the profiles and the method page (the stylesheet, scripts and fonts are in assets/,
     written by ``site.write_assets``). ``areas`` is ``area_rows``, if already worked out; ``previous``, the
     PAGE_DATES of the pages these replace (``robots_and_sitemap``)."""
+    from landlords.load.common import read_table
     from landlords.register import aliases, landlords
 
     parents, small = search_facts(settings)
-    (out / "names.json").write_text(json.dumps(names_json(profiles, landlords(), aliases(), w, parents, small),
+    reg = landlords()
+    successors = judgement_successors(read_table(settings, "grades"), reg)
+    (out / "names.json").write_text(json.dumps(names_json(profiles, reg, aliases(), w, parents, small, successors),
                                                separators=(",", ":")))
     from landlords import status
 

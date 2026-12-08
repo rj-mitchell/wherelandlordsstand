@@ -133,6 +133,9 @@ the kit's scale since 2.8.0 (h1 36px to 56px, h2 26px to 36px, h3 22px; the home
   well-known landlords to try under it ("Or try one: …"), and beside it, from 56rem (under it on a phone), the kit's
   strip of the latest figures: the newest years of the tenants' survey and the Ombudsman's figures in these pages,
   the day they were made, and a link to Status (`live_html`, from what the build read; static, with no script).
+  The search's results are a plain list: landlords with a page, then companies in their groups; when nothing
+  matches, "Did you mean …?" and similar names (never as matches), and for a topic such as "repairs" a short note
+  with links to Your rights (docs/DECISIONS.md, 40).
   Then the panel on finding landlords by council area, with the spine down its edge. Then it lists every landlord
   from A to Z in columns, each letter in a
   narrow column of its own beside its landlords, as in an index, with a row of links to each letter above the list.
@@ -146,7 +149,8 @@ the kit's scale since 2.8.0 (h1 36px to 56px, h2 26px to 36px, h3 22px; the home
   never reloads the page). Apostrophes, accents and capitals are ignored, so "kings lynn" finds King's Lynn. The
   filter is in the page with the `hidden` attribute and only the script shows it, so without the script the lists
   are exactly as before.
-- An area's table lists the landlords with 10 or more homes there; those with fewer are in a second table with the
+- An area's table lists the landlords with 10 or more homes there, each with its homes here and their share of its
+  homes in England (docs/DECISIONS.md, 40); those with fewer are in a second table with the
   same columns, which opens from a line under the first (a `<details>`, which needs no script). Above them, a choice
   of order, "Most homes here first" (as built) or "Name, A to Z", re-sorts both tables (`sort.js`, the page's only
   script; it is in the page with the `hidden` attribute and only the script shows it; never by grade or satisfaction,

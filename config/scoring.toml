@@ -80,6 +80,17 @@ complete_at = 100.0
 
 # Survey method note
 [survey_method]
-# A note is shown where a landlord's main survey method differs from the one most used in its peer group, because
-# results differ by method (TSM Headline Report 2024/25, 2.7).
+# Every page that compares a landlord says how it asked most of its tenants, and whether that differs from the one most
+# used in its peer group, because results differ by method (TSM Headline Report 2025/26, Table 2 and paragraph 73).
 labels = { "telephone" = "telephone", "internet" = "online", "face to face" = "face to face", "postal" = "post", "sms" = "text message", "other" = "other ways", "mixed" = "a mix of methods" }
+
+# The regional median, shown beside overall satisfaction as context, never as a rank or band (the research plan of
+# 8 December 2026, L4; docs/DECISIONS.md, 40). It is the regulator's own figure: median overall satisfaction (TP01) for
+# rented homes by predominant region, TSM 2025/26 Headline Report, Figure 6 (and paragraph 22). A landlord's region is
+# the TSM file's "Predominant region" (the region with 50% or more of its homes), put in the report's five groups as
+# the regulator's own 2024/25 file grouped the same landlords. A landlord the file calls "Mixed" gets none: its group
+# in the report could be Mixed or a broader region, which the file doesn't say.
+[regional_median]
+period = "2025/26"
+medians = { London = 63.1, South = 74.4, North = 76.9, Midlands = 77.2 }
+regions = { "London" = "London", "South East" = "South", "South West" = "South", "East of England" = "South", "East Midlands" = "Midlands", "West Midlands" = "Midlands", "North East" = "North", "North West" = "North", "Yorkshire and The Humber" = "North" }

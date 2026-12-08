@@ -162,7 +162,8 @@ Search results showed most pages under the same few words (November 2026): every
 we cover own homes in this area.", and a landlord's page didn't say what it holds for people who search for a
 landlord's "reviews" or "complaints". So (19 November 2026):
 
-- A landlord's title is "[name]: tenant satisfaction and complaints", and its description is made only from figures
+- A landlord's title is "[name]: tenant satisfaction and complaints" (replaced by 40: "[name]: repairs, complaints and
+  the regulator's grade"), and its description is made only from figures
   its page shows, in the page's terms: the regulator's grade and its month, overall satisfaction and its band among
   similar landlords, and the Ombudsman's latest share of findings at fault, as many as fit in 160 characters. The
   word "reviews" is not used: the tenant survey is the regulator's measure, not reviews.
@@ -917,3 +918,144 @@ Group's page and of Birmingham's area page).
 The shared package is wts-core 0.4.1 (the pinned wheel in `pyproject.toml`, `uv.lock`, and every shared workflow and
 action in CI at `@v0.4.1`). Its change, to the briefing checks' sentence splitting, touches nothing this site uses:
 the site has no briefings (6). The implementer's, following the plan.
+
+## 40. The research plan of 8 December 2026: what the site says about named landlords, and Batch 1
+
+The charity's plan of 8 December 2026 (`plans/2026-12-08-research-plan.md` in wheretheystand-charity), Batch 0's
+landlords section (R1 to R3) and Batch 1's (L1 to L10). The owner's answers there: the site widens its audience to
+current tenants and shared owners, as well as people deciding whether to bid, and no page says that some readers are in
+a dispute with their landlord (the owner, 8 Dec 2026, answer 1); misspelt names get "Did you mean …?" suggestions (the
+owner, 8 Dec 2026, answer 9). Everything else is the implementer's, following the plan.
+
+**Grade dates as a month and year (R1).** The regulator's table of 25 November 2026 has 34 grade dates on the 1st of
+a month that stand for the month, and three that don't fit the judgements (docs/DATA.md, "Regulatory judgements and
+gradings"). A landlord's page and compare now give every grade date as a month and year ("It
+gave Midland Heart grade C1 in March 2026"), as the judgements do; search results' descriptions already did. The
+downloads keep the date as published. `landlords check` has a new warning, "grade dates fit each landlord's
+judgements" (`checks.check_grade_dates`): a grade dated after the judgement that gives it; a consumer grade dated before
+consumer grading began (1 April 2024); a grade dated before April 2024 that no archived judgement of the landlord was
+published on; and a grade carried forward ("Based on previous assessment") whose date differs from the date the same
+grade had in an earlier copy of the table kept in `data/raw/`. Today it warns on Mosscare St Vincent's. The year slips
+(Midland Heart, Southern Housing) show only in the judgements' text, which the site doesn't read; the check will catch
+such a slip from the next table on, against the copies the server keeps. The publisher's figure is never changed (7). A
+letter to the regulator about the dates, for the owner to send: `outreach/2026-12/rsh-grade-dates.txt`. One row in
+the corrections log, dated 8 December 2026.
+
+**"Satisfied with the overall service" (R3).** The band for overall satisfaction says "{value} of tenants were
+satisfied with the overall service", as the survey asks (TP01), not "happy with the service" (`[bands] headline`).
+
+**Merged landlords are never called small (R2).** Optivo (4851), Southern Housing Group Limited (L4628), One Housing
+Group Limited (LH0171) and Longhurst Group Limited (L4277) are still active on the register, as shells the stock
+return calls Small, so a search for them said they had fewer than 1,000 homes. The flag is set in
+`site_pages.names_json`. Now:
+
+- Three former names, each with its primary source in its `source` column: Optivo and Southern Housing Group Limited
+  for Southern Housing (the archived judgements: "Southern Housing Group Limited and Optivo amalgamated to form Southern
+  Housing 16 December 2022"), and Longhurst Group Limited for Amplius Living (the regulator's withdrawn judgement page
+  on GOV.UK: "Longhurst Group Limited merged with Grand Union Housing Group Limited to form Amplius Living 16 December
+  2024"). Southern Housing's and Amplius Living's pages list them as earlier names.
+- A company the group structure doesn't link to a landlord with a page, but whose merger into one, or joining one, the
+  regulator records in its judgements, is "now part of" that landlord (`judgement_successors`; `[search] now`: "… is
+  now part of …, the regulator says."). Names are matched only as exactly one landlord's registered name. Today that
+  links One Housing Group to The Riverside Group ("became a subsidiary of The Riverside Group Limited on 1 December
+  2021"), Optivo and Southern Housing Group to Southern Housing, Howard Cottage and Welwyn Garden City Housing
+  Association to First Garden Cities Homes, and Rosewood Housing to Places for People Group.
+- A company whose name is also a name of a landlord with a page is never said to be small: the reader typed that
+  landlord's name.
+
+Checked as the plan asked: Longhurst Group is covered above. Chorus Homes Group and Chorus Homes (formerly Luminus) were
+Places for People's subsidiaries until at least November 2022 (the archived judgements), but neither the group
+structure nor any judgement links them to a landlord with a page now, and the stock return calls both Small, so search
+still says they have fewer than 1,000 homes, which is the regulator's own figure. One row in the corrections log,
+dated 8 December 2026.
+
+**A wider audience (L1; the owner, 8 Dec 2026, answer 1).** The home page's lede: "Look up your landlord, or one named on
+a home you could bid for, and see what the Regulator of Social Housing and the Housing Ombudsman have published about
+it." The About page's opening speaks to tenants and shared owners checking their own landlord as well as people who
+could bid; its "what matters most when you're deciding" lost "when you're deciding"; the rights page's introduction
+says it is for people who rent from a social landlord, shared owners and people looking for a home. Nothing says "dispute" or "complaint against your landlord" (a test
+checks the About page). The card's heading, "Before you bid", and the line about offers stay: they are what someone
+bidding needs, and do a current tenant no harm.
+
+**How the survey was done, always (L3).** Every page that compares a landlord now says how it asked most of its
+tenants, also when most similar landlords asked the same way ("… asked tenants mostly by telephone, like most similar
+landlords."), followed by one sentence on why it matters: "How tenants are asked can change the results. In the
+regulator's 2025/26 figures, tenants asked by post gave higher scores than tenants asked online." The claim was
+checked against the regulator's TSM 2025/26 Headline Report: Table 2 gives average satisfaction (TP01, rented homes)
+of 84.5% by post and 64.5% online, and paragraph 73 says the differences may reflect which tenants answer each way as
+well as the service; the sentence says only what the table shows. The Methodology page says the same. Before, a note
+appeared only where a landlord's method differed from its group's (97 of 351 pages).
+
+**Complaint Handling Failure Orders (L5).** The Ombudsman's Table 1 count of Complaint Handling Failure Orders, loaded
+and in `ombudsman.csv` since November, is now on the page: after each year's report, "It issued 4 Complaint Handling
+Failure Orders." (or "1 … Order", or "no …"), and as a column of the earlier figures, under the Ombudsman's own name for
+them. A short meaning opens from "What is a Complaint Handling Failure Order?", quoting the Ombudsman's definition
+from its tables' "Definitions" sheet word for word. The count is the Ombudsman's; nothing is added up (10).
+
+**Shared owners (L2).** Shared owners' results (the regulator's low-cost home ownership, LCHO, table), loaded and in
+`tenant-satisfaction-measures.csv` but left off the pages, now have a section of their own after the figures for
+rented homes: "Shared owners, 2025/26", with how many answered and the landlord's margin of error, then each published
+figure (TP01 and TP05 to TP12; the complaints counts and times where published), and "Shared owners aren't asked
+about repairs." They are never banded, as `config/scoring.toml` always said (`profile.shared_owners`). 60 landlords
+have the section. The five landlords whose 2025/26 results are for shared owners only (the plan counted three, from
+2024/25: Heylo Housing, ReSI Homes, M&G Affordable Living, Sparrow Shared Ownership and Legal & General Affordable
+Homes) say so in the card, in place of "There are no tenant survey results", and their section is worded for them.
+
+**Titles and descriptions (L7).** A landlord's title is "[name]: repairs, complaints and the regulator's grade |
+Where Landlords Stand", in the words people search with; still never "reviews" (19, 28; a test checks). The figures
+keep the publishers' names. The description keeps its build (merger, grade, survey, Ombudsman) and adds "Shared owners:
+12.5% satisfied with complaints handling." last, where it still fits in 160 characters, which today it does on no page,
+as the other four fill them; a landlord with only shared owners gives "Shared owners' survey 2025/26: 40.2%
+satisfied." in place of the survey sentence (5 pages).
+
+**The regional median, as context (L4).** Under the overall satisfaction band: "For context, the regulator's middle
+figure for overall satisfaction, among landlords with most of their homes in the South, was 74.4% in 2025/26. This is
+not a rank.", with the headline report as its source. It is the regulator's own figure (TSM 2025/26 Headline Report,
+Figure 6), not one worked out here, so nothing is added to the method; the landlord's region is the TSM file's
+"Predominant region", put in the report's groups as the regulator's own 2024/25 file grouped the same landlords
+(`[regional_median]` in `config/scoring.toml`; docs/DATA.md, "TSM 2025/26"). It is shown for rented homes only (the
+figure is for rented homes), in the year it is for, and not for the 31 landlords the file calls "Mixed", whose group in
+the report the file doesn't give: 321 pages have it. No band, no order, nothing compared with it (2).
+
+**What an area's figures cover (L9).** An area's page lists each landlord's grade and satisfaction, which are for all
+its homes, while the homes column is for the area alone; a reader in Manchester could take One Manchester's figures as
+Manchester's, and see 11,566 homes here against 11,328 on its own page. The page now says so above the table: "Each
+landlord's grade, satisfaction and complaints figures are for all its homes, not just those in {area}." A new column,
+"Share of its homes", gives the homes here as a whole percentage of the rented homes the same stock figures give it in
+all of England ("under 1%" below a half; worked out here, and the note under the table says so). Where a landlord's own
+page gives fewer homes for England than the table gives for the area, a line under the table says they are two
+different counts, the survey count and the regulator's stock figures (16 area pages). Implementer's choice: the share
+uses the stock figures on both sides, so it never goes over 100%; council totals (marked *) are left out of the note.
+
+**Topics in the search box (L6).** A search for a topic rather than a name ("repairs", "damp", "mould",
+"complaints", "service charge", "shared ownership", "rent increase" and a few forms of each) gets a short note: where
+the topic is on a landlord's page, the sections of Your rights on it (linked by their ids, with the rights page's own
+headings), and "To see a landlord's figures, type its name in the box", with the Clear button. The words are a fixed
+list (`[[search_topics.topic]]` in `config/wording.toml`), matched only whole, as `norm()` leaves them; names still
+match as before, listed under the note. Implementer's choices: where the site has no figures on a topic (damp and
+mould, service charges, rents) the note says so first; a topic is not sent as a missed search, since it is not a
+name.
+
+**Search that finds what people type (L8).** `search.js` no longer matches in the middle of a word (Cornerstone for
+"one"), and a word of one or two letters matches only a whole word (so "pa" is not the start of "Paragon"); 1,452
+searches for the start of every landlord's name rank no landlord lower than before. A trailing "s" is accepted
+("Peabodys", "Peabody's"). Where a company in a group matches better than any landlord with a page and links to
+another landlord's page, it is listed first ("One Housing": One Housing Group, now part of Riverside, before One Vision
+Housing). When nothing with a page matches, search tries again without "housing", "homes", "trust" and "council", and
+lists what that finds under "No landlord has exactly that name. These names are similar, but may not be the one you
+want:", never as a match ("Lewisham Homes" lists Lewisham Council). A landlord's earlier names (decision 37) are now
+search keys, and each name is also a key with "Housing Association" as "Housing" ("Hyde Housing", which `normalise()`
+turned into "hyde housing" against the name's "hyde"). Aliases added, each with its primary source in `source`: MTVH
+(Metropolitan Housing Trust, a new row beside the Ombudsman's "MTV"), SNG, PA Housing, PCH (each as the regulator's
+judgement names it), Barnet Homes (managing body for Barnet Council: the regulator's judgement of 29 October 2025) and
+Yarlington Housing Group (former, Abri: Abri's own notice of 30 June 2021). Still leads, with no primary source found
+in this round: Family Mosaic, Circle, WCHG, MSV, AmicusHorizon, Viridian, Guinness Trust, Lewisham Homes, Homes for
+Haringey. Chelmer Housing Partnership was already a name of Delta Housing. No bare "pa" or "YHG". The real
+missed-search log is on the server, so it is for the owner's weekly email, not this round.
+
+**"Did you mean …?" (L10; the owner, 8 Dec 2026, answer 9).** When nothing with a page matches, a landlord with a page
+whose name, or its first words, is one letter from what was typed (two for eight letters or more; five letters at the
+least, so no initials are guessed) is offered as "Did you mean Sanctuary Housing Association?", a link, never as a
+match. Only landlords with a page are suggested, so a suggestion never says "fewer than 1,000 homes" about a name the
+reader didn't type. A search answered only by a suggestion or similar names is still sent as a missed search, so the
+owner can add the name.

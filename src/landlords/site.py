@@ -494,8 +494,15 @@ def profile_description(p: dict, w: dict) -> str:
     if bands_shown(p) and head.get("band") and head.get("value") is not None:
         satisfaction = t["satisfaction"].format(period=b["period"], value=pct(head["value"]),
                                                 band=band_name(head["band"]), peers=b["peer"]["peers"] - 1)
+    sh = p.get("shared_owners") or {}
+    shared_figure = {f["key"]: f["value"] for f in sh.get("figures", [])}
+    shared = ""
+    if not bands_shown(p) and shared_figure.get("TP01") is not None:
+        satisfaction = t["shared_survey"].format(period=sh["period"], value=pct(shared_figure["TP01"]))
     elif not bands_shown(p) and b.get("period"):
         satisfaction = t["no_survey"].format(period=b["period"])
+    if bands_shown(p) and shared_figure.get("TP09") is not None:
+        shared = t["shared"].format(value=pct(shared_figure["TP09"]))
     om, om_short = "", ""
     if not p["ombudsman"]["reports"] and p["ombudsman"]["period"]:
         om = om_short = t["no_ombudsman"].format(period=year(p["ombudsman"]["period"]))
@@ -504,10 +511,10 @@ def profile_description(p: dict, w: dict) -> str:
         figures = {"rate": f'{100 * r.get("maladministration_rate", 0):.0f}%',
                    "findings": f'{r.get("findings_in_jurisdiction", 0):,.0f}', "period": year(r["period"])}
         om, om_short = t["ombudsman"].format(**figures), t["ombudsman_short"].format(**figures)
-    if not (g.get("grade") or bands_shown(p) or p["ombudsman"]["reports"]):
+    if not (g.get("grade") or bands_shown(p) or p["ombudsman"]["reports"] or sh):
         return t["fallback"].format(name=p["name"])
-    out = first_fit(merged, grade, satisfaction, om)
-    return out if om in out else first_fit(merged, grade, satisfaction, om_short)
+    out = first_fit(merged, grade, satisfaction, om, shared)
+    return out if om in out else first_fit(merged, grade, satisfaction, om_short, shared)
 
 
 def names_and(names: list[str]) -> str:
@@ -603,9 +610,9 @@ def profile_html(p: dict, w: dict, area_slugs: dict[str, str] | None = None,
     gs = [f'<h3 id="grade">{esc(w["grade"]["heading"])}</h3>']
     if g.get("grade"):
         if g["by"] == p["id"]:
-            gs.append(f'<p class="grade">{esc(g["grade"])}</p><p>{fill(w["grade"]["graded"], name=name, grade=g["grade"], date=nice_date(g["date"]))}</p>')
+            gs.append(f'<p class="grade">{esc(g["grade"])}</p><p>{fill(w["grade"]["graded"], name=name, grade=g["grade"], date=month(g["date"]))}</p>')
         else:
-            gs.append(f'<p class="grade">{esc(g["grade"])}</p><p>{fill(w["grade"]["group_graded"], group=g["by_name"], name=name, grade=g["grade"], date=nice_date(g["date"]))}</p>')
+            gs.append(f'<p class="grade">{esc(g["grade"])}</p><p>{fill(w["grade"]["group_graded"], group=g["by_name"], name=name, grade=g["grade"], date=month(g["date"]))}</p>')
         gs.append(f'<p>{esc(w["grade"].get(g["grade"], ""))} {esc(w["grade"]["scale"])}</p>')
     else:
         gs.append(f'<p>{fill(w["grade"]["not_graded"], name=name)}</p>')
@@ -615,7 +622,7 @@ def profile_html(p: dict, w: dict, area_slugs: dict[str, str] | None = None,
         lis = []
         for o in g["others"]:
             by = "" if o["by"] == p["id"] else fill(w["grade"]["by_group"], group=o["by_name"])
-            lis.append(f'<li>{fill(w["grade"][o["standard"]], grade=o["grade"], by="@@BY@@", date=nice_date(o["date"])).replace("@@BY@@", by)}</li>')
+            lis.append(f'<li>{fill(w["grade"][o["standard"]], grade=o["grade"], by="@@BY@@", date=month(o["date"])).replace("@@BY@@", by)}</li>')
         gs.append(f'<p>{esc(w["grade"]["others"])}</p><ul class="list">{"".join(lis)}</ul>'
                   f'<p>{esc(w["grade"]["others_scale"])}</p>')
     if g.get("under_review"):
@@ -641,6 +648,11 @@ def profile_html(p: dict, w: dict, area_slugs: dict[str, str] | None = None,
                     key = "up" if t["direction"] == "up" else "down"
                     trend = f' <span class="trend">{"↑" if key == "up" else "↓"} {fill(w["bands"][key], old_band=band_name(t["old_band"]), old_period=t["old_period"])}</span>'
                 bs.append(f'<p class="band">{meter(item["band"])}<span>{text}{trend}</span></p>')
+                rm = p.get("regional_median")
+                if is_head and rm and rm["period"] == b["period"]:
+                    # the regulator's median for the region, as context: not a rank (docs/DECISIONS.md, 40)
+                    bs.append(f'<p class="note">{fill(w["regional"]["text"], area=w["regional"]["areas"][rm["group"]], median=pct(rm["median"]), period=rm["period"])}</p>'
+                              + src.ref(rm["source"]))
             else:
                 bs.append(f'<p class="band">{meter(None)}<span>{fill(w["bands"]["not_scored"], label=item["label"])}</span></p>')
         bs.append(f'<p class="src">{esc(w["bands"]["explain"])}</p>')
@@ -653,6 +665,9 @@ def profile_html(p: dict, w: dict, area_slugs: dict[str, str] | None = None,
             bs.append(f'<p class="note">{said}</p>')
         if grp.get("survey_without"):
             bs.append(f'<p class="note">{group_sentence(w["group"]["survey_without"], grp["survey_without"])}</p>')
+    elif p.get("shared_owners"):
+        # a landlord with only shared owners: its results are below, and never banded (docs/DECISIONS.md, 40)
+        bs.append(f'<p>{fill(w["bands"]["shared_only"], name=name, period=p["shared_owners"]["period"])}</p>')
     else:
         bs.append(f'<p>{fill(w["bands"]["no_results"], name=name, period=b.get("period", ""))}</p>')
         why = p.get("reporting")
@@ -666,9 +681,13 @@ def profile_html(p: dict, w: dict, area_slugs: dict[str, str] | None = None,
             bs.append(f'<p class="note">{fill(w["bands"][key], name=name, period=why["from_period"], other="@@OTHER@@").replace("@@OTHER@@", link)}</p>')
     for n in p["regulator_notes"]:
         bs.append(f'<p class="note">{regulator_note(n["note"], w)}</p>')
-    if p["survey_note"]:
+    if p["survey_note"] and bands_shown(p):
+        # how it asked its tenants, on every page that compares it, and why that matters (docs/DECISIONS.md, 40)
         labels = rules()["survey_method"]["labels"]
-        bs.append(f'<p class="note">{fill(w["method_note"]["text"], name=name, method=labels.get(p["survey_note"]["method"], p["survey_note"]["method"]), peer_method=labels.get(p["survey_note"]["peer_method"], p["survey_note"]["peer_method"]))}</p>')
+        n = p["survey_note"]
+        said = fill(w["method_note"]["same" if n.get("same") else "text"], name=name,
+                    method=labels.get(n["method"], n["method"]), peer_method=labels.get(n["peer_method"], n["peer_method"]))
+        bs.append(f'<p class="note">{said} {esc(w["method_note"]["why"])}</p>')
     card.append("<section>" + "".join(bs) + src.ref(b.get("source", "")) + slot("bands") + "</section>")
 
     om = p["ombudsman"]
@@ -688,12 +707,18 @@ def profile_html(p: dict, w: dict, area_slugs: dict[str, str] | None = None,
             if r.get("severe_maladministration"):
                 severe = r["severe_maladministration"]
                 os_.append(" " + fill(t["severe_one" if severe == 1 else "severe"], severe=f'{severe:,.0f}'))
+            # its Complaint Handling Failure Orders, in its own words (docs/DECISIONS.md, 40)
+            if r.get("chfos") is not None:
+                n = r["chfos"]
+                os_.append(" " + fill(t["chfos_none" if not n else "chfos_one" if n == 1 else "chfos"], chfos=f"{n:,.0f}"))
             if findings < t["small_under"]:
                 os_.append(" " + esc(t["small"]))
             os_.append("</p>")
         os_.append(f'<p class="src">{esc(t["change"])}</p>')
         if any(r.get("severe_maladministration") for r in om["reports"]):
             os_.append(define("severe", w))
+        if any(r.get("chfos") is not None for r in om["reports"]):
+            os_.append(define("chfos", w))
     elif om["period"] and (grp.get("parent_ombudsman") or {}).get("period") == om["period"]:
         # its group's page has the Ombudsman's figures for the year: say so, not that it had too few findings
         g_ = grp["parent_ombudsman"]
@@ -749,17 +774,38 @@ def profile_html(p: dict, w: dict, area_slugs: dict[str, str] | None = None,
                    f'<tbody>{"".join(rows)}</tbody></table></div>{src.ref(b.get("source", ""))}'
                    + define("decent_homes", w) + define("complaints", w))
 
+    sh = p.get("shared_owners")
+    if sh:
+        # shared owners' results, as published and unbanded, beside the year's rented results (docs/DECISIONS.md, 40)
+        t = w["shared"]
+        rows = "".join(f'<tr><td>{esc(measure_label(m, w))}</td><td class="n">'
+                       f'{esc(pct(m["value"]) if m["unit"] == "%" else f"{m["value"]:,.1f}")}</td></tr>'
+                       for m in sh["figures"])
+        said = [fill(t["intro" if bands_shown(p) else "intro_only"], name=name)]
+        if sh.get("responses"):
+            said.append(fill(t["responses"], responses=f'{sh["responses"]:,.0f}', name=name, period=sh["period"]))
+            if sh.get("margin_of_error") is not None:
+                said.append(fill(w["bands"]["margin"], name=name, moe=moe(sh["margin_of_error"])))
+        out.append(f'<section aria-labelledby="shared"><h2 id="shared">{fill(t["heading"], period=sh["period"])}</h2>'
+                   f'<p>{" ".join(said)}</p><div class="scroll" tabindex="0" role="region" aria-labelledby="shared">'
+                   f'<table><thead><tr><th scope="col">{esc(t["measure"])}</th><th scope="col" class="n">'
+                   f'{esc(t["figure"])}</th></tr></thead><tbody>{rows}</tbody></table></div>'
+                   f'<p class="note">{esc(t["not_asked"])}</p>{src.ref(sh["source"])}</section>')
+
     if om["earlier"]:
         def named(r: dict) -> str:
             # a report on a company in the group with a page of its own links to that page
             return f'<a href="../{esc(r["_page"])}/">{esc(r["name"])}</a>' if r.get("_page") else esc(r["name"])
 
         rows = "".join(f'<tr><td>{esc(year(r["period"]))}</td><td>{named(r)}</td><td class="n">{r.get("findings_in_jurisdiction", 0):,.0f}</td>'
-                       f'<td class="n">{100 * r.get("maladministration_rate", 0):.0f}%</td></tr>' for r in om["earlier"])
+                       f'<td class="n">{100 * r.get("maladministration_rate", 0):.0f}%</td>'
+                       f'<td class="n">{"–" if r.get("chfos") is None else f"{r['chfos']:,.0f}"}</td></tr>'
+                       for r in om["earlier"])
         out.append(f'<h2 id="earlier">Earlier Ombudsman figures</h2><p>{esc(w["ombudsman"]["change"])}</p>'
                    f'<div class="scroll" tabindex="0" role="region" aria-labelledby="earlier"><table><thead><tr>'
                    f'<th scope="col">Year</th><th scope="col">Name in the report</th><th scope="col" class="n">Findings</th>'
-                   f'<th scope="col" class="n">At fault</th></tr></thead><tbody>{rows}</tbody></table></div>'
+                   f'<th scope="col" class="n">At fault</th><th scope="col" class="n">{esc(w["ombudsman"]["chfos_column"])}</th>'
+                   f'</tr></thead><tbody>{rows}</tbody></table></div>'
                    f'{src.ref(*[r["_source"] for r in om["earlier"]])}')
 
     if p["type"] == "council":
@@ -852,8 +898,8 @@ and the Ombudsman’s figures are shown beside the bands and are never mixed in.
 <h2>5. Changes since last year</h2>
 <p>An arrow shows when a landlord has moved to a different band since the year before.</p>
 <h2>6. Survey method</h2>
-<p>Tenants answer differently on the phone, online and by post. Where a landlord asked mostly in a different way from
-most similar landlords, we say so.</p>
+<p>Tenants answer differently on the phone, online and by post. {esc(w["method_note"]["why"])} Each landlord’s page says
+how it asked most of its tenants, and whether most similar landlords asked in the same way.</p>
 <h2>Figures shown but not compared</h2>
 <p>{esc("; ".join(r["measures"][m]["label"] for m in shown))}. Complaints and anti-social behaviour cases are counts:
 a high number can mean tenants find it easy to complain or report. Safety checks are shown as “all done” or the

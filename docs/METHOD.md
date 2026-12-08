@@ -16,13 +16,14 @@ Each profiled landlord's page opens with a "Before you bid" card:
 3. The regulator's consumer grade (C1–C4) and its date. Where the landlord itself has none but a registered parent
    does, the parent's grade, named as the group's. Gradings under review and enforcement notices, if any.
 4. Bands among similar landlords for overall satisfaction (TP01) and three pillars, with arrows for moves since the
-   year before. The regulator's notes about the landlord's results, and a note on survey method where it differs from
-   its peers'.
+   year before. The regulator's notes about the landlord's results, and how it asked most of its tenants, beside how
+   most similar landlords did.
 5. The Housing Ombudsman's figures, as it publishes them, for the latest year, for each registered company in the
    landlord's group that has a report; otherwise a line saying there is no report and why.
 6. Safety checks: "all done", or each check with the published share of homes that had it.
 
-Below the card: every figure behind the bands, the measures shown but not compared, earlier Ombudsman figures, the
+Below the card: every figure behind the bands, the measures shown but not compared, shared owners' results (as
+published, never banded), earlier Ombudsman figures, the
 council areas where it has homes, and the list of source files. Every figure links to its file.
 
 ## The steps
@@ -79,7 +80,10 @@ number of measures.
 
 ### 7. Survey method
 
-A note where the landlord's predominant survey method differs from its group's most common one.
+Every page that compares a landlord says how it asked most of its tenants (its predominant survey method) and
+whether that is its group's most common one, then why it matters: in the regulator's 2025/26 figures, tenants asked
+by post gave higher scores on average than tenants asked online (TSM 2025/26 Headline Report, Table 2: 84.5% against
+64.5%; paragraph 73). Until 8 December 2026 only a method that differed was mentioned (docs/DECISIONS.md, 40).
 
 ### Measures shown but not compared
 
@@ -117,8 +121,9 @@ surveyed mainly by text message.
    directly (which bunches pillar scores in the middle bands).
 5. Churn: 255 of 363 profiles show at least one band move since 2023/24. Should a move need to be larger (for
    example, two bands, or a change in the published figure beyond the survey's margin of error)?
-6. Survey method note: 111 landlords get it, because every group's most common method is telephone. Should the note
-   be kept for methods the regulator found to differ most (internet, postal, face to face)?
+6. Survey method note: since 8 December 2026 every compared landlord's page says how it asked its tenants; 97 of 351
+   asked mostly in a different way from their group (every group's most common method is telephone). Should a
+   landlord's own satisfaction by method (published by the regulator for each method used) be shown beside it?
 7. Margins of error. The TSM data gives each landlord's survey margin of error. Small landlords'
    bands may move on noise. Should bands carry a "small survey" note, or be withheld below a sample size?
 8. Repairs and homes for landlords with excluded surveys is scored on its three management measures alone (half of

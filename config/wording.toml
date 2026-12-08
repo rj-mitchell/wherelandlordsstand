@@ -64,13 +64,17 @@ rights_link = "Your rights if you’re offered a home"
 register = ["What is the housing register?", "The council’s list of people waiting for a social home. Your place on it, often called your band or priority, decides which homes you can bid for."]
 ombudsman = ["What is the Housing Ombudsman?", "The Housing Ombudsman Service looks into complaints that tenants’ landlords haven’t put right. It is free and independent. You can go to it once you have been through your landlord’s own complaints process."]
 severe = ["What is a severe failing?", "The Ombudsman calls it “severe maladministration”. It means the landlord failed in a way that had a serious effect on the tenant, and didn’t put it right."]
+# The Ombudsman's own definition, from the "Definitions" sheet of its landlord tables, quoted
+chfos = ["What is a Complaint Handling Failure Order?", "The Housing Ombudsman says: “Complaint Handling Failure Orders (CHFOs) are issued if the landlord fails to comply with the conditions of membership of the Housing Ombudsman Scheme. This includes failing to comply with the Complaint Handling Code and failing to provide evidence requested by the Ombudsman.”"]
 decent_homes = ["What is the Decent Homes Standard?", "The government’s basic standard for social homes. A home meets it if it has no serious hazards, is in a reasonable state of repair, has reasonably modern kitchens and bathrooms, and is warm enough."]
 complaints = ["What are first- and second-stage complaints?", "Landlords deal with complaints in two stages. At the first stage the landlord looks into the complaint and replies. If you’re not happy with the reply, you can ask for the second stage: another look by someone else at the landlord. After that you can go to the Housing Ombudsman."]
 
 [profile]
 # A landlord's page in search results: its title, and a description made from the figures the page shows, as many of
 # these sentences as fit in 160 characters, in this order (site.profile_description). {date} is a month and year.
-title = "{name}: tenant satisfaction and complaints"
+# The title in the words people search with (the research plan of 8 December 2026, L7; docs/DECISIONS.md, 40); never
+# "reviews" (19, 28). The figures on the page keep the publishers' own names.
+title = "{name}: repairs, complaints and the regulator’s grade"
 # Under a landlord's name, after its type, where the page shows a name other than the one it is registered under
 # ("Camden Council" for London Borough of Camden Council; docs/DECISIONS.md, 31)
 registered_as = "registered as {legal_name}"
@@ -84,6 +88,10 @@ ombudsman_short = "Ombudsman found fault in {rate} of {findings} findings."
 # when the page says there are none
 no_survey = "No tenant survey results for {period}."
 no_ombudsman = "No Ombudsman report for {period}."
+# Shared owners' figures, after the others where they still fit (docs/DECISIONS.md, 40): their satisfaction with
+# complaints handling (TP09), or, for a landlord with only shared owners, in place of the tenant survey sentence
+shared = "Shared owners: {value} satisfied with complaints handling."
+shared_survey = "Shared owners’ survey {period}: {value} satisfied."
 # when the page has none of those figures
 fallback = "{name}: grade, tenant satisfaction compared with similar landlords, Ombudsman complaints and safety checks."
 
@@ -121,8 +129,8 @@ sister = "[Where Councils Stand](https://wherecouncilsstand.com/), a sister site
 
 [grade]
 heading = "The regulator’s grade for how it treats tenants"
-graded = "The Regulator of Social Housing checks how well landlords treat tenants. It gave {name} grade {grade} on {date}."
-group_graded = "The Regulator of Social Housing checks how well landlords treat tenants. It gave {group}, which {name} is part of, grade {grade} on {date}."
+graded = "The Regulator of Social Housing checks how well landlords treat tenants. It gave {name} grade {grade} in {date}."
+group_graded = "The Regulator of Social Housing checks how well landlords treat tenants. It gave {group}, which {name} is part of, grade {grade} in {date}."
 not_graded = "The Regulator of Social Housing has not yet given {name} a grade for how it treats tenants."
 under_review = "The regulator is looking into {name} again (since {date})."
 enforcement = "The regulator issued an enforcement notice to {name} on {date}."
@@ -136,8 +144,8 @@ C4 = "C4 means there are very serious failings. The landlord must make big chang
 # (V1 to V4), beside the consumer grade, with their dates (docs/DECISIONS.md, 38). {by} is "" for the landlord's own
 # grade, or ", given to its group, {group}," for its group's.
 others = "The regulator also grades how well it is run and its money:"
-governance = "How well it is run (governance): {grade}{by} on {date}."
-viability = "Whether it has enough money to keep going (viability): {grade}{by} on {date}."
+governance = "How well it is run (governance): {grade}{by} in {date}."
+viability = "Whether it has enough money to keep going (viability): {grade}{by} in {date}."
 by_group = ", given to its group, {group},"
 others_scale = "These go from G1 and V1 (best) to G4 and V4 (worst)."
 # on a council's page: councils get the consumer grade only
@@ -146,7 +154,7 @@ council_only = "Councils get only this grade from the regulator. It doesn’t gr
 [bands]
 heading = "Compared with similar landlords"
 intro = "We compared {name} with {peers} similar landlords: {peer_label}. These are tenants’ answers to the {period} survey and the landlord’s own records."
-headline = "Overall satisfaction: {value} of tenants were happy with the service. That puts it in the {band} of similar landlords."
+headline = "Overall satisfaction: {value} of tenants were satisfied with the overall service. That puts it in the {band} of similar landlords."
 pillar = "{label}: in the {band}."
 not_scored = "{label}: not enough figures to compare."
 up = "Up from {old_band} in {old_period}."
@@ -159,6 +167,8 @@ lower_better = { RP01 = "{band} (fewer homes below the standard is better)", oth
 # four letters of its code (site.measure_label). A high count isn't simply worse (docs/METHOD.md), so it says why.
 volume = { CH01 = "a high number can mean it’s easy to complain", NM01 = "a high number can mean it’s easy to report" }
 no_results = "There are no tenant survey results for {name} for {period}."
+# A landlord whose survey results are for shared owners only (docs/DECISIONS.md, 40)
+shared_only = "{name}’s {period} survey results are for shared owners only. We don’t compare them with other landlords. They are below, under “Shared owners”."
 # When a landlord stops publishing its own results (data_static/reporting.csv says why, from the regulator's files).
 # {other} becomes a link to that landlord's page.
 in_group = "From {period}, {name}’s tenant survey results are part of those for its group, {other}."
@@ -181,8 +191,31 @@ survey_size = "{responses} tenants answered {name}’s {period} survey."
 survey_census = "{responses} tenants answered {name}’s {period} survey, which asked every tenant."
 margin = "{name} gives its margin of error as {moe} percentage points: the real figures could be that much higher or lower."
 
+[regional]
+# Under the overall satisfaction band: the regulator's median for landlords in the same region, as context, not a rank
+# (config/scoring.toml, [regional_median]; docs/DECISIONS.md, 40). {area} is one of these.
+text = "For context, the regulator’s middle figure for overall satisfaction, among landlords with most of their homes in {area}, was {median} in {period}. This is not a rank."
+areas = { London = "London", South = "the South", North = "the North", Midlands = "the Midlands" }
+
 [method_note]
-text = "{name} asked tenants mostly by {method}. Most similar landlords asked by {peer_method}. How tenants are asked can change the results."
+# How the landlord asked most of its tenants, on every page that compares it ("same" where most similar landlords asked
+# the same way), then "why": checked against the regulator's TSM 2025/26 Headline Report (Table 2: average satisfaction
+# 84.5% by post, 64.5% online; paragraph 73) (docs/DECISIONS.md, 40)
+text = "{name} asked tenants mostly by {method}. Most similar landlords asked by {peer_method}."
+same = "{name} asked tenants mostly by {method}, like most similar landlords."
+why = "How tenants are asked can change the results. In the regulator’s 2025/26 figures, tenants asked by post gave higher scores than tenants asked online."
+
+[shared]
+# Shared owners' results on a landlord's page (low-cost home ownership, LCHO), as published and never banded
+# (config/scoring.toml; docs/DECISIONS.md, 40), after the figures for rented homes
+heading = "Shared owners, {period}"
+intro = "{name} also asked its shared owners. These are their answers, and the landlord’s own records for shared ownership homes, as published. We don’t compare them with other landlords."
+responses = "{responses} shared owners answered {name}’s {period} survey."
+measure = "Measure"
+figure = "Figure"
+# for a landlord with only shared owners
+intro_only = "These are the answers of {name}’s shared owners, and the landlord’s own records for shared ownership homes, as published. We don’t compare them with other landlords."
+not_asked = "Shared owners aren’t asked about repairs."
 
 [ombudsman]
 heading = "Complaints to the Housing Ombudsman"
@@ -190,6 +223,12 @@ report = "In {period}, the Housing Ombudsman looked at complaints about {publish
 compensation = "It ordered or recommended {amount} in compensation."
 severe = "{severe} of the findings were severe failings."
 severe_one = "1 of the findings was a severe failing."
+# The Ombudsman's Complaint Handling Failure Orders, by its own name for them, in each year's report (Table 1, "CHFOs";
+# docs/DECISIONS.md, 40), and the column for them in the table of earlier figures
+chfos = "It issued {chfos} Complaint Handling Failure Orders."
+chfos_one = "It issued 1 Complaint Handling Failure Order."
+chfos_none = "It issued no Complaint Handling Failure Orders."
+chfos_column = "Complaint Handling Failure Orders"
 # Before a report on a company in the landlord's group (from the regulator's group structure), not the landlord itself
 part = "{published_name} is part of {name}."
 # After a report with fewer findings than small_under: 30, the owner's choice (4 December 2026; docs/DECISIONS.md, 28)
@@ -223,7 +262,9 @@ intro = "Each figure on this page is taken unchanged from one of these published
 
 [search]
 heading = "Find a landlord"
-intro = "Look up the landlord named on a home you could bid for, and see what the Regulator of Social Housing and the Housing Ombudsman have published about it."
+# The home page's lede: for tenants and shared owners checking their own landlord, as well as people deciding whether to
+# bid (the owner, 8 December 2026; docs/DECISIONS.md, 40)
+intro = "Look up your landlord, or one named on a home you could bid for, and see what the Regulator of Social Housing and the Housing Ombudsman have published about it."
 label = "Landlord’s name"
 placeholder = "For example, Clarion or Leeds City Council"
 hint = "We cover social landlords in England with 1,000 or more homes. You can use the name on the advert, a short name or an old name."
@@ -251,6 +292,9 @@ unlisted_areas = "You can still see the landlords we cover in the council area w
 # A company in the group of a landlord we cover, from the regulator's group structure; {group} links to its page
 part = "{name} is part of {group}."
 group = "{name} is in the same group of companies as {group}."
+# A company the regulator's judgements record as merged into, or made part of, a landlord we cover (docs/DECISIONS.md,
+# 40), where the group structure doesn't link them; {group} links to that landlord's page
+now = "{name} is now part of {group}, the regulator says."
 # Beside the search box (the family kit's wts-live strip, kit 2.8.0): how new the figures are, from what the build
 # read (status.snapshot), with the day the pages were made and a link to the Status page. Each item is [the set of
 # files in config/sources.toml, its name here, what is shown]; {period} is the newest year read in, as "2025/26".
@@ -269,6 +313,19 @@ found = "{count} landlords found"
 found_none = "No landlord has that name"
 found_small = "That landlord is too small for this site to cover"
 found_unlisted = "This site doesn’t have a page for that landlord"
+found_topic = "This box finds landlords by name. There is a note about that topic"
+found_suggest = "No landlord has that name. There are names spelt nearly the same"
+found_similar = "No landlord has that name. There are similar names"
+# Guesses, never matches (docs/DECISIONS.md, 40): a landlord with a page whose name is spelt nearly as typed, offered
+# as a question ({names} links to each, joined by suggest_or); and names with a page that match once "housing",
+# "homes", "trust" and "council" are left out, under the line "similar". Neither ever says a landlord is small.
+suggest = "Did you mean {names}?"
+suggest_or = " or "
+similar = "No landlord has exactly that name. These names are similar, but may not be the one you want:"
+# After a topic's note ([[search_topics.topic]] below): {rights} links to the sections of Your rights it names
+topic_rights = "On Your rights, see {rights}."
+topic_and = " and "
+topic_name = "To see a landlord’s figures, type its name in the box."
 # Above the list of all landlords: a few well-known landlords, each a link to its page, for someone with no advert to
 # hand (docs/DECISIONS.md, 31). Each is [words shown, the landlord's slug]; one whose page is hidden is left out.
 examples = "Or try one:"
@@ -310,18 +367,25 @@ filter_hint = "Type part of its name."
 filter_shown = "Showing {count} of {total} council areas."
 filter_none = "No council area in this list has that name. Check the spelling, or type less of it."
 intro = "{count} landlords we cover own homes in this area."
+# After the intro: what the figures cover (docs/DECISIONS.md, 40)
+covers = "Each landlord’s grade, satisfaction and complaints figures are for all its homes, not just those in {area}. “Share of its homes” says how many of its homes are here."
 # Sorting the tables, shown only when sort.js runs (docs/DECISIONS.md, 38): by homes here or by name, never by grade
 sort = "Sort by"
 sort_homes = "Most homes here first"
 sort_name = "Name, A to Z"
 landlord = "Landlord"
 homes = "Homes here"
+# the homes here as a share of the landlord's rented homes in all of England, from the same stock figures
+share = "Share of its homes"
 grade = "Grade"
 overall = "Satisfaction"
 notes = "Homes here: rented homes each landlord owns in this area on 31 March 2026, from the regulator’s stock data. For a group, we added up the figures for its companies. Landlords with fewer than 1,000 homes across England are not listed, so some landlords here own only a few homes in this area. Each landlord’s overall satisfaction is compared with its own group of similar landlords, which may differ from the groups of the others on this page."
 # The count of homes on a landlord's own page is its tenant survey's, which can differ from the stock data (docs/DECISIONS.md, 37)
 stock_note = "A landlord’s own page gives the number of homes it counted for its tenant survey. That can differ a little from the regulator’s stock figures used here."
 council_note = "A council’s homes are counted in its own area."
+share_note = "Share of its homes: the homes here as a share of all the rented homes it owns in England, from the same stock figures. We worked this out."
+# Where a landlord's own page gives fewer homes for all of England than the table gives for the area (One Manchester)
+two_counts = "{name}’s own page gives {page} homes in all of England, fewer than the {here} here. Its page gives the homes it counted for its tenant survey. This table gives the homes the regulator’s stock figures say it owns. They are two different counts."
 # Under the table, when a grade or a satisfaction band is missing
 dash = "A dash (–) means the regulator has not graded that landlord yet, or there are no tenant survey results to compare."
 # Landlords with fewer than `few_under` homes in the area are listed in a second table that opens from this line
@@ -598,3 +662,38 @@ send = "Send statement"
 after = "Your statement is shown with your name and role once we have confirmed it’s from you."
 thanks_heading = "Statement sent"
 thanks = "Thank you. We have your statement, and will write to confirm it’s from you before it is shown."
+
+
+# Topics typed into the search box in place of a name (docs/DECISIONS.md, 40; the research plan of 8 December 2026,
+# L6). A fixed list: a topic is answered only when the words typed, as search.js's norm() leaves them, are one of its
+# `words`, and names still match as before. `text` says where the topic is on a landlord's page; `rights` names
+# sections of Your rights by their id in config/rights.toml (the page's own headings are shown).
+[[search_topics.topic]]
+words = ["repairs", "repair", "repairs and maintenance"]
+text = "Each landlord’s page shows how satisfied its tenants are with repairs, and how many repairs it did on time, under “Repairs and homes” in “The figures”."
+rights = ["hazards", "standards"]
+
+[[search_topics.topic]]
+words = ["damp", "mould", "mold", "damp and mould", "damp mould", "damp and mold", "condensation"]
+text = "Our figures don’t count damp and mould. Each landlord’s page shows how satisfied its tenants are that their home is well maintained, under “Repairs and homes” in “The figures”."
+rights = ["hazards"]
+
+[[search_topics.topic]]
+words = ["complaints", "complaint", "complain", "complaining", "ombudsman", "housing ombudsman"]
+text = "Each landlord’s page shows what the Housing Ombudsman found when complaints about it went to the Ombudsman, under “Complaints to the Housing Ombudsman”. It also shows how satisfied its tenants are with how complaints are handled, under “Being heard” in “The figures”."
+rights = ["complaints"]
+
+[[search_topics.topic]]
+words = ["service charge", "service charges"]
+text = "Our figures don’t cover service charges."
+rights = ["information"]
+
+[[search_topics.topic]]
+words = ["shared ownership", "shared owner", "shared owners"]
+text = "Where a landlord has shared owners, its page shows what they said in the regulator’s survey, under “Shared owners”."
+rights = ["complaints", "information"]
+
+[[search_topics.topic]]
+words = ["rent increase", "rent increases", "rent rise", "rent rises", "rent"]
+text = "Our figures don’t cover rents. For advice about your own rent, contact Shelter, Citizens Advice or your council’s housing team."
+rights = []

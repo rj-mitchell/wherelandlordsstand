@@ -198,6 +198,20 @@ links = "tables-for-landlords.*\\.xlsx$"
 types = ["xlsx"]
 notes = "Before the Ombudsman began examining complaint handling in every case (October 2025): not directly comparable with 2025-26."
 
+# The First-tier Tribunal (Property Chamber)'s residential property decisions on GOV.UK (docs/DECISIONS.md, 41). This
+# keeps the finder's page, with the tribunal's names for its categories; the decisions themselves are fetched by
+# `landlords tribunal fetch` and the weekly update, a capped number each run (src/landlords/tribunal.py). GOV.UK:
+# "All content is available under the Open Government Licence v3.0, except where otherwise stated"; the decisions
+# state Crown copyright and no other terms (checked 8 December 2026).
+[[file]]
+source = "tribunal"
+role = "finder"
+period = "current"
+publisher = "First-tier Tribunal (Property Chamber)"
+licence = "Open Government Licence v3.0"
+govuk = "/residential-property-tribunal-decisions"
+keep_page = true
+
 # Collections watched for new documents that no [[file]] above covers (a new year, a corrected release).
 # `landlords fetch` lists them under "unlisted"; add a [[file]] line, or the path to `ignore`.
 [[watch]]

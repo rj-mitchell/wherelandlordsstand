@@ -429,6 +429,9 @@ def test_the_weekly_update_publishes_the_first_pages_and_asks_for_the_rest(tmp_p
     from landlords import sisters
 
     monkeypatch.setattr(fetch_, "run", lambda settings: [])          # no publisher is asked either
+    from landlords import tribunal
+
+    monkeypatch.setattr(tribunal, "fetch", lambda settings: tribunal.Run())  # nor GOV.UK for tribunal decisions
     if not (data / "staging" / "fetch-report.json").exists():
         (data / "staging" / "fetch-report.json").write_text("{}")
 

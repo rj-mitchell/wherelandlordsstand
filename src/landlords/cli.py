@@ -554,6 +554,33 @@ def reapply_erased() -> None:
     typer.echo(erased.said(erase_again(load_settings(), CLOCK)))
 
 
+tribunal_app = typer.Typer(no_args_is_help=True, help="The First-tier Tribunal's residential property decisions.")
+app.add_typer(tribunal_app, name="tribunal")
+
+
+@tribunal_app.command("fetch")
+def tribunal_fetch(cap: int = typer.Option(None, help="the most decisions to fetch; [tribunal] cap_per_run if none")) -> None:
+    """Fetch decisions not fetched before, newest first, one a second, up to the cap. Run it again to go on."""
+    from landlords import fetch as fetch_
+    from landlords import tribunal
+
+    settings = load_settings()
+    fetch_.run(settings, ["tribunal"])          # the finder's page, with the tribunal's names for its categories
+    run = tribunal.fetch(settings, cap)
+    typer.echo(json.dumps(tribunal.summary(run, float(settings.fetch.get("min_interval_seconds", 1.0)))))
+    raise typer.Exit(1 if run.error else 0)
+
+
+@tribunal_app.command("unmatched")
+def tribunal_unmatched(most: int = typer.Option(50, help="how many names to list")) -> None:
+    """Names of parties that look like a social landlord's but match no landlord: names to check, and add to
+    data_static/aliases.csv where they are a landlord's (docs/OPERATIONS.md, "Tribunal decisions")."""
+    from landlords.load.tribunal import read_unmatched
+
+    for r in read_unmatched(load_settings())[:most]:
+        typer.echo(f"{r['decisions']}\t{r['name']}\t{r['latest_case']} ({r['latest_date']})\t{r['example']}")
+
+
 @app.command()
 def missed(days: int = typer.Option(28)) -> None:
     """Searches that found nothing, most frequent first: names to consider adding as aliases."""

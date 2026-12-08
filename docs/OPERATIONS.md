@@ -137,10 +137,11 @@ last written.
 
 Every Thursday the server runs `landlords update`. The owner only needs to approve the new pages:
 
-1. It fetches any new files, loads and checks them, and fetches Where Councils Stand's list of councils again
-   ("Links to Where Councils Stand", above).
-2. If anything is new (files from the publishers, a new version of the site, or a change in the councils Where
-   Councils Stand covers), it builds a new set of pages in
+1. It fetches any new files, loads and checks them, fetches Where Councils Stand's list of councils again
+   ("Links to Where Councils Stand", above) and fetches a capped number of the First-tier Tribunal's decisions
+   ("Tribunal decisions", below).
+2. If anything is new (files from the publishers, a new version of the site, a change in the councils Where
+   Councils Stand covers, or in the tribunal decisions matched to landlords), it builds a new set of pages in
    `data/builds/<time>/`. If nothing is new, it builds nothing.
 3. It emails the charity's operations mailbox a report and two links: one to look at the new
    pages, and one to approve them. This happens whether or not the launch switch is on (docs/DECISIONS.md, 12).
@@ -198,6 +199,38 @@ uv run landlords rollback              # put back the build that was live before
 
 Each build has `build-info.json` (new files, failed checks, what was done) and `change-report.json` (grade changes,
 biggest movers). The last six builds are kept, and never the live one or the one before it.
+
+## Tribunal decisions
+
+```bash
+uv run landlords tribunal fetch                # up to [tribunal] cap_per_run decisions not fetched before, newest first
+uv run landlords tribunal fetch --cap 20000    # the first fill in one go: about five and a half hours
+uv run landlords load tribunal                 # match them again, after an alias is added
+uv run landlords tribunal unmatched            # names that look like a landlord's but match none, most frequent first
+```
+
+The weekly update fetches the First-tier Tribunal's decisions from GOV.UK like the other sources, but a capped number
+each run ([tribunal] cap_per_run in `config/settings.toml`, 2,000, about 35 minutes at one a second), newest first,
+and says in its email how many are left. GOV.UK had 19,348 on 8 December 2026, so the first fill takes about ten
+weekly updates, or one run of `landlords tribunal fetch --cap 20000` on the server (about five and a half hours; run
+it inside the update's lock, as below, so it doesn't overlap another site's update). After that a week brings a few
+hundred. A decision GOV.UK changes is fetched again; one it withdraws or stops listing leaves the pages at the next
+build. New pages are built only when the decisions matched to landlords change.
+
+On the server:
+
+```bash
+cd /opt/wherelandlordsstand/deploy
+flock /var/lock/wheretheystand-update.lock docker compose run --rm -T app landlords tribunal fetch --cap 20000
+docker compose run --rm -T app landlords tribunal unmatched
+```
+
+`landlords tribunal unmatched` lists, for each name, how many decisions give it, the latest case reference and date,
+and a link to that decision. For a name that is a landlord's (check the decision: the party's address, or the
+regulator's register), add a row to `data_static/aliases.csv` with the landlord's code, the name exactly as the
+decision gives it, the kind (`published`, or `former` for an earlier name) and the decision's case reference and
+address in `source` ("First-tier Tribunal decision LON/00BE/LSC/2025/0123, checked by hand 9 December 2026"). The next
+update matches it. Never add a name that could be another body's.
 
 ## Readers' reports, statements and missed searches
 

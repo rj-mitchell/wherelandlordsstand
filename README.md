@@ -20,6 +20,9 @@ Ombudsman Service or any landlord.
   landlords with changes since last year, the Ombudsman's figures and the building safety checks.
 - Search by any name a landlord goes by (advert, short, former or ALMO name). A name that isn't covered gets an
   explanation and a way in through council areas.
+- On a landlord's page, the First-tier Tribunal's published decisions that name it as a party: the date, the
+  tribunal's kind of case and the case reference, linked to the decision on GOV.UK. A decision is listed only when a
+  party's name is exactly one the landlord goes by; tenants' and leaseholders' names are never shown.
 - A page for each council area, listing the landlords that own homes there, and a side-by-side comparison of up to
   three landlords.
 - A rights page on offers and reviews, Awaab's Law, complaints, the regulator and access to information, written
@@ -55,10 +58,12 @@ Every week the server looks for new files. New pages go live only after a person
 from an email. The site publishes no AI-written text and installs no AI library (`tests/test_dependencies.py` fails if
 one appears).
 
-The data comes from two publishers:
+The data comes from three publishers:
 
 - the Regulator of Social Housing: the Tenant Satisfaction Measures, its grades and other judgements, the register of
   providers and the stock data, under the Open Government Licence v3.0;
+- the First-tier Tribunal (Property Chamber): its residential property decisions on GOV.UK, under the Open Government
+  Licence v3.0, fetched a capped number each week (docs/DATA.md, "First-tier Tribunal decisions");
 - the Housing Ombudsman Service: its landlord complaint tables, used while its terms for reuse are confirmed. From
   October 2025 its figures are not comparable with earlier years.
 

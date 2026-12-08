@@ -188,6 +188,21 @@ def report(info: dict, links: dict | None, extra: dict) -> tuple[str, str]:
         lines += [f"Statements from landlords waiting for a decision: {extra['pending_statements']} "
                   "(landlords statements list). We reply within 5 working days, and decide within 20 working days.",
                   ""]
+    tb = info.get("tribunal") or {}
+    if tb.get("error"):
+        lines += [f"Tribunal decisions on GOV.UK: {tb['error']}. The decisions fetched before are kept.", ""]
+    elif tb:
+        said = f"Tribunal decisions on GOV.UK: {tb['fetched']:,} fetched this week ({tb['new']:,} new)"
+        said += (f"; {tb['remaining']:,} still to fetch, about {tb['hours_left']} hours at one a second, a capped number"
+                 " each week." if tb.get("remaining") else "; all fetched.")
+        if tb.get("failed_count"):
+            said += f" {tb['failed_count']} could not be fetched and will be tried again."
+        lines += [said, ""]
+    unmatched = extra.get("tribunal_unmatched") or []
+    if unmatched:
+        lines += ["Names in tribunal decisions that look like a social landlord's but match none (check each, and add "
+                  "it to data_static/aliases.csv if it is a landlord's; all of them: landlords tribunal unmatched):"]
+        lines += [f"  - {u['name']} ({u['decisions']})" for u in unmatched[:5]] + [""]
     if extra.get("missed"):
         lines += ["Most searched-for names that found nothing this week:"]
         lines += [f"  - {q} ({n})" for q, n in extra["missed"][:5]] + [""]

@@ -1057,7 +1057,7 @@ def test_the_small_print_holds_the_terms_and_the_accessibility_statement(setting
                   "Creative Commons Attribution 4.0 International licence (CC BY 4.0)", "Open Government Licence v3.0",
                   "We reply within 5 working days, and decide within 20 working days.", "Known limitations",
                   "It was last tested on 5 December 2026.", "the courts of England and Wales have jurisdiction",
-                  '<a href="../status/">Status</a>', "Last updated 5 December 2026."):
+                  '<a href="../status/">Status</a>', "Last updated 8 December 2026."):
         assert words in main, words
 
 

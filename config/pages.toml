@@ -13,10 +13,10 @@
 heading = "About"
 description = "What Where Landlords Stand is for, who makes it, and how to get in touch."
 # The opening paragraph (wts-lede), before the first heading
-short = "Where Landlords Stand helps you find out what a social landlord is like before you bid for a home or accept an offer. Look up the landlord named on the advert, and you’ll see what the Regulator of Social Housing and the Housing Ombudsman have published about it, beside similar landlords."
+short = "Where Landlords Stand helps you find out what a social landlord is like: your own landlord, if you rent from one or are a shared owner, or one named on a home you could bid for. Look it up, and you’ll see what the Regulator of Social Housing and the Housing Ombudsman have published about it, beside similar landlords."
 sections = [
   ["Each landlord’s page", [
-    "There’s a page for every council, housing association and for-profit landlord in England with 1,000 or more homes. Each one starts with what matters most when you’re deciding: the regulator’s grade for how the landlord treats its tenants, how its tenants rated it compared with similar landlords, what the Ombudsman found when tenants complained, and whether its safety checks were done.",
+    "There’s a page for every council, housing association and for-profit landlord in England with 1,000 or more homes. Each one starts with what matters most: the regulator’s grade for how the landlord treats its tenants, how its tenants rated it compared with similar landlords, what the Ombudsman found when tenants complained, and whether its safety checks were done.",
     "Every figure links to the file it came from, so you can check it yourself. We never change a publisher’s figures. Where we work something out, such as which landlords are similar, we say so, and the [Methodology](method/) page explains how.",
   ]],
   ["Before you decide", [

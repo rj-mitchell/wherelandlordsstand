@@ -213,12 +213,14 @@ def survey_size(data: Data, lid: str) -> dict | None:
 
 
 def survey_note(data: Data, lid: str) -> dict | None:
+    """How the landlord asked most of its tenants in its latest survey, and how most similar landlords did: shown on
+    every page that compares it, whether or not they differ (docs/DECISIONS.md, 40)."""
     if not data.tsm_periods:
         return None
     peer = next((p for p in data.index["peer_groups"][lid] if p["period"] == data.tsm_periods[-1]), None)
-    if peer and peer["survey_method"] and peer["peer_survey_method"] and \
-            peer["survey_method"] != peer["peer_survey_method"]:
-        return {"method": peer["survey_method"], "peer_method": peer["peer_survey_method"]}
+    if peer and peer["survey_method"] and peer["peer_survey_method"]:
+        return {"method": peer["survey_method"], "peer_method": peer["peer_survey_method"],
+                "same": peer["survey_method"] == peer["peer_survey_method"]}
     return None
 
 

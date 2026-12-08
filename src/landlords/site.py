@@ -666,9 +666,13 @@ def profile_html(p: dict, w: dict, area_slugs: dict[str, str] | None = None,
             bs.append(f'<p class="note">{fill(w["bands"][key], name=name, period=why["from_period"], other="@@OTHER@@").replace("@@OTHER@@", link)}</p>')
     for n in p["regulator_notes"]:
         bs.append(f'<p class="note">{regulator_note(n["note"], w)}</p>')
-    if p["survey_note"]:
+    if p["survey_note"] and bands_shown(p):
+        # how it asked its tenants, on every page that compares it, and why that matters (docs/DECISIONS.md, 40)
         labels = rules()["survey_method"]["labels"]
-        bs.append(f'<p class="note">{fill(w["method_note"]["text"], name=name, method=labels.get(p["survey_note"]["method"], p["survey_note"]["method"]), peer_method=labels.get(p["survey_note"]["peer_method"], p["survey_note"]["peer_method"]))}</p>')
+        n = p["survey_note"]
+        said = fill(w["method_note"]["same" if n.get("same") else "text"], name=name,
+                    method=labels.get(n["method"], n["method"]), peer_method=labels.get(n["peer_method"], n["peer_method"]))
+        bs.append(f'<p class="note">{said} {esc(w["method_note"]["why"])}</p>')
     card.append("<section>" + "".join(bs) + src.ref(b.get("source", "")) + slot("bands") + "</section>")
 
     om = p["ombudsman"]
@@ -688,12 +692,18 @@ def profile_html(p: dict, w: dict, area_slugs: dict[str, str] | None = None,
             if r.get("severe_maladministration"):
                 severe = r["severe_maladministration"]
                 os_.append(" " + fill(t["severe_one" if severe == 1 else "severe"], severe=f'{severe:,.0f}'))
+            # its Complaint Handling Failure Orders, in its own words (docs/DECISIONS.md, 40)
+            if r.get("chfos") is not None:
+                n = r["chfos"]
+                os_.append(" " + fill(t["chfos_none" if not n else "chfos_one" if n == 1 else "chfos"], chfos=f"{n:,.0f}"))
             if findings < t["small_under"]:
                 os_.append(" " + esc(t["small"]))
             os_.append("</p>")
         os_.append(f'<p class="src">{esc(t["change"])}</p>')
         if any(r.get("severe_maladministration") for r in om["reports"]):
             os_.append(define("severe", w))
+        if any(r.get("chfos") is not None for r in om["reports"]):
+            os_.append(define("chfos", w))
     elif om["period"] and (grp.get("parent_ombudsman") or {}).get("period") == om["period"]:
         # its group's page has the Ombudsman's figures for the year: say so, not that it had too few findings
         g_ = grp["parent_ombudsman"]
@@ -755,11 +765,14 @@ def profile_html(p: dict, w: dict, area_slugs: dict[str, str] | None = None,
             return f'<a href="../{esc(r["_page"])}/">{esc(r["name"])}</a>' if r.get("_page") else esc(r["name"])
 
         rows = "".join(f'<tr><td>{esc(year(r["period"]))}</td><td>{named(r)}</td><td class="n">{r.get("findings_in_jurisdiction", 0):,.0f}</td>'
-                       f'<td class="n">{100 * r.get("maladministration_rate", 0):.0f}%</td></tr>' for r in om["earlier"])
+                       f'<td class="n">{100 * r.get("maladministration_rate", 0):.0f}%</td>'
+                       f'<td class="n">{"–" if r.get("chfos") is None else f"{r['chfos']:,.0f}"}</td></tr>'
+                       for r in om["earlier"])
         out.append(f'<h2 id="earlier">Earlier Ombudsman figures</h2><p>{esc(w["ombudsman"]["change"])}</p>'
                    f'<div class="scroll" tabindex="0" role="region" aria-labelledby="earlier"><table><thead><tr>'
                    f'<th scope="col">Year</th><th scope="col">Name in the report</th><th scope="col" class="n">Findings</th>'
-                   f'<th scope="col" class="n">At fault</th></tr></thead><tbody>{rows}</tbody></table></div>'
+                   f'<th scope="col" class="n">At fault</th><th scope="col" class="n">{esc(w["ombudsman"]["chfos_column"])}</th>'
+                   f'</tr></thead><tbody>{rows}</tbody></table></div>'
                    f'{src.ref(*[r["_source"] for r in om["earlier"]])}')
 
     if p["type"] == "council":
@@ -852,8 +865,8 @@ and the Ombudsman’s figures are shown beside the bands and are never mixed in.
 <h2>5. Changes since last year</h2>
 <p>An arrow shows when a landlord has moved to a different band since the year before.</p>
 <h2>6. Survey method</h2>
-<p>Tenants answer differently on the phone, online and by post. Where a landlord asked mostly in a different way from
-most similar landlords, we say so.</p>
+<p>Tenants answer differently on the phone, online and by post. {esc(w["method_note"]["why"])} Each landlord’s page says
+how it asked most of its tenants, and whether most similar landlords asked in the same way.</p>
 <h2>Figures shown but not compared</h2>
 <p>{esc("; ".join(r["measures"][m]["label"] for m in shown))}. Complaints and anti-social behaviour cases are counts:
 a high number can mean tenants find it easy to complain or report. Safety checks are shown as “all done” or the

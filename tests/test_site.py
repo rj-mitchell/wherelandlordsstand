@@ -681,7 +681,10 @@ def test_the_about_small_print_use_it_and_privacy_pages_say_what_the_owner_decid
     about = text_page(settings, w, "about")
     main = about.split('<main id="main" class="wts-wrap">')[1]
     assert main.startswith('<h1>About</h1><p class="wts-lede">Where Landlords Stand helps you find out what a social '
-                           "landlord is like before you bid for a home or accept an offer.")
+                           "landlord is like: your own landlord, if you rent from one or are a shared owner, or one named on a home "
+                           "you could bid for.")
+    # nothing says some readers are in a dispute with their landlord (the owner, 8 December 2026; docs/DECISIONS.md, 40)
+    assert "dispute" not in main and "complaint against your landlord" not in main
     for words in ("Where Landlords Stand is independent. It is not affiliated with or endorsed by the Regulator of "
                   "Social Housing, the Housing Ombudsman Service or any landlord.",
                   "Where They Stand is applying to register as a charity in England and Wales",
@@ -754,6 +757,12 @@ def test_the_ombudsman_section_counts_in_good_english_and_says_why_a_groups_comp
     html = profile_html(_page_profile(ombudsman={"period": "2025-26", "reports": reports,
                                                  "earlier": [{**reports[0], "period": "2024-25"}]}), w)
     assert "18 of the findings were severe failings." in html and "1 of the findings was a severe failing." in html
+    # Complaint Handling Failure Orders, by the Ombudsman's name, with its own definition (docs/DECISIONS.md, 40)
+    reports[0]["chfos"], reports[1]["chfos"] = 4.0, 0.0
+    chfo = profile_html(_page_profile(ombudsman={"period": "2025-26", "reports": reports, "earlier": []}), w)
+    assert "It issued 4 Complaint Handling Failure Orders." in chfo
+    assert "It issued no Complaint Handling Failure Orders." in chfo
+    assert "<summary>What is a Complaint Handling Failure Order?</summary>" in chfo
     assert "1 of the findings were" not in html
     assert "Little Homes is part of Example Housing. In 2025/26, the Housing Ombudsman looked at complaints about Little Homes." in html
     assert html.count("is part of") == 1                                     # not for the landlord's own report
@@ -1236,3 +1245,19 @@ def test_grade_dates_are_checked_against_each_landlords_judgements(tmp_path):
         ("B", "a consumer grade dated before consumer grading began")}
     assert not any(r["landlord_id"] == "C" for r in c["rows"])
     assert "2 consumer" in c["detail"]          # dates on the 1st of a month are counted
+
+
+def test_every_compared_page_says_how_the_survey_was_done_and_why_it_matters():
+    """How a landlord asked its tenants is on every page that compares it, not only where it differs from similar
+    landlords, with one sentence on why it matters, checked against the regulator's 2025/26 report (docs/DECISIONS.md,
+    40)."""
+    from landlords.config import load_toml
+    from landlords.site import profile_html
+
+    w = load_toml("wording.toml")
+    same = profile_html(_page_profile(survey_note={"method": "telephone", "peer_method": "telephone", "same": True}), w)
+    assert "Example Housing asked tenants mostly by telephone, like most similar landlords. " + w["method_note"]["why"] \
+        in same
+    other = profile_html(_page_profile(survey_note={"method": "postal", "peer_method": "telephone", "same": False}), w)
+    assert "Example Housing asked tenants mostly by post. Most similar landlords asked by telephone." in other
+    assert w["method_note"]["why"] in other

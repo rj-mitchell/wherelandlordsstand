@@ -967,3 +967,26 @@ Places for People's subsidiaries until at least November 2022 (the archived judg
 structure nor any judgement links them to a landlord with a page now, and the stock return calls both Small, so search
 still says they have fewer than 1,000 homes, which is the regulator's own figure. One row in the corrections log,
 dated 8 December 2026.
+
+**A wider audience (L1; the owner, 8 Dec 2026, answer 1).** The home page's lede: "Look up your landlord, or one named on
+a home you could bid for, and see what the Regulator of Social Housing and the Housing Ombudsman have published about
+it." The About page's opening speaks to tenants and shared owners checking their own landlord as well as people who
+could bid; its "what matters most when you're deciding" lost "when you're deciding"; the rights page's introduction
+says it is for people who rent from a social landlord, shared owners and people looking for a home. Nothing says "dispute" or "complaint against your landlord" (a test
+checks the About page). The card's heading, "Before you bid", and the line about offers stay: they are what someone
+bidding needs, and do a current tenant no harm.
+
+**How the survey was done, always (L3).** Every page that compares a landlord now says how it asked most of its
+tenants, also when most similar landlords asked the same way ("… asked tenants mostly by telephone, like most similar
+landlords."), followed by one sentence on why it matters: "How tenants are asked can change the results. In the
+regulator's 2025/26 figures, tenants asked by post gave higher scores than tenants asked online." The claim was
+checked against the regulator's TSM 2025/26 Headline Report: Table 2 gives average satisfaction (TP01, rented homes)
+of 84.5% by post and 64.5% online, and paragraph 73 says the differences may reflect which tenants answer each way as
+well as the service; the sentence says only what the table shows. The Methodology page says the same. Before, a note
+appeared only where a landlord's method differed from its group's (97 of 351 pages).
+
+**Complaint Handling Failure Orders (L5).** The Ombudsman's Table 1 count of Complaint Handling Failure Orders, loaded
+and in `ombudsman.csv` since November, is now on the page: after each year's report, "It issued 4 Complaint Handling
+Failure Orders." (or "1 … Order", or "no …"), and as a column of the earlier figures, under the Ombudsman's own name for
+them. A short meaning opens from "What is a Complaint Handling Failure Order?", quoting the Ombudsman's definition
+from its tables' "Definitions" sheet word for word. The count is the Ombudsman's; nothing is added up (10).

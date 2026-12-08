@@ -64,6 +64,8 @@ rights_link = "Your rights if you’re offered a home"
 register = ["What is the housing register?", "The council’s list of people waiting for a social home. Your place on it, often called your band or priority, decides which homes you can bid for."]
 ombudsman = ["What is the Housing Ombudsman?", "The Housing Ombudsman Service looks into complaints that tenants’ landlords haven’t put right. It is free and independent. You can go to it once you have been through your landlord’s own complaints process."]
 severe = ["What is a severe failing?", "The Ombudsman calls it “severe maladministration”. It means the landlord failed in a way that had a serious effect on the tenant, and didn’t put it right."]
+# The Ombudsman's own definition, from the "Definitions" sheet of its landlord tables, quoted
+chfos = ["What is a Complaint Handling Failure Order?", "The Housing Ombudsman says: “Complaint Handling Failure Orders (CHFOs) are issued if the landlord fails to comply with the conditions of membership of the Housing Ombudsman Scheme. This includes failing to comply with the Complaint Handling Code and failing to provide evidence requested by the Ombudsman.”"]
 decent_homes = ["What is the Decent Homes Standard?", "The government’s basic standard for social homes. A home meets it if it has no serious hazards, is in a reasonable state of repair, has reasonably modern kitchens and bathrooms, and is warm enough."]
 complaints = ["What are first- and second-stage complaints?", "Landlords deal with complaints in two stages. At the first stage the landlord looks into the complaint and replies. If you’re not happy with the reply, you can ask for the second stage: another look by someone else at the landlord. After that you can go to the Housing Ombudsman."]
 
@@ -182,7 +184,12 @@ survey_census = "{responses} tenants answered {name}’s {period} survey, which 
 margin = "{name} gives its margin of error as {moe} percentage points: the real figures could be that much higher or lower."
 
 [method_note]
-text = "{name} asked tenants mostly by {method}. Most similar landlords asked by {peer_method}. How tenants are asked can change the results."
+# How the landlord asked most of its tenants, on every page that compares it ("same" where most similar landlords asked
+# the same way), then "why": checked against the regulator's TSM 2025/26 Headline Report (Table 2: average satisfaction
+# 84.5% by post, 64.5% online; paragraph 73) (docs/DECISIONS.md, 40)
+text = "{name} asked tenants mostly by {method}. Most similar landlords asked by {peer_method}."
+same = "{name} asked tenants mostly by {method}, like most similar landlords."
+why = "How tenants are asked can change the results. In the regulator’s 2025/26 figures, tenants asked by post gave higher scores than tenants asked online."
 
 [ombudsman]
 heading = "Complaints to the Housing Ombudsman"
@@ -190,6 +197,12 @@ report = "In {period}, the Housing Ombudsman looked at complaints about {publish
 compensation = "It ordered or recommended {amount} in compensation."
 severe = "{severe} of the findings were severe failings."
 severe_one = "1 of the findings was a severe failing."
+# The Ombudsman's Complaint Handling Failure Orders, by its own name for them, in each year's report (Table 1, "CHFOs";
+# docs/DECISIONS.md, 40), and the column for them in the table of earlier figures
+chfos = "It issued {chfos} Complaint Handling Failure Orders."
+chfos_one = "It issued 1 Complaint Handling Failure Order."
+chfos_none = "It issued no Complaint Handling Failure Orders."
+chfos_column = "Complaint Handling Failure Orders"
 # Before a report on a company in the landlord's group (from the regulator's group structure), not the landlord itself
 part = "{published_name} is part of {name}."
 # After a report with fewer findings than small_under: 30, the owner's choice (4 December 2026; docs/DECISIONS.md, 28)
@@ -223,7 +236,9 @@ intro = "Each figure on this page is taken unchanged from one of these published
 
 [search]
 heading = "Find a landlord"
-intro = "Look up the landlord named on a home you could bid for, and see what the Regulator of Social Housing and the Housing Ombudsman have published about it."
+# The home page's lede: for tenants and shared owners checking their own landlord, as well as people deciding whether to
+# bid (the owner, 8 December 2026; docs/DECISIONS.md, 40)
+intro = "Look up your landlord, or one named on a home you could bid for, and see what the Regulator of Social Housing and the Housing Ombudsman have published about it."
 label = "Landlord’s name"
 placeholder = "For example, Clarion or Leeds City Council"
 hint = "We cover social landlords in England with 1,000 or more homes. You can use the name on the advert, a short name or an old name."

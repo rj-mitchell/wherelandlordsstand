@@ -3,7 +3,8 @@
 [![CI](https://github.com/rj-mitchell/wherelandlordsstand/actions/workflows/ci.yml/badge.svg)](https://github.com/rj-mitchell/wherelandlordsstand/actions/workflows/ci.yml)
 
 [wherelandlordsstand.com](https://wherelandlordsstand.com) shows how England's social landlords look after their
-tenants, for people deciding whether to bid for or accept a social home. Someone who sees a landlord named on a
+tenants, for tenants and shared owners checking their own landlord and for people deciding whether to bid for or
+accept a social home. Someone who sees a landlord named on a
 lettings advert can look it up on a phone and see, on one card, the Regulator of Social Housing's grade, how its
 tenants rated it against similar landlords, what the Housing Ombudsman found when tenants complained, and whether its
 safety checks were done. It covers every council, housing association and for-profit landlord in England with 1,000

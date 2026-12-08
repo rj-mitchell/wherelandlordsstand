@@ -17,6 +17,7 @@ short = "Where Landlords Stand helps you find out what a social landlord is like
 sections = [
   ["Each landlord’s page", [
     "There’s a page for every council, housing association and for-profit landlord in England with 1,000 or more homes. Each one starts with what matters most: the regulator’s grade for how the landlord treats its tenants, how its tenants rated it compared with similar landlords, what the Ombudsman found when tenants complained, and whether its safety checks were done.",
+    "A landlord’s page also lists the First-tier Tribunal’s published decisions that name it, with a link to each on GOV.UK. We list a decision only when the name it gives a party is exactly one the landlord goes by, and we never show tenants’ or leaseholders’ names.",
     "Every figure links to the file it came from, so you can check it yourself. We never change a publisher’s figures. Where we work something out, such as which landlords are similar, we say so, and the [Methodology](method/) page explains how.",
   ]],
   ["Before you decide", [
@@ -46,7 +47,7 @@ heading = "The small print"
 description = "The terms for using and reusing Where Landlords Stand, and how well it works for everyone."
 short = "The short version: use the site and its figures as you like, just say where they came from. It doesn’t track you. Check a figure against its source before you rely on it, and if something doesn’t work for you, tell us and we’ll fix it."
 contents = "On this page"
-updated = "2026-12-05"
+updated = "2026-12-08"
 # Filled in from the latest accessibility test (scripts/a11y.mjs; docs/DESIGN.md, "Interaction and accessibility").
 tested = "2026-12-05"
 tested_how = "Every kind of page (a landlord, a council, a merged landlord, one with no survey results, an area, the lists, compare with three landlords, search with and without results, rights, method, downloads, corrections, “If you’re named” with its form, a landlord’s page and an area’s page with a statement from the landlord, privacy, about, use it, this page and “not found”) was checked with the axe-core automated checker against WCAG 2.2 AA, at phone and desktop sizes, in light and dark modes, with no failures. Keyboard use was checked by script."
@@ -60,6 +61,7 @@ text = [
 sections = [
   ["The site", [
     "It shows what the Regulator of Social Housing and the Housing Ombudsman publish, and where each landlord comes among similar landlords. Every figure links to the file it comes from: check the source before you rely on a figure. The [Status](status/) page says when the pages were last made.",
+    "It also lists the First-tier Tribunal (Property Chamber)’s decisions that GOV.UK publishes under the Open Government Licence v3.0, where a party’s name is exactly one a landlord goes by. Each links to the decision on GOV.UK: read it there for what was decided. A decision can be missing from the list, and the list is not a measure of a landlord.",
     "It’s general information only. It doesn’t give legal or housing advice, or recommend bidding for, accepting or refusing any home.",
     "Where Landlords Stand is independent. It is not affiliated with or endorsed by the Regulator of Social Housing, the Housing Ombudsman Service or any landlord.",
     "It’s free and provided “as is”. It may change, be paused or stop.",

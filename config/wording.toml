@@ -217,6 +217,25 @@ figure = "Figure"
 intro_only = "These are the answers of {name}’s shared owners, and the landlord’s own records for shared ownership homes, as published. We don’t compare them with other landlords."
 not_asked = "Shared owners aren’t asked about repairs."
 
+[tribunal]
+# The First-tier Tribunal's published decisions that name the landlord as a party (docs/DECISIONS.md, 41), after the
+# Ombudsman's earlier figures. Only the date, the tribunal's own kind of case, the case reference and the name the
+# decision gives the landlord: never what was decided, in our words, and no tenant's or leaseholder's name.
+heading = "Tribunal decisions"
+intro = "The First-tier Tribunal (Property Chamber) decides disagreements between landlords and the people who rent or lease homes from them, such as about service charges or rent. These are its published decisions that name {name} as a party, newest first. Open a decision to read what the tribunal decided and why."
+how = "We list a decision here only when the name it gives a party is exactly a name {name} goes by. We don’t show the names of tenants or leaseholders. Some decisions set out the parties in a way we can’t read, so a decision can be missing from this list. The dates and kinds of case are as GOV.UK lists them."
+council = "Decisions where the council acted as the local housing authority, for example on licences for shared houses, are not listed: they are not about it as a landlord."
+date = "Date of decision"
+kind = "Kind of case"
+reference = "Case reference"
+named = "Name in the decision"
+# the decisions after the first ones, in a list that opens from this line
+more = "Show earlier decisions"
+no_reference = "Read the decision"
+# after the 60 most recent, so the page stays small: {link} is GOV.UK's own search, with the landlord's name
+older = "Earlier decisions aren’t listed here. {link} to find them."
+older_link = "Search GOV.UK’s list of decisions for {name}"
+
 [ombudsman]
 heading = "Complaints to the Housing Ombudsman"
 report = "In {period}, the Housing Ombudsman looked at complaints about {published_name}. It made {findings} findings. It found the landlord at fault in {rate} of them."

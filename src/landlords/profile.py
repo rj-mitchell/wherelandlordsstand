@@ -65,6 +65,20 @@ class Data:
         for r in self.tables["ombudsman"]:
             if owner.get(r["landlord_id"]):
                 self.om_by_profile[owner[r["landlord_id"]]].append(r)
+        # the First-tier Tribunal's decisions that name a company, on the page of the landlord it is, or whose group it
+        # is in, as the Ombudsman's figures are (docs/DECISIONS.md, 41)
+        from landlords.load.common import MissingFile
+
+        try:
+            self.tables["tribunal"] = read_table(self.settings, "tribunal")
+        except MissingFile:
+            self.tables["tribunal"] = []
+        self.tribunal_by_profile = defaultdict(list)
+        for r in self.tables["tribunal"]:
+            page = owner.get(r["landlord_id"]) or (r["landlord_id"] if self.reg.get(r["landlord_id"], {}).get(
+                "profiled") == "yes" else "")
+            if page:
+                self.tribunal_by_profile[page].append(r)
 
 
 def _latest(rows: list[dict], key: str = "period") -> str | None:
@@ -204,6 +218,22 @@ def ombudsman_for(data: Data, lid: str) -> dict:
         entry = {"period": period, "name": name, **m}
         (out["reports"] if period == latest else out["earlier"]).append(entry)
     return out
+
+
+def tribunal_for(data: Data, lid: str) -> dict | None:
+    """The First-tier Tribunal's published decisions that name the landlord, or a company in its group with no page of
+    its own, as a party: newest first, one row a decision (docs/DECISIONS.md, 41). Only what the page shows: the date,
+    the tribunal's kind of case, the case reference, the decision's page on GOV.UK and the name the decision gives
+    the landlord. Nothing about the outcome, and no other party's name."""
+    rows: dict[str, dict] = {}
+    for r in sorted(data.tribunal_by_profile.get(lid, []), key=lambda r: (r["landlord_id"] != lid, r["landlord_id"])):
+        rows.setdefault(r["url"], r)
+    if not rows:
+        return None
+    out = sorted(rows.values(), key=lambda r: (r["decision_date"], r["case_reference"]), reverse=True)
+    return {"decisions": [{k: r[k] for k in ("decision_date", "kind", "case_reference", "url", "name_in_decision")}
+                          for r in out],
+            "source": out[0]["source_file"]}
 
 
 def survey_size(data: Data, lid: str) -> dict | None:
@@ -404,6 +434,7 @@ def build_profile(data: Data, lid: str) -> dict:
         "shared_owners": shared_owners(data, lid), "regional_median": regional_median(data, lid),
         "gss": reg.get("gss") or "",
         "ombudsman": ombudsman_for(data, lid), "areas": areas_for(data, lid),
+        "tribunal": tribunal_for(data, lid),
         "regulator_notes": regulator_notes(data, lid),
         "council_link": council_url(data.settings, reg["gss"]) if reg["type"] == "council" else "",
         "reporting": reporting_for(data, lid),

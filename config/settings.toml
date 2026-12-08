@@ -69,3 +69,23 @@ notify_to = ""
 # How long an approval link works, and how many builds are kept.
 approval_days = 14
 keep_builds = 6
+
+[tribunal]
+# The First-tier Tribunal's residential property decisions on GOV.UK (src/landlords/tribunal.py; docs/DECISIONS.md,
+# 41). Each weekly update fetches at most this many decisions, one a second: 2,000 is about 35 minutes. GOV.UK had
+# 19,348 on 8 December 2026, so the first fill takes about ten weekly updates, or one run of
+# `landlords tribunal fetch --cap 20000` (about five and a half hours); after that a week brings a few hundred.
+cap_per_run = 2000
+# Categories in which a council takes part as the local housing authority (licensing, enforcement, penalties), not
+# as a landlord: a council named in one of these is not matched (src/landlords/load/tribunal.py).
+council_as_regulator = ["housing-act-2004-and-housing-and-planning-act-2016", "park-homes", "regulatory",
+                        "tenant-fees-act", "leasehold-reform-ground-rent-act-2022---financial-penalty"]
+# The same by the case's type in its reference, which also catches a decision filed under another category: H… are
+# Housing Act 2004, Housing and Planning Act 2016 and Tenant Fees Act cases (HNA, HMF, HIN, HTD …), PH… park homes
+council_as_regulator_codes = ["H", "PH"]
+# A party's name that matches no landlord is listed for the owner (`landlords tribunal unmatched`) when it is an
+# organisation's and has one of these words, and none of the next list's.
+landlord_words = ["housing", "homes", "home", "council", "borough", "association", "trust", "living",
+                  "communities", "community", "almo", "city of", "county of", "mayor and burgesses"]
+not_landlord_words = ["residents", "tenants", "leaseholders", "lessees", "management company", "rtm",
+                      "right to manage", "freehold"]

@@ -13,6 +13,7 @@ import shutil
 from collections import Counter
 from datetime import date
 from pathlib import Path
+from urllib.parse import urlencode
 
 from landlords.config import Settings, load_toml
 from landlords.profile import build_profiles
@@ -568,6 +569,11 @@ def similar_landlords(profiles: list[dict], most: int = 6) -> dict[str, list[dic
     return out
 
 
+# how many of a landlord's tribunal decisions are listed before "Show earlier decisions", and in all
+TRIBUNAL_FIRST = 10
+TRIBUNAL_MOST = 60
+
+
 def profile_html(p: dict, w: dict, area_slugs: dict[str, str] | None = None,
                  similar: list[dict] | None = None) -> str:
     """A landlord's page. ``area_slugs`` is each council area's page by its code, for links from the homes it owns in
@@ -807,6 +813,38 @@ def profile_html(p: dict, w: dict, area_slugs: dict[str, str] | None = None,
                    f'<th scope="col" class="n">At fault</th><th scope="col" class="n">{esc(w["ombudsman"]["chfos_column"])}</th>'
                    f'</tr></thead><tbody>{rows}</tbody></table></div>'
                    f'{src.ref(*[r["_source"] for r in om["earlier"]])}')
+
+    tb = p.get("tribunal")
+    if tb:
+        # the First-tier Tribunal's decisions that name it: the date, the tribunal's kind of case and the reference,
+        # linked to the decision on GOV.UK; never the outcome in our words or a tenant's name (docs/DECISIONS.md, 41)
+        t = w["tribunal"]
+
+        def decisions_table(rows: list[dict], label: str) -> str:
+            # on a phone each decision is a block, its date first, each other cell under its heading (stack_table)
+            body = [f'<tr role="row"><th scope="row" role="rowheader">'
+                    f'{esc(nice_date(d["decision_date"]) if d["decision_date"] else "–")}</th>'
+                    f'<td role="cell" class="wide" data-label="{esc(t["kind"])}">{esc(d["kind"])}</td>'
+                    f'<td role="cell" data-label="{esc(t["reference"])}"><a href="{esc(d["url"])}">'
+                    f'{esc(d["case_reference"] or t["no_reference"])}</a></td>'
+                    f'<td role="cell" data-label="{esc(t["named"])}">{esc(d["name_in_decision"])}</td></tr>'
+                    for d in rows]
+            return (f'<div class="scroll" tabindex="0" role="region" aria-label="{esc(label)}">'
+                    + stack_table([t["date"], t["kind"], t["reference"], t["named"]], body, cls="stack stack-2")
+                    + "</div>")
+
+        first, rest = tb["decisions"][:TRIBUNAL_FIRST], tb["decisions"][TRIBUNAL_FIRST:TRIBUNAL_MOST]
+        more = (f'<details class="more"><summary>{esc(t["more"])}</summary>'
+                f'{decisions_table(rest, t["more"])}</details>') if rest else ""
+        if len(tb["decisions"]) > TRIBUNAL_MOST:
+            # the page stays under its 100 KB: older decisions are found with GOV.UK's own search
+            search = "https://www.gov.uk/residential-property-tribunal-decisions?" + urlencode({"keywords": name})
+            link = f'<a href="{esc(search)}">{fill(t["older_link"], name=name)}</a>'
+            more += f'<p>{fill_html(t["older"], name=esc(name), link=link)}</p>'
+        council = f'<p class="note">{esc(t["council"])}</p>' if p["type"] == "council" else ""
+        out.append(f'<section aria-labelledby="tribunal"><h2 id="tribunal">{esc(t["heading"])}</h2>'
+                   f'<p>{fill(t["intro"], name=name)}</p>{decisions_table(first, t["heading"])}{more}'
+                   f'<p class="note">{fill(t["how"], name=name)}</p>{council}{src.ref(tb["source"])}</section>')
 
     if p["type"] == "council":
         out.append(f'<h2>{esc(w["areas"]["heading"])}</h2><p>{fill(w["areas"]["council"], name=name)}</p>')

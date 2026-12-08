@@ -94,9 +94,16 @@ def update(settings: Settings, fetch: bool = True, notify: bool = True) -> dict:
         from landlords import sisters
 
         info["sister_councils"] = sisters.refresh(settings)
+        # the First-tier Tribunal's decisions on GOV.UK, a capped number each week, newest first ([tribunal] in
+        # config/settings.toml; docs/DECISIONS.md, 41). A failure is reported and the rest of the update goes on.
+        from landlords import tribunal
+
+        info["tribunal"] = tribunal.summary(tribunal.fetch(settings),
+                                            float(settings.fetch.get("min_interval_seconds", 1.0)))
     info["loaded"] = load.run(settings)
     info["register"] = register.build(settings).__dict__
-    info["loaded"]["ombudsman"] = load.run(settings, ["ombudsman"])["ombudsman"]  # names matched to new rows
+    # names matched to new rows, through the register just refreshed
+    info["loaded"].update(load.run(settings, ["ombudsman", "tribunal"]))
     report = checks.run(settings)
     info["checks_failed"] = [f"{c['name']}: {c['detail']}" for c in report["checks"] if not c["ok"]]
     rights = next((c for c in report["checks"] if c["name"] == "rights page checked on time"), {})
@@ -104,13 +111,15 @@ def update(settings: Settings, fetch: bool = True, notify: bool = True) -> dict:
     from landlords.sisters import covered_version
 
     info["councils_covered"] = covered_version(settings)
+    info["tribunal_version"] = tribunal_version(settings)
 
     live = current(settings)
     latest = sorted(p.name for p in builds_dir(settings).glob("*") if (p / "build-info.json").exists())
     last = _info(settings, latest[-1] if latest else None)
     something_new = (not latest or bool(info.get("new_files")) or last.get("code_version") != info["code_version"]
                      or last.get("site_settings") != info["site_settings"] or bool(info["register"].get("added"))
-                     or last.get("councils_covered") != info["councils_covered"])
+                     or last.get("councils_covered") != info["councils_covered"]
+                     or last.get("tribunal_version", "") != info["tribunal_version"])
     if something_new:
         area.build(settings)
         info["scores"] = score.run(settings)
@@ -159,6 +168,9 @@ def update(settings: Settings, fetch: bool = True, notify: bool = True) -> dict:
     extra = {"rights_due": rights.get("rows") or [], "open_reports": waiting.reports,
              "open_complaints": open_complaints(desk),
              "pending_statements": waiting.statements, "missed": State(db).top_missed(7, 5)}
+    from landlords.load.tribunal import read_unmatched
+
+    extra["tribunal_unmatched"] = read_unmatched(settings)
     changes_path = settings.staging_dir / "change-report.json"
     extra["changes"] = json.loads(changes_path.read_text()) if changes_path.exists() else {}
     worth_sending = (info["build"] or info["checks_failed"] or info.get("fetch_failed") or info.get("unlisted")
@@ -187,6 +199,23 @@ def update(settings: Settings, fetch: bool = True, notify: bool = True) -> dict:
                             | {"new_files": len(info.get("new_files", [])), "checks_failed": len(info["checks_failed"])})
                  + "\n")
     return info
+
+
+def tribunal_version(settings: Settings) -> str:
+    """A fingerprint of the tribunal decisions matched to landlords: new pages are built when it changes, not each
+    time GOV.UK publishes a decision that names no landlord here. "" while there are none."""
+    import hashlib
+
+    from landlords.load.common import MissingFile, read_table
+
+    try:
+        rows = read_table(settings, "tribunal")
+    except MissingFile:
+        return ""
+    if not rows:
+        return ""
+    keys = sorted(json.dumps(r, sort_keys=True, default=str) for r in rows)
+    return hashlib.sha256("\n".join(keys).encode()).hexdigest()[:16]
 
 
 def current(settings: Settings) -> str | None:

@@ -1059,3 +1059,89 @@ least, so no initials are guessed) is offered as "Did you mean Sanctuary Housing
 match. Only landlords with a page are suggested, so a suggestion never says "fewer than 1,000 homes" about a name the
 reader didn't type. A search answered only by a suggestion or similar names is still sent as a missed search, so the
 owner can add the name.
+
+## 41. First-tier Tribunal decisions on landlords' pages (the research plan of 8 December 2026, Batch 2, L11)
+
+The charity's plan of 8 December 2026 (`plans/2026-12-08-research-plan.md` in wheretheystand-charity, Batch 2, item
+L11): the First-tier Tribunal (Property Chamber)'s residential property decisions on GOV.UK, fetched politely, their
+parties read with no AI (6), linked to a landlord only by a hand-checked alias or the regulator's registered name, and
+shown with their dates, kinds and a link to each, with no outcome in our words. Everything below is the implementer's,
+following the plan.
+
+**The source and its licence.** GOV.UK's finder "Residential property tribunal decisions"
+(https://www.gov.uk/residential-property-tribunal-decisions), published by HM Courts & Tribunals Service and the
+First-tier Tribunal (Property Chamber): 19,348 decisions on 8 December 2026. GOV.UK states "All content is available
+under the Open Government Licence v3.0, except where otherwise stated"; the decisions state Crown copyright and no
+other terms (the finder, a decision's page and its PDF, checked 8 December 2026). The licence is recorded in
+`config/sources.toml` and on each page's list of sources. Nothing comes from The National Archives' Find Case Law,
+whose Open Justice Licence asks for a licence for computational analysis.
+
+**Reading the decisions, with no PDF library.** GOV.UK's Content API gives each decision's text as GOV.UK read it from
+the PDF for its own search (`hidden_indexable_content`), with the tribunal's category, sub-category and date of
+decision, in the one request each decision needs anyway. So no PDF is downloaded and no dependency is added; the text
+was checked against the PDFs by hand for the spot checks below. A decision without the text is counted and never
+matched (5 of the 2,000 in the test run). The parties are read from the decision's opening, from the lines
+labelled Applicant, Respondent, Landlord, Tenant, Lessee and the like (`tribunal.parties`); a layout the reader
+doesn't know gives no names, never a guess.
+
+**Matching, never by likeness.** A party's name is looked up with `register.Resolver`, as the Ombudsman's names are:
+a hand-checked alias in `aliases.csv` or a registered name, exactly or as `register.normalise` leaves it. Where a
+line names a party with a note ("(Flat 29)", "(freeholder)") the name is also tried without it, and where one line
+names several companies ("X Limited and Y Limited"), each. A company with no page of its own goes on its group's
+page (the `owners` table), with "Name in the decision" saying which company it was. A council named in a category
+where it acts as the local housing authority (Housing Act 2004 and Housing and Planning Act 2016, park homes,
+regulatory, Tenant Fees Act and ground rent penalty cases, and any case whose reference has the type H… or PH…,
+which also catches one GOV.UK filed under another category: Salford's MAN/00BR/HNA/2025/0672, an appeal against its
+financial penalty, is filed under service charges) is not matched: those decisions are about it as a regulator, not
+a landlord.
+
+**Names for the owner.** A party's name that looks like a social landlord's (an organisation's name with "housing",
+"homes", "council", "trust" and the like, and not a residents' or management company's) but matches no landlord goes
+to `data/staging/tribunal-unmatched.csv`, most frequent first: `landlords tribunal unmatched` lists it, and the weekly
+email gives the first five, as it does missed searches. The owner adds a name to `aliases.csv` after checking it,
+with the decision's case reference as its source (docs/OPERATIONS.md, "Tribunal decisions").
+
+**On the page.** A section "Tribunal decisions" after the Ombudsman's earlier figures: one plain paragraph on what the
+tribunal is, then a table of the date of decision, the tribunal's own name for the kind of case ("Leasehold disputes
+(management) - Service charges", "Rents - Fair rent"), the case reference linked to the decision on GOV.UK, and the
+name the decision gives the landlord (on a phone, each decision is a block with its date first, as on an area's
+page). The ten most recent, then "Show earlier decisions" up to 60; past 60, a link to
+GOV.UK's own search for the landlord's name, so the page stays under its 100 KB. A note says a decision is listed only
+when a party's name is exactly one the landlord goes by, that tenants' and leaseholders' names aren't shown, and that
+a decision can be missing, and that the dates and kinds are as GOV.UK lists them (in the spot checks one date
+differed from the PDF's own: GOV.UK lists Orbit's LON/00BF/F77/2026/0158 as 28 October 2026, the PDF says 28 September
+2026; the publisher's figure is not changed here, 7); a council's page adds that decisions where it acted as the local housing authority are not
+listed. No outcome is summarised, no count is given in a sentence, and the decisions are in no title or description
+and in no comparison: they are not a measure of a landlord (2). The About page and the small print say the list is
+there.
+
+**Privacy.** The pages show the landlord and the case reference only, never a tenant's or leaseholder's name. The
+store on the server (`data/raw/tribunal/decisions.jsonl`) keeps no person's name and not the text: of each decision,
+its page, dates, kind, case reference, the PDF's address, and the organisations among its parties. A decision GOV.UK
+withdraws or stops listing is deleted from the store at the next fetch and leaves the pages at the next build. The
+privacy notice is unchanged, as the site keeps nothing about a person from the decisions.
+
+**Fetching.** One request at a time, at least a second apart, with the site's user agent (`fetch.Client`): the list in
+20 requests of 1,000 (GOV.UK's search API), then one request a decision (its Content API), newest first, at most
+[tribunal] cap_per_run each run (2,000, about 35 minutes). It is part of `landlords update`; new pages are built only
+when the decisions matched to landlords change. The first fill takes about ten weekly updates, or one run of
+`landlords tribunal fetch --cap 20000` (about five and a half hours). `landlords fetch`, which CI runs, fetches only
+the finder's page, never the decisions.
+
+**The test run of 8 December 2026.** `landlords tribunal fetch --cap 2000`: GOV.UK listed 19,348 decisions; the 2,000
+newest were fetched in about 35 minutes, none failed, 5 had no text, and the parties of 267 could not be read (a
+layout the reader doesn't know). 100 decisions named a registered landlord; 93 of them are on 46 landlords' pages
+(Peabody Trust 13, The Riverside Group, Clarion Housing Group and Places for People Group 7 each; mostly market and fair
+rent referrals, then service charges), by exact name (73 rows), normalised name (13), normalised alias (13) and alias
+(1). 48 council matches were left out as the local housing authority's. 82 unmatched names that look like a landlord's
+went to the owner's list, among them "Sanctuary Housing" (6 decisions), "London Borough of Camden" and "London
+Borough of Southwark", "L & Q Housing Trust", "P A Housing", "Notting Hill Genesis Housing", "Orbit Hosing
+Association", "South Essex Homes" and "The Mayor and Burgesses of the London Borough of Lewisham"; none was added as an
+alias in this round, as each needs a person's check. Spot checks against the PDFs, by hand (pdftotext): Hexagon
+Housing Association (LON/00AZ/MNR/2026/0530, 28 August 2026), Luton Community Housing Ltd (CAM/00KA/F77/2026/0003,
+30 March 2026), Orbit Housing Association (LON/00BF/F77/2026/0158; the date above), Places for People Homes Ltd
+(MAN/30UH/MNR/2026/0086, 9 September 2026), Sovereign Network Group (LON/00AJ/LSC/2025/0862, 4 February 2026) and
+Peabody Trust (LON/00AU/MNR/2026/0357, 29 October 2026): each name is the party the PDF names as landlord or
+respondent, each reference and kind matches, and five of the six dates match. A long name carried over to a second
+line is read whole ("… Owners" + "Association Limited"); a note in brackets that names no organisation, often a
+council officer's name, is dropped before anything is kept.

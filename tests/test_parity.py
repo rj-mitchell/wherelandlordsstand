@@ -45,6 +45,10 @@ def test_settings_resolve_as_before(case, tmp_path):
     # 20), after the recording. It ships off with no tag, and a file without it reads as an empty table, as [site] does.
     raw = dict(s.raw)
     assert raw.pop("ads") == ({"measurement": False, "tag": ""} if case["config"] == "real" else {})
+    # And [tribunal], the First-tier Tribunal's decisions, added on 8 December 2026 (docs/DECISIONS.md, 41): only in
+    # the real settings, with the cap on decisions fetched each run
+    tribunal = raw.pop("tribunal", {})
+    assert (tribunal.get("cap_per_run") == 2000) if case["config"] == "real" else tribunal == {}
     # The second: the real settings' phase, "alpha" when recorded, is "beta" since the owner moved the site to beta on
     # 5 December 2026 (docs/DECISIONS.md, 31).
     gives = json.loads(json.dumps(case["gives"]))

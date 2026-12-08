@@ -30,6 +30,7 @@ gets a new hash and sits beside the old one. GOV.UK pages are found through the 
 | RSH | [TSM full data release 2024](https://www.gov.uk/government/statistics/data-release-tsm-2024) (xlsx only, v2.1) | 2023/24 | 718 KB | `b481648689c8` |
 | RSH | TSM 2023/24 Headline Report (PDF) | 2023/24 | 834 KB | `c3cb6dec14d1` |
 | Housing Ombudsman | [Tables for landlords with individual performance reports 2024-25](https://www.housing-ombudsman.org.uk/annual-complaint-review-reports/annual-complaints-review-2024-25/) | 2024-25 | 402 KB | `460adfbe5d40` |
+| First-tier Tribunal (Property Chamber) | [Residential property tribunal decisions](https://www.gov.uk/residential-property-tribunal-decisions) (the finder's page, as Content API JSON; the decisions are fetched one by one: "First-tier Tribunal decisions" below) | current | 30 KB | – |
 | Housing Ombudsman | [Tables for landlords with individual performance reports 2025-26](https://www.housing-ombudsman.org.uk/annual-complaint-review-reports/annual-complaints-review-2025-26/) (xlsx, "latest update 15 September 2026") | 2025-26 | 406 KB | `fe9766f953ec` |
 
 The regulator's files are under the Open Government Licence v3.0. The Ombudsman's pages say only
@@ -507,6 +508,56 @@ the regulator does).
 `data_static/councils_covered.csv` lists the councils whose meetings Where Councils Stand has loaded, from its own
 list: 364 of 410 on 3 December 2026, 308 of them in England. Only those councils get a link there. The weekly update
 fetches the list again and keeps its copy in the data folder (docs/OPERATIONS.md, "Links to Where Councils Stand").
+
+## First-tier Tribunal decisions
+
+The First-tier Tribunal (Property Chamber) publishes its residential property decisions on GOV.UK, in the finder
+"Residential property tribunal decisions" (https://www.gov.uk/residential-property-tribunal-decisions): 19,348 of
+them on 8 December 2026, published since December 2018 (some decided in 2017). Each is a GOV.UK page with one PDF (now and then two), the
+tribunal's category and sub-category (its own names, such as "Leasehold disputes (management) - Service charges" and
+"Rents - Fair rent") and the date of the decision. The publisher is HM Courts & Tribunals Service with the First-tier
+Tribunal (Property Chamber). Licence: GOV.UK's pages say "All content is available under the Open Government Licence
+v3.0, except where otherwise stated"; the decisions say "© Crown copyright" and state no other terms (checked on the
+finder, a decision's page and its PDF, 8 December 2026). The National Archives' Find Case Law has its own licence
+(the Open Justice Licence, which asks for a licence for computational analysis); nothing here comes from Find Case
+Law.
+
+How it is read (`src/landlords/tribunal.py`; docs/DECISIONS.md, 41):
+
+* The list of decisions comes from GOV.UK's search API, a thousand to a request
+  (`/api/search.json?filter_format=residential_property_tribunal_decision`): 20 requests for all of them.
+* Each decision comes from the Content API (`/api/content/<path>`), one request each. Its
+  `details.metadata.hidden_indexable_content` is the decision's text, which GOV.UK reads from the PDF for its own
+  search, so the PDF itself doesn't need downloading: the same request gives the category, the date and the text.
+  Checked against the PDFs (pdftotext, by hand) for the spot checks in docs/DECISIONS.md, 41; all 16 sampled across
+  2018 to 2026 had the text. A decision without it is counted (`no_text` in the update's report) and is never
+  matched.
+* The parties are read from the decision's opening, up to its heading "DECISION" or its first numbered paragraph:
+  the lines labelled Applicant, Respondent, Landlord, Tenant, Lessee, Freeholder and the like, one name to a line.
+  The tribunal's offices lay these out in several ways; a layout the reader doesn't know (labels and names in
+  separate columns of lines, say) gives no names, and the decision is counted as `no_parties_read`, never guessed
+  at.
+* Of each decision, `data/raw/tribunal/decisions.jsonl` keeps the page's path, dates, category, sub-category, case
+  reference (from the page's title), the PDF's address, how many parties were read, and the names of those that are
+  organisations (a name with "Limited", "Housing", "Council", "Trust" and the like), as written. Not the text, and no
+  person's name: tenants and leaseholders are named in the decisions, but a person is never a landlord this site
+  covers, so their names are not needed and not kept. A decision GOV.UK stops listing is deleted from the store at
+  the next fetch, and leaves the pages at the next build.
+
+How it is matched (`src/landlords/load/tribunal.py`): a party's name is looked up with `register.Resolver`, the same
+lookup the Ombudsman's names use: a hand-checked alias in `aliases.csv` or a registered name, exactly or as
+`normalise` leaves it (case, punctuation, "Limited", "Group", "The" and "Housing Association" ignored). Nothing is
+matched by likeness. A company with no page of its own goes on the page of the landlord whose group it is in (the
+`owners` table), with the name the decision gives it. A council named in a category where it acts as the local
+housing authority (Housing Act 2004 licensing and enforcement, park homes, regulatory and Tenant Fees Act penalties)
+is not matched: those decisions are about it as a regulator, not a landlord.
+
+Names that look like a social landlord's (an organisation's name with "housing", "homes", "council", "trust" and the
+like, and not a residents' or management company's) but match no landlord go to
+`data/staging/tribunal-unmatched.csv`, most frequent first, for the owner (`landlords tribunal unmatched`; the weekly
+email gives the first five). No person's name is listed.
+
+What the test run of 8 December 2026 found is in docs/DECISIONS.md, 41.
 
 ## Checks
 

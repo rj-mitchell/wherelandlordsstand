@@ -1145,3 +1145,10 @@ Peabody Trust (LON/00AU/MNR/2026/0357, 29 October 2026): each name is the party 
 respondent, each reference and kind matches, and five of the six dates match. A long name carried over to a second
 line is read whole ("… Owners" + "Association Limited"); a note in brackets that names no organisation, often a
 council officer's name, is dropped before anything is kept.
+
+The first aliases from the tribunal's names (the owner, 8 Dec 2026): the eight rows marked ready in
+`docs/research/tribunal-aliases-2026-12.md` were added to `data_static/aliases.csv` (Sanctuary Housing, London
+Borough of Camden, Places for People Living Plus, A2 Dominion Homes Limited, L & Q Housing Trust, Notting Hill
+Genesis Housing, P A Housing and South Essex Homes), each with the decision and the words that tie it to its
+landlord. In the test run of 2,000 decisions, matched decisions rose from 100 to 116 and unmatched names fell from
+82 to 74. The five marked unsure were not added.

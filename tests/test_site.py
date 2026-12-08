@@ -539,7 +539,16 @@ def test_a_landlords_description_is_made_from_the_figures_its_page_shows():
     text = profile_description(merged, w)
     assert text.startswith("Joined A Much Longer Named Housing Group in April 2025. Grade C1") and len(text) <= 160
     assert "Ombudsman" not in text                                         # what doesn't fit is left out whole
-    for p in (_profile(), group, nothing, merged):
+    # shared owners' satisfaction with complaints handling, where it still fits, and for a landlord with only shared
+    # owners in place of the survey sentence (docs/DECISIONS.md, 40)
+    shared = {"period": "2025/26", "figures": [{"key": "TP01", "value": 40.2}, {"key": "TP09", "value": 12.5}]}
+    with_shared = _profile(grade={"grade": "C1", "date": "2026-03-04", "by": "L1", "by_name": ""},
+                           ombudsman={"period": "", "reports": []}, shared_owners=shared)
+    assert profile_description(with_shared, w).endswith("Shared owners: 12.5% satisfied with complaints handling.")
+    only = _profile(bands={"period": "2025/26", "peer": None, "headline": {"band": None}, "pillars": []},
+                    ombudsman={"period": "2025-26", "reports": []}, shared_owners=shared)
+    assert "Shared owners’ survey 2025/26: 40.2% satisfied." in profile_description(only, w)
+    for p in (_profile(), group, nothing, merged, with_shared, only):
         assert len(profile_description(p, w)) <= 160 and "review" not in profile_description(p, w).lower()
 
 
@@ -561,10 +570,11 @@ def test_titles_say_what_the_page_is_and_keep_the_sites_name_where_it_fits():
     p["bands"] |= {"other": [], "source": ""}
     p["ombudsman"] = {**p["ombudsman"], "earlier": [], "reports": [{**p["ombudsman"]["reports"][0], "_source": ""}]}
     html = profile_html(p, w)
-    assert "<title>Example Housing: tenant satisfaction and complaints | Where Landlords Stand</title>" in html
+    assert "<title>Example Housing: repairs, complaints and the regulator’s grade | Where Landlords Stand</title>" in html
     assert ('<meta name="description" content="Grade C1 (March 2026). Tenant survey 2025/26: 65.5% satisfied, bottom '
             'quarter of similar landlords. Ombudsman found fault in 59% of 316 findings (2025/26).">') in html
-    assert titled("Abri Group: tenant satisfaction and complaints", w).endswith(" | Where Landlords Stand")
+    assert titled("Abri Group: repairs, complaints and the regulator’s grade", w).endswith(" | Where Landlords Stand")
+    assert "review" not in w["profile"]["title"].lower()
 
 
 def test_an_areas_description_counts_its_landlords_and_names_the_one_with_most_homes():
@@ -1261,3 +1271,30 @@ def test_every_compared_page_says_how_the_survey_was_done_and_why_it_matters():
     other = profile_html(_page_profile(survey_note={"method": "postal", "peer_method": "telephone", "same": False}), w)
     assert "Example Housing asked tenants mostly by post. Most similar landlords asked by telephone." in other
     assert w["method_note"]["why"] in other
+
+
+def test_shared_owners_results_have_a_section_of_their_own_and_are_never_banded():
+    """Shared owners' results, loaded and in the CSV, are on the page in a section of their own, as published, with no
+    band; a landlord with only shared owners says its results are below (docs/DECISIONS.md, 40)."""
+    from landlords.config import load_toml
+    from landlords.site import profile_html
+
+    w = load_toml("wording.toml")
+    shared = {"period": "2025/26", "source": "", "responses": 637.0, "margin_of_error": 3.5, "figures": [
+        {"key": "TP01", "label": "Satisfied with the landlord’s service overall", "unit": "%", "better": "higher",
+         "value": 27.6, "status": "value"},
+        {"key": "CH01_1", "label": "First-stage complaints per 1,000 homes", "unit": "", "better": "volume",
+         "value": 206.4, "status": "value"}]}
+    html = profile_html(_page_profile(shared_owners=shared), w)
+    section = html.split('<section aria-labelledby="shared">')[1].split("</section>")[0]
+    assert '<h2 id="shared">Shared owners, 2025/26</h2>' in section
+    assert "Example Housing also asked its shared owners." in section
+    assert "637 shared owners answered Example Housing’s 2025/26 survey." in section
+    assert "<td class=\"n\">27.6%</td>" in section and "<td class=\"n\">206.4</td>" in section
+    assert "quarter" not in section and "meter" not in section                 # never banded
+    only = _page_profile(shared_owners=shared, bands={"period": "2025/26", "peer": None, "headline": {"band": None},
+                                                       "pillars": [], "other": [], "source": ""})
+    html = profile_html(only, w)
+    assert "Example Housing’s 2025/26 survey results are for shared owners only." in html
+    assert "These are the answers of Example Housing’s shared owners" in html
+    assert "There are no tenant survey results" not in html

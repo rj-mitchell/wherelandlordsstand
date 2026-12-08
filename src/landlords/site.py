@@ -494,8 +494,15 @@ def profile_description(p: dict, w: dict) -> str:
     if bands_shown(p) and head.get("band") and head.get("value") is not None:
         satisfaction = t["satisfaction"].format(period=b["period"], value=pct(head["value"]),
                                                 band=band_name(head["band"]), peers=b["peer"]["peers"] - 1)
+    sh = p.get("shared_owners") or {}
+    shared_figure = {f["key"]: f["value"] for f in sh.get("figures", [])}
+    shared = ""
+    if not bands_shown(p) and shared_figure.get("TP01") is not None:
+        satisfaction = t["shared_survey"].format(period=sh["period"], value=pct(shared_figure["TP01"]))
     elif not bands_shown(p) and b.get("period"):
         satisfaction = t["no_survey"].format(period=b["period"])
+    if bands_shown(p) and shared_figure.get("TP09") is not None:
+        shared = t["shared"].format(value=pct(shared_figure["TP09"]))
     om, om_short = "", ""
     if not p["ombudsman"]["reports"] and p["ombudsman"]["period"]:
         om = om_short = t["no_ombudsman"].format(period=year(p["ombudsman"]["period"]))
@@ -504,10 +511,10 @@ def profile_description(p: dict, w: dict) -> str:
         figures = {"rate": f'{100 * r.get("maladministration_rate", 0):.0f}%',
                    "findings": f'{r.get("findings_in_jurisdiction", 0):,.0f}', "period": year(r["period"])}
         om, om_short = t["ombudsman"].format(**figures), t["ombudsman_short"].format(**figures)
-    if not (g.get("grade") or bands_shown(p) or p["ombudsman"]["reports"]):
+    if not (g.get("grade") or bands_shown(p) or p["ombudsman"]["reports"] or sh):
         return t["fallback"].format(name=p["name"])
-    out = first_fit(merged, grade, satisfaction, om)
-    return out if om in out else first_fit(merged, grade, satisfaction, om_short)
+    out = first_fit(merged, grade, satisfaction, om, shared)
+    return out if om in out else first_fit(merged, grade, satisfaction, om_short, shared)
 
 
 def names_and(names: list[str]) -> str:
@@ -653,6 +660,9 @@ def profile_html(p: dict, w: dict, area_slugs: dict[str, str] | None = None,
             bs.append(f'<p class="note">{said}</p>')
         if grp.get("survey_without"):
             bs.append(f'<p class="note">{group_sentence(w["group"]["survey_without"], grp["survey_without"])}</p>')
+    elif p.get("shared_owners"):
+        # a landlord with only shared owners: its results are below, and never banded (docs/DECISIONS.md, 40)
+        bs.append(f'<p>{fill(w["bands"]["shared_only"], name=name, period=p["shared_owners"]["period"])}</p>')
     else:
         bs.append(f'<p>{fill(w["bands"]["no_results"], name=name, period=b.get("period", ""))}</p>')
         why = p.get("reporting")
@@ -758,6 +768,24 @@ def profile_html(p: dict, w: dict, area_slugs: dict[str, str] | None = None,
                    f'<th scope="col" class="n">Figure</th><th scope="col">Among similar landlords</th></tr></thead>'
                    f'<tbody>{"".join(rows)}</tbody></table></div>{src.ref(b.get("source", ""))}'
                    + define("decent_homes", w) + define("complaints", w))
+
+    sh = p.get("shared_owners")
+    if sh:
+        # shared owners' results, as published and unbanded, beside the year's rented results (docs/DECISIONS.md, 40)
+        t = w["shared"]
+        rows = "".join(f'<tr><td>{esc(measure_label(m, w))}</td><td class="n">'
+                       f'{esc(pct(m["value"]) if m["unit"] == "%" else f"{m["value"]:,.1f}")}</td></tr>'
+                       for m in sh["figures"])
+        said = [fill(t["intro" if bands_shown(p) else "intro_only"], name=name)]
+        if sh.get("responses"):
+            said.append(fill(t["responses"], responses=f'{sh["responses"]:,.0f}', name=name, period=sh["period"]))
+            if sh.get("margin_of_error") is not None:
+                said.append(fill(w["bands"]["margin"], name=name, moe=moe(sh["margin_of_error"])))
+        out.append(f'<section aria-labelledby="shared"><h2 id="shared">{fill(t["heading"], period=sh["period"])}</h2>'
+                   f'<p>{" ".join(said)}</p><div class="scroll" tabindex="0" role="region" aria-labelledby="shared">'
+                   f'<table><thead><tr><th scope="col">{esc(t["measure"])}</th><th scope="col" class="n">'
+                   f'{esc(t["figure"])}</th></tr></thead><tbody>{rows}</tbody></table></div>'
+                   f'<p class="note">{esc(t["not_asked"])}</p>{src.ref(sh["source"])}</section>')
 
     if om["earlier"]:
         def named(r: dict) -> str:

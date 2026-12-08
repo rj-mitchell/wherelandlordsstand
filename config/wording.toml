@@ -72,7 +72,9 @@ complaints = ["What are first- and second-stage complaints?", "Landlords deal wi
 [profile]
 # A landlord's page in search results: its title, and a description made from the figures the page shows, as many of
 # these sentences as fit in 160 characters, in this order (site.profile_description). {date} is a month and year.
-title = "{name}: tenant satisfaction and complaints"
+# The title in the words people search with (the research plan of 8 December 2026, L7; docs/DECISIONS.md, 40); never
+# "reviews" (19, 28). The figures on the page keep the publishers' own names.
+title = "{name}: repairs, complaints and the regulator’s grade"
 # Under a landlord's name, after its type, where the page shows a name other than the one it is registered under
 # ("Camden Council" for London Borough of Camden Council; docs/DECISIONS.md, 31)
 registered_as = "registered as {legal_name}"
@@ -86,6 +88,10 @@ ombudsman_short = "Ombudsman found fault in {rate} of {findings} findings."
 # when the page says there are none
 no_survey = "No tenant survey results for {period}."
 no_ombudsman = "No Ombudsman report for {period}."
+# Shared owners' figures, after the others where they still fit (docs/DECISIONS.md, 40): their satisfaction with
+# complaints handling (TP09), or, for a landlord with only shared owners, in place of the tenant survey sentence
+shared = "Shared owners: {value} satisfied with complaints handling."
+shared_survey = "Shared owners’ survey {period}: {value} satisfied."
 # when the page has none of those figures
 fallback = "{name}: grade, tenant satisfaction compared with similar landlords, Ombudsman complaints and safety checks."
 
@@ -161,6 +167,8 @@ lower_better = { RP01 = "{band} (fewer homes below the standard is better)", oth
 # four letters of its code (site.measure_label). A high count isn't simply worse (docs/METHOD.md), so it says why.
 volume = { CH01 = "a high number can mean it’s easy to complain", NM01 = "a high number can mean it’s easy to report" }
 no_results = "There are no tenant survey results for {name} for {period}."
+# A landlord whose survey results are for shared owners only (docs/DECISIONS.md, 40)
+shared_only = "{name}’s {period} survey results are for shared owners only. We don’t compare them with other landlords. They are below, under “Shared owners”."
 # When a landlord stops publishing its own results (data_static/reporting.csv says why, from the regulator's files).
 # {other} becomes a link to that landlord's page.
 in_group = "From {period}, {name}’s tenant survey results are part of those for its group, {other}."
@@ -190,6 +198,18 @@ margin = "{name} gives its margin of error as {moe} percentage points: the real 
 text = "{name} asked tenants mostly by {method}. Most similar landlords asked by {peer_method}."
 same = "{name} asked tenants mostly by {method}, like most similar landlords."
 why = "How tenants are asked can change the results. In the regulator’s 2025/26 figures, tenants asked by post gave higher scores than tenants asked online."
+
+[shared]
+# Shared owners' results on a landlord's page (low-cost home ownership, LCHO), as published and never banded
+# (config/scoring.toml; docs/DECISIONS.md, 40), after the figures for rented homes
+heading = "Shared owners, {period}"
+intro = "{name} also asked its shared owners. These are their answers, and the landlord’s own records for shared ownership homes, as published. We don’t compare them with other landlords."
+responses = "{responses} shared owners answered {name}’s {period} survey."
+measure = "Measure"
+figure = "Figure"
+# for a landlord with only shared owners
+intro_only = "These are the answers of {name}’s shared owners, and the landlord’s own records for shared ownership homes, as published. We don’t compare them with other landlords."
+not_asked = "Shared owners aren’t asked about repairs."
 
 [ombudsman]
 heading = "Complaints to the Housing Ombudsman"

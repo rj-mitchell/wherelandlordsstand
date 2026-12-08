@@ -212,6 +212,34 @@ def survey_size(data: Data, lid: str) -> dict | None:
             "census": (row["census_or_sample"] or "").lower() == "census", "source": row["source_file"]}
 
 
+# Shared owners' results (low-cost home ownership, LCHO), in the regulator's order: shared owners aren't asked about
+# repairs (TP02 to TP04), and their complaints measures are mostly undefined ([U])
+SHARED_MEASURES = ("TP01", "TP05", "TP06", "TP07", "TP08", "TP09", "TP10", "TP11", "TP12",
+                   "CH01_1", "CH01_2", "CH02_1", "CH02_2")
+
+
+def shared_owners(data: Data, lid: str) -> dict | None:
+    """The latest survey's results for the landlord's shared owners, as published, unbanded (config/scoring.toml:
+    shared owners' results are shown but not scored; docs/DECISIONS.md, 40), with how many answered. None where it
+    published none."""
+    if not data.tsm_periods:
+        return None
+    latest = data.tsm_periods[-1]
+    specs = rules()["measures"]
+    rows = {t["measure"]: t for t in data.index["tsm"][lid]
+            if t["period"] == latest and t["stock_type"] == "LCHO" and t["method"] == "all"}
+    figures = [{"key": m, "label": specs[m]["label"], "unit": specs[m]["unit"], "better": specs[m]["better"],
+                "value": rows[m]["value"], "status": rows[m]["status"]}
+               for m in SHARED_MEASURES if m in rows and m in specs and rows[m]["value"] is not None]
+    if not any(f["key"].startswith("TP") for f in figures):
+        return None
+    survey = next((s for s in data.index["tsm_survey"][lid] if s["period"] == latest and s["stock_type"] == "LCHO"),
+                  None)
+    return {"period": latest, "figures": figures, "source": next(iter(rows.values()))["source_file"],
+            "responses": survey["sample"] if survey else None,
+            "margin_of_error": survey["margin_of_error"] if survey else None}
+
+
 def survey_note(data: Data, lid: str) -> dict | None:
     """How the landlord asked most of its tenants in its latest survey, and how most similar landlords did: shown on
     every page that compares it, whether or not they differ (docs/DECISIONS.md, 40)."""
@@ -347,6 +375,7 @@ def build_profile(data: Data, lid: str) -> dict:
         "formerly": earlier_names(data, lid)[:6],
         "homes": homes_for(data, lid), "grade": grade_for(data, lid), "bands": bands_for(data, lid),
         "survey_note": survey_note(data, lid), "survey_size": survey_size(data, lid), "safety": safety_for(data, lid),
+        "shared_owners": shared_owners(data, lid),
         "gss": reg.get("gss") or "",
         "ombudsman": ombudsman_for(data, lid), "areas": areas_for(data, lid),
         "regulator_notes": regulator_notes(data, lid),

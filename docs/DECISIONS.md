@@ -162,7 +162,8 @@ Search results showed most pages under the same few words (November 2026): every
 we cover own homes in this area.", and a landlord's page didn't say what it holds for people who search for a
 landlord's "reviews" or "complaints". So (19 November 2026):
 
-- A landlord's title is "[name]: tenant satisfaction and complaints", and its description is made only from figures
+- A landlord's title is "[name]: tenant satisfaction and complaints" (replaced by 40: "[name]: repairs, complaints and
+  the regulator's grade"), and its description is made only from figures
   its page shows, in the page's terms: the regulator's grade and its month, overall satisfaction and its band among
   similar landlords, and the Ombudsman's latest share of findings at fault, as many as fit in 160 characters. The
   word "reviews" is not used: the tenant survey is the regulator's measure, not reviews.
@@ -990,3 +991,19 @@ and in `ombudsman.csv` since November, is now on the page: after each year's rep
 Failure Orders." (or "1 … Order", or "no …"), and as a column of the earlier figures, under the Ombudsman's own name for
 them. A short meaning opens from "What is a Complaint Handling Failure Order?", quoting the Ombudsman's definition
 from its tables' "Definitions" sheet word for word. The count is the Ombudsman's; nothing is added up (10).
+
+**Shared owners (L2).** Shared owners' results (the regulator's low-cost home ownership, LCHO, table), loaded and in
+`tenant-satisfaction-measures.csv` but left off the pages, now have a section of their own after the figures for
+rented homes: "Shared owners, 2025/26", with how many answered and the landlord's margin of error, then each published
+figure (TP01 and TP05 to TP12; the complaints counts and times where published), and "Shared owners aren't asked
+about repairs." They are never banded, as `config/scoring.toml` always said (`profile.shared_owners`). 60 landlords
+have the section. The five landlords whose 2025/26 results are for shared owners only (the plan counted three, from
+2024/25: Heylo Housing, ReSI Homes, M&G Affordable Living, Sparrow Shared Ownership and Legal & General Affordable
+Homes) say so in the card, in place of "There are no tenant survey results", and their section is worded for them.
+
+**Titles and descriptions (L7).** A landlord's title is "[name]: repairs, complaints and the regulator's grade |
+Where Landlords Stand", in the words people search with; still never "reviews" (19, 28; a test checks). The figures
+keep the publishers' names. The description keeps its build (merger, grade, survey, Ombudsman) and adds "Shared owners:
+12.5% satisfied with complaints handling." last, where it still fits in 160 characters, which today it does on no page,
+as the other four fill them; a landlord with only shared owners gives "Shared owners' survey 2025/26: 40.2%
+satisfied." in place of the survey sentence (5 pages).

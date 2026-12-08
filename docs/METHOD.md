@@ -22,7 +22,8 @@ Each profiled landlord's page opens with a "Before you bid" card:
    landlord's group that has a report; otherwise a line saying there is no report and why.
 6. Safety checks: "all done", or each check with the published share of homes that had it.
 
-Below the card: every figure behind the bands, the measures shown but not compared, earlier Ombudsman figures, the
+Below the card: every figure behind the bands, the measures shown but not compared, shared owners' results (as
+published, never banded), earlier Ombudsman figures, the
 council areas where it has homes, and the list of source files. Every figure links to its file.
 
 ## The steps

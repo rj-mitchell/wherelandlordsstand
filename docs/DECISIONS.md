@@ -917,3 +917,53 @@ Group's page and of Birmingham's area page).
 The shared package is wts-core 0.4.1 (the pinned wheel in `pyproject.toml`, `uv.lock`, and every shared workflow and
 action in CI at `@v0.4.1`). Its change, to the briefing checks' sentence splitting, touches nothing this site uses:
 the site has no briefings (6). The implementer's, following the plan.
+
+## 40. The research plan of 8 December 2026: what the site says about named landlords, and Batch 1
+
+The charity's plan of 8 December 2026 (`plans/2026-12-08-research-plan.md` in wheretheystand-charity), Batch 0's
+landlords section (R1 to R3) and Batch 1's (L1 to L10). The owner's answers there: the site widens its audience to
+current tenants and shared owners, as well as people deciding whether to bid, and no page says that some readers are in
+a dispute with their landlord (the owner, 8 Dec 2026, answer 1); misspelt names get "Did you mean …?" suggestions (the
+owner, 8 Dec 2026, answer 9). Everything else is the implementer's, following the plan.
+
+**Grade dates as a month and year (R1).** The regulator's table of 25 November 2026 has 34 grade dates on the 1st of
+a month that stand for the month, and three that don't fit the judgements (docs/DATA.md, "Regulatory judgements and
+gradings"). A landlord's page and compare now give every grade date as a month and year ("It
+gave Midland Heart grade C1 in March 2026"), as the judgements do; search results' descriptions already did. The
+downloads keep the date as published. `landlords check` has a new warning, "grade dates fit each landlord's
+judgements" (`checks.check_grade_dates`): a grade dated after the judgement that gives it; a consumer grade dated before
+consumer grading began (1 April 2024); a grade dated before April 2024 that no archived judgement of the landlord was
+published on; and a grade carried forward ("Based on previous assessment") whose date differs from the date the same
+grade had in an earlier copy of the table kept in `data/raw/`. Today it warns on Mosscare St Vincent's. The year slips
+(Midland Heart, Southern Housing) show only in the judgements' text, which the site doesn't read; the check will catch
+such a slip from the next table on, against the copies the server keeps. The publisher's figure is never changed (7). A
+letter to the regulator about the dates, for the owner to send: `outreach/2026-12/rsh-grade-dates.txt`. One row in
+the corrections log, dated 8 December 2026.
+
+**"Satisfied with the overall service" (R3).** The band for overall satisfaction says "{value} of tenants were
+satisfied with the overall service", as the survey asks (TP01), not "happy with the service" (`[bands] headline`).
+
+**Merged landlords are never called small (R2).** Optivo (4851), Southern Housing Group Limited (L4628), One Housing
+Group Limited (LH0171) and Longhurst Group Limited (L4277) are still active on the register, as shells the stock
+return calls Small, so a search for them said they had fewer than 1,000 homes. The flag is set in
+`site_pages.names_json`. Now:
+
+- Three former names, each with its primary source in its `source` column: Optivo and Southern Housing Group Limited
+  for Southern Housing (the archived judgements: "Southern Housing Group Limited and Optivo amalgamated to form Southern
+  Housing 16 December 2022"), and Longhurst Group Limited for Amplius Living (the regulator's withdrawn judgement page
+  on GOV.UK: "Longhurst Group Limited merged with Grand Union Housing Group Limited to form Amplius Living 16 December
+  2024"). Southern Housing's and Amplius Living's pages list them as earlier names.
+- A company the group structure doesn't link to a landlord with a page, but whose merger into one, or joining one, the
+  regulator records in its judgements, is "now part of" that landlord (`judgement_successors`; `[search] now`: "… is
+  now part of …, the regulator says."). Names are matched only as exactly one landlord's registered name. Today that
+  links One Housing Group to The Riverside Group ("became a subsidiary of The Riverside Group Limited on 1 December
+  2021"), Optivo and Southern Housing Group to Southern Housing, Howard Cottage and Welwyn Garden City Housing
+  Association to First Garden Cities Homes, and Rosewood Housing to Places for People Group.
+- A company whose name is also a name of a landlord with a page is never said to be small: the reader typed that
+  landlord's name.
+
+Checked as the plan asked: Longhurst Group is covered above. Chorus Homes Group and Chorus Homes (formerly Luminus) were
+Places for People's subsidiaries until at least November 2022 (the archived judgements), but neither the group
+structure nor any judgement links them to a landlord with a page now, and the stock return calls both Small, so search
+still says they have fewer than 1,000 homes, which is the regulator's own figure. One row in the corrections log,
+dated 8 December 2026.

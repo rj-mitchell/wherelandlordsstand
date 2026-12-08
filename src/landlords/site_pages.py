@@ -27,6 +27,7 @@ from landlords.site import (
     fill,
     fill_html,
     first_fit,
+    month,
     nice_date,
     page,
     rich,
@@ -42,14 +43,18 @@ from landlords.statements import slot
 
 
 def names_json(profiles: list[dict], reg: dict, aliases: list[dict], w: dict, parents: dict[str, str] | None = None,
-               small: set[str] | frozenset[str] = frozenset()) -> list[dict]:
+               small: set[str] | frozenset[str] = frozenset(), successors: dict[str, str] | None = None) -> list[dict]:
     """Every name a reader might search for. Profiled landlords carry their slug (``s``). Every other active landlord
     is listed too, so a search can say what we know of it:
 
     * in the group of a profiled landlord (``parents``, the SDR's group structure): that landlord's slug and name
       (``g``), with ``r`` "part" if it is the company's nearest profiled parent, or "group" if it is the one profiled
       company in the same group;
-    * known from the regulator's figures to have fewer than 1,000 homes (``small``): ``z``;
+    * otherwise, merged into or made part of a landlord with a page, as the regulator's judgements record it
+      (``successors``, ``judgement_successors``): that landlord, with ``r`` "now";
+    * known from the regulator's figures to have fewer than 1,000 homes (``small``): ``z``, but never where one of
+      its names is also a name of a landlord with a page (Optivo, now Southern Housing's former name): the reader
+      typed that landlord's name, so its size is not this company's to give (docs/DECISIONS.md, 40);
     * otherwise nothing more, and search claims nothing about its size.
     """
     from landlords.area import owner_map
@@ -63,6 +68,8 @@ def names_json(profiles: list[dict], reg: dict, aliases: list[dict], w: dict, pa
         names = {p["name"], p["legal_name"], *by_id[p["id"]]}
         out.append({"n": p["name"], "s": p["slug"], "t": w["types"].get(p["type"], p["type"]),
                     "a": p["also_known_as"][:4], "k": sorted({normalise(n) for n in names} - {""})})
+    covered_keys = {k for e in out for k in e["k"]}
+    successors = successors or {}
     rest = [lid for lid, r in reg.items() if lid not in profiled and r["status"] == "active"]
     owners = owner_map(parents or {}, set(profiled), set(rest))
     in_group: dict[str, set[str]] = defaultdict(set)     # a group's top parent -> its profiled companies
@@ -77,9 +84,11 @@ def names_json(profiles: list[dict], reg: dict, aliases: list[dict], w: dict, pa
         mates = in_group.get(r.get("group_id") or lid, set())      # a group's top parent has no group_id of its own
         if not pid and len(mates) == 1:
             pid, how = next(iter(mates)), "group"
+        if not pid and successors.get(lid) in profiled:
+            pid, how = successors[lid], "now"
         if pid:
             e |= {"s": profiled[pid]["slug"], "g": profiled[pid]["name"], "r": how}
-        elif lid in small:
+        elif lid in small and not covered_keys & set(e["k"]):
             e["z"] = 1
         out.append(e)
     return out
@@ -98,6 +107,43 @@ def search_facts(settings: Settings) -> tuple[dict[str, str], set[str]]:
     small |= {r["landlord_id"] for r in read_table(settings, "stock_area")
               if r["basis"] == "council total" and r["measure"] == "all_owned" and r["value"] < least}
     return parents, small
+
+
+# The regulator's lines on mergers in its judgements ("One Housing Group Limited became a subsidiary of The Riverside
+# Group Limited on 1 December 2021."; "Southern Housing Group Limited and Optivo amalgamated to form Southern Housing 16
+# December 2022."): the companies before the verb, the landlord after it
+_NAMES = r"[A-Z][\w&'’.() ,-]*?"
+_END = r"(?=\s+on\b|\s+-|\s+\(|\s+\d|\.|$)"
+_JOINED = [re.compile(rf"(?P<a>{_NAMES}) became (?:a subsidiary|subsidiaries) of (?P<b>{_NAMES}){_END}"),
+           re.compile(rf"(?P<a>{_NAMES}) (?:amalgamated|merged)(?: with (?P<c>{_NAMES}))? to (?:form|become) "
+                      rf"(?P<b>{_NAMES}){_END}"),
+           re.compile(rf"(?P<a>{_NAMES}) merged with (?P<b>{_NAMES}){_END}"),
+           re.compile(rf"(?P<a>{_NAMES}) transferred (?:its |their )?engagements to (?P<b>{_NAMES}){_END}")]
+
+
+def judgement_successors(grades: list[dict], reg: dict) -> dict[str, str]:
+    """Each registered company the regulator's judgements record as merged into, or made part of, another, by its
+    exact registered name: the code of the landlord it is now part of (docs/DECISIONS.md, 40). Only names that are
+    exactly one landlord's registered name count, so nothing is matched by guesswork; a line is read once."""
+    exact: dict[str, set[str]] = defaultdict(set)
+    for lid, r in reg.items():
+        exact[re.sub(r"\s+", " ", r["legal_name"]).strip().casefold()].add(lid)
+
+    def one(name: str) -> str:
+        ids = exact.get(re.sub(r"\s+", " ", name).strip().casefold(), set())
+        return next(iter(ids)) if len(ids) == 1 else ""
+
+    out: dict[str, str] = {}
+    for text in sorted({g.get("name_change") or "" for g in grades} - {""}):
+        for pattern in _JOINED:
+            for m in pattern.finditer(text):
+                to = one(m["b"])
+                before = m["a"] + (", " + m["c"] if m.groupdict().get("c") else "")
+                for name in re.split(r",\s*|\s+and\s+", before):
+                    lid = one(name)
+                    if lid and to and lid != to:
+                        out.setdefault(lid, to)
+    return out
 
 
 def filed_as(name: str) -> str:
@@ -180,7 +226,7 @@ def index_html(profiles: list[dict], w: dict, snap: dict | None = None) -> str:
     s = w["search"]
     letters = by_letter(profiles, lambda p: p["name"])
     text = json.dumps({"areas": s["areas_link"],
-                       **{k: s[k] for k in ("none", "noted", "small", "unlisted", "unlisted_areas", "part", "group",
+                       **{k: s[k] for k in ("none", "noted", "small", "unlisted", "unlisted_areas", "part", "group", "now",
                                             "found_one", "found", "found_none", "found_small", "found_unlisted",
                                             "postcode", "postcode_areas", "postcode_finder", "finder_url", "clear")}})
     parts = [f'<h1 class="wts-display">{esc(s["heading"])}</h1><p class="wts-lede">{esc(s["intro"])}</p>',
@@ -347,7 +393,7 @@ def landlord_json(p: dict, w: dict) -> dict:
     return {
         "name": p["name"], "slug": p["slug"], "type": w["types"].get(p["type"], p["type"]),
         "homes": round(p["homes"]["homes"]) if p["homes"] else None,
-        "grade": p["grade"].get("grade"), "grade_date": nice_date(p["grade"]["date"]) if p["grade"].get("date") else "",
+        "grade": p["grade"].get("grade"), "grade_date": month(p["grade"]["date"]) if p["grade"].get("date") else "",
         "overall": head.get("value"), "overall_band": head.get("band"),
         "pillars": [{"label": x["label"], "band": x["band"]} for x in b.get("pillars", [])],
         "peer_group": (b.get("peer") or {}).get("peer_group_label", ""), "period": b.get("period", ""),
@@ -939,10 +985,13 @@ def build_extra(settings: Settings, profiles: list[dict], out: Path, w: dict, ar
     """Write every page except the profiles and the method page (the stylesheet, scripts and fonts are in assets/,
     written by ``site.write_assets``). ``areas`` is ``area_rows``, if already worked out; ``previous``, the
     PAGE_DATES of the pages these replace (``robots_and_sitemap``)."""
+    from landlords.load.common import read_table
     from landlords.register import aliases, landlords
 
     parents, small = search_facts(settings)
-    (out / "names.json").write_text(json.dumps(names_json(profiles, landlords(), aliases(), w, parents, small),
+    reg = landlords()
+    successors = judgement_successors(read_table(settings, "grades"), reg)
+    (out / "names.json").write_text(json.dumps(names_json(profiles, reg, aliases(), w, parents, small, successors),
                                                separators=(",", ":")))
     from landlords import status
 

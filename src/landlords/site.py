@@ -603,9 +603,9 @@ def profile_html(p: dict, w: dict, area_slugs: dict[str, str] | None = None,
     gs = [f'<h3 id="grade">{esc(w["grade"]["heading"])}</h3>']
     if g.get("grade"):
         if g["by"] == p["id"]:
-            gs.append(f'<p class="grade">{esc(g["grade"])}</p><p>{fill(w["grade"]["graded"], name=name, grade=g["grade"], date=nice_date(g["date"]))}</p>')
+            gs.append(f'<p class="grade">{esc(g["grade"])}</p><p>{fill(w["grade"]["graded"], name=name, grade=g["grade"], date=month(g["date"]))}</p>')
         else:
-            gs.append(f'<p class="grade">{esc(g["grade"])}</p><p>{fill(w["grade"]["group_graded"], group=g["by_name"], name=name, grade=g["grade"], date=nice_date(g["date"]))}</p>')
+            gs.append(f'<p class="grade">{esc(g["grade"])}</p><p>{fill(w["grade"]["group_graded"], group=g["by_name"], name=name, grade=g["grade"], date=month(g["date"]))}</p>')
         gs.append(f'<p>{esc(w["grade"].get(g["grade"], ""))} {esc(w["grade"]["scale"])}</p>')
     else:
         gs.append(f'<p>{fill(w["grade"]["not_graded"], name=name)}</p>')
@@ -615,7 +615,7 @@ def profile_html(p: dict, w: dict, area_slugs: dict[str, str] | None = None,
         lis = []
         for o in g["others"]:
             by = "" if o["by"] == p["id"] else fill(w["grade"]["by_group"], group=o["by_name"])
-            lis.append(f'<li>{fill(w["grade"][o["standard"]], grade=o["grade"], by="@@BY@@", date=nice_date(o["date"])).replace("@@BY@@", by)}</li>')
+            lis.append(f'<li>{fill(w["grade"][o["standard"]], grade=o["grade"], by="@@BY@@", date=month(o["date"])).replace("@@BY@@", by)}</li>')
         gs.append(f'<p>{esc(w["grade"]["others"])}</p><ul class="list">{"".join(lis)}</ul>'
                   f'<p>{esc(w["grade"]["others_scale"])}</p>')
     if g.get("under_review"):

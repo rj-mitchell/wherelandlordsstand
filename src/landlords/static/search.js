@@ -100,7 +100,7 @@
       }
       for (const e of r.part) {
         const link = `<a href="${root}landlords/${e.s}/">${esc(e.g)}</a>`;
-        out.append(li(esc(e.r === "group" ? text.group : text.part).replace("{name}", () => esc(e.n)).replace("{group}", () => link)));
+        out.append(li(esc(e.r === "group" ? text.group : e.r === "now" ? text.now : text.part).replace("{name}", () => esc(e.n)).replace("{group}", () => link)));
       }
       if (!r.covered.length && !r.part.length) {
         for (const e of r.small) out.append(li(esc(text.small.replace("{name}", () => e.n))));

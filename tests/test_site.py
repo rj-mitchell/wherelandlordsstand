@@ -256,6 +256,37 @@ def test_search_sends_a_groups_companies_to_the_page_of_the_landlord_we_cover():
     assert "Gone Homes Limited" not in by_name
 
 
+def test_merged_landlords_are_never_called_small():
+    """A company the regulator records as merged into a landlord we cover is said to be part of it now, and a company
+    whose name is a name of a landlord we cover is never said to have fewer than 1,000 homes (docs/DECISIONS.md, 40:
+    Optivo and One Housing Group, still on the register as small shells of Southern Housing and Riverside)."""
+    from landlords.config import load_toml
+    from landlords.site_pages import judgement_successors, names_json
+
+    register = {**SEARCH_REGISTER,
+                "M1": {"legal_name": "Merged Homes Limited", "group_id": "", "status": "active"},
+                "M2": {"legal_name": "Optivo", "group_id": "", "status": "active"},
+                "M3": {"legal_name": "Joined Housing Limited", "group_id": "", "status": "active"}}
+    grades = [{"name_change": "Merged Homes Limited and Optivo amalgamated to form Example Group Limited 16 December "
+                              "2022."},
+              {"name_change": "Joined Housing Limited became a subsidiary of Sibling Homes Limited on 1 December 2021."},
+              {"name_change": "Someone Else Limited became a subsidiary of Nobody Limited on 1 May 2020."}]
+    successors = judgement_successors(grades, register)
+    assert successors == {"M1": "G1", "M2": "G1", "M3": "P1"}
+    aliases = [*SEARCH_ALIASES, {"landlord_id": "G1", "alias": "Optivo", "kind": "former", "valid_to": ""}]
+    small = SEARCH_SMALL | {"M1", "M2", "M3"}
+    names = {e["n"]: e for e in names_json(SEARCH_PROFILES, register, aliases, load_toml("wording.toml"),
+                                           SEARCH_PARENTS, small, successors)}
+    assert {k: names["Merged Homes Limited"][k] for k in ("s", "r")} == {"s": "example-group", "r": "now"}
+    assert {k: names["Joined Housing Limited"][k] for k in ("s", "r")} == {"s": "sibling-homes", "r": "now"}
+    assert "optivo" in names["Example Group"]["k"]
+    # without the regulator's line, a shell whose name is a covered landlord's name is still never called small
+    names = {e["n"]: e for e in names_json(SEARCH_PROFILES, register, aliases, load_toml("wording.toml"),
+                                           SEARCH_PARENTS, small)}
+    assert "z" not in names["Optivo"] and "s" not in names["Optivo"]
+    assert names["Merged Homes Limited"].get("z") == 1      # no line and no shared name: the regulator's size stands
+
+
 def test_no_company_in_a_covered_group_gets_the_small_wording():
     profiled = {p["id"] for p in SEARCH_PROFILES}
     covered_groups = {SEARCH_REGISTER[i]["group_id"] or i for i in profiled}
@@ -367,6 +398,12 @@ def test_the_search_page_links_a_groups_company_to_the_group_and_counts_no_miss(
     r = _run_search_page(_search_names(), "Sibling Care")
     assert r["items"] == [s["group"].replace("{name}", "Sibling Care Limited").replace(
         "{group}", '<a href="landlords/sibling-homes/">Sibling Homes</a>')]
+    # a company the regulator records as merged into a landlord we cover (docs/DECISIONS.md, 40)
+    names = [*_search_names(), {"n": "Merged Homes Limited", "k": ["merged homes"], "s": "example-group",
+                                "g": "Example Group", "r": "now"}]
+    r = _run_search_page(names, "Merged Homes")
+    assert r["items"] == [s["now"].replace("{name}", "Merged Homes Limited").replace(
+        "{group}", '<a href="landlords/example-group/">Example Group</a>')]
 
 
 def test_the_search_page_counts_a_miss_when_it_finds_only_landlords_without_a_page():
@@ -1121,8 +1158,10 @@ def test_a_landlords_page_shows_the_regulators_other_grades_the_survey_size_and_
     p["bands"]["pillars"] = []
     html = profile_html(p, w)
     assert '<h3 id="grade">The regulator’s grade for how it treats tenants</h3>' in html
-    assert "How well it is run (governance): G1 on 29 October 2025." in html
-    assert "Whether it has enough money to keep going (viability): V2, given to its group, Example Group, on 25 November 2026." in html
+    assert "How well it is run (governance): G1 in October 2025." in html
+    assert "Whether it has enough money to keep going (viability): V2, given to its group, Example Group, in November 2026." in html
+    # grade dates as month and year only, as the judgements give them (docs/DECISIONS.md, 40)
+    assert "29 October 2025" not in html
     assert ("2,401 tenants answered Example Housing’s 2025/26 survey. Example Housing gives its margin of error as 2 "
             "percentage points") in html
     for key in ("register", "ombudsman", "severe"):
@@ -1166,3 +1205,34 @@ def test_a_link_whose_words_are_its_address_prints_without_it_again():
         '<a href="https://wheretheystand.uk/" class="wts-print-bare">wheretheystand.uk</a> has more')
     assert rich("[how the sites are paid for](https://wheretheystand.uk/donate)") == (
         '<a href="https://wheretheystand.uk/donate">how the sites are paid for</a>')
+
+
+def test_grade_dates_are_checked_against_each_landlords_judgements(tmp_path):
+    """`landlords check` warns where a grade's date doesn't fit the landlord's judgements, and changes nothing
+    (docs/DECISIONS.md, 40): a grade dated after the judgement that gives it (Mosscare's governance grade, 26 November
+    2026, in its judgement of 25 November), and a consumer grade dated before consumer grading began."""
+    from datetime import date
+
+    from landlords.checks import Report, check_grade_dates
+    from landlords.config import load_settings
+    from landlords.load.common import write_table
+    from landlords.load.grades import SCHEMA
+
+    s = load_settings(env={"LANDLORDS_DATA_DIR": str(tmp_path)})
+    base = {"name_published": "", "table": "current", "publication_type": "Narrative RJ", "for_profit": False,
+            "engagement": "", "explanation": "", "other_landlords": "", "name_change": "", "source_file": "",
+            "change": "Based on previous assessment", "publication_date": date(2026, 11, 25)}
+    write_table(s, "grades", [
+        {**base, "landlord_id": "A", "standard": "governance", "grade": "G1", "grade_date": date(2026, 11, 26)},
+        {**base, "landlord_id": "B", "standard": "consumer", "grade": "C1", "grade_date": date(2024, 3, 1)},
+        {**base, "landlord_id": "C", "standard": "consumer", "grade": "C2", "grade_date": date(2025, 8, 1)},
+    ], SCHEMA)
+    rep = Report()
+    check_grade_dates(s, rep)
+    (c,) = rep.checks
+    assert c["level"] == "warn" and c["ok"]
+    assert {(r["landlord_id"], r["why"]) for r in c["rows"]} >= {
+        ("A", "dated after the judgement that gives it"),
+        ("B", "a consumer grade dated before consumer grading began")}
+    assert not any(r["landlord_id"] == "C" for r in c["rows"])
+    assert "2 consumer" in c["detail"]          # dates on the 1st of a month are counted

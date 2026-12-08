@@ -121,8 +121,8 @@ sister = "[Where Councils Stand](https://wherecouncilsstand.com/), a sister site
 
 [grade]
 heading = "The regulator’s grade for how it treats tenants"
-graded = "The Regulator of Social Housing checks how well landlords treat tenants. It gave {name} grade {grade} on {date}."
-group_graded = "The Regulator of Social Housing checks how well landlords treat tenants. It gave {group}, which {name} is part of, grade {grade} on {date}."
+graded = "The Regulator of Social Housing checks how well landlords treat tenants. It gave {name} grade {grade} in {date}."
+group_graded = "The Regulator of Social Housing checks how well landlords treat tenants. It gave {group}, which {name} is part of, grade {grade} in {date}."
 not_graded = "The Regulator of Social Housing has not yet given {name} a grade for how it treats tenants."
 under_review = "The regulator is looking into {name} again (since {date})."
 enforcement = "The regulator issued an enforcement notice to {name} on {date}."
@@ -136,8 +136,8 @@ C4 = "C4 means there are very serious failings. The landlord must make big chang
 # (V1 to V4), beside the consumer grade, with their dates (docs/DECISIONS.md, 38). {by} is "" for the landlord's own
 # grade, or ", given to its group, {group}," for its group's.
 others = "The regulator also grades how well it is run and its money:"
-governance = "How well it is run (governance): {grade}{by} on {date}."
-viability = "Whether it has enough money to keep going (viability): {grade}{by} on {date}."
+governance = "How well it is run (governance): {grade}{by} in {date}."
+viability = "Whether it has enough money to keep going (viability): {grade}{by} in {date}."
 by_group = ", given to its group, {group},"
 others_scale = "These go from G1 and V1 (best) to G4 and V4 (worst)."
 # on a council's page: councils get the consumer grade only
@@ -146,7 +146,7 @@ council_only = "Councils get only this grade from the regulator. It doesn’t gr
 [bands]
 heading = "Compared with similar landlords"
 intro = "We compared {name} with {peers} similar landlords: {peer_label}. These are tenants’ answers to the {period} survey and the landlord’s own records."
-headline = "Overall satisfaction: {value} of tenants were happy with the service. That puts it in the {band} of similar landlords."
+headline = "Overall satisfaction: {value} of tenants were satisfied with the overall service. That puts it in the {band} of similar landlords."
 pillar = "{label}: in the {band}."
 not_scored = "{label}: not enough figures to compare."
 up = "Up from {old_band} in {old_period}."
@@ -251,6 +251,9 @@ unlisted_areas = "You can still see the landlords we cover in the council area w
 # A company in the group of a landlord we cover, from the regulator's group structure; {group} links to its page
 part = "{name} is part of {group}."
 group = "{name} is in the same group of companies as {group}."
+# A company the regulator's judgements record as merged into, or made part of, a landlord we cover (docs/DECISIONS.md,
+# 40), where the group structure doesn't link them; {group} links to that landlord's page
+now = "{name} is now part of {group}, the regulator says."
 # Beside the search box (the family kit's wts-live strip, kit 2.8.0): how new the figures are, from what the build
 # read (status.snapshot), with the day the pages were made and a link to the Status page. Each item is [the set of
 # files in config/sources.toml, its name here, what is shown]; {period} is the newest year read in, as "2025/26".

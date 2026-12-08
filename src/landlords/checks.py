@@ -277,6 +277,60 @@ def check_rights_dates(rep: Report, today: date | None = None) -> None:
             f"{len(due)} sections due to be checked again" + (f": {due}" if due else ""), due)
 
 
+# Consumer grading began on 1 April 2024: no consumer grade can be dated before it
+CONSUMER_GRADING_BEGAN = date(2024, 4, 1)
+
+
+def check_grade_dates(settings: Settings, rep: Report) -> None:
+    """Each grade's date in the regulator's current table against the landlord's judgement history (docs/DECISIONS.md,
+    40). A warning only: the publisher's date is shown as it published it, as a month and year. Warned: a grade dated
+    after the judgement that gives it; a consumer grade dated before consumer grading began; a grade dated before April
+    2024 that no archived judgement of that landlord was published on; and a grade carried forward ("Based on previous
+    assessment") whose date is not the date that grade had in an earlier copy of the table we hold. Reported, not
+    warned: dates on the 1st of a month, which often stand for the month alone."""
+    from landlords.fetch import read_index
+    from landlords.load.grades import load_current
+
+    grades = read_table(settings, "grades")
+    current = [g for g in grades if g["table"] == "current" and g["grade"] and g["grade_date"]]
+    published = defaultdict(set)
+    for g in grades:
+        if g["table"] == "archive" and g["publication_date"]:
+            published[g["landlord_id"]].add(g["publication_date"])
+    # every copy of the current table fetched before the newest: the dates each grade had then
+    earlier: dict[tuple, set] = defaultdict(set)
+    copies = [r for r in read_index(settings, "judgements") if r["role"] == "table"][:-1]
+    for r in copies:
+        path = settings.raw_dir / "judgements" / r["file"]
+        if path.exists():
+            for g in load_current({**r, "path": str(path)}):
+                if g["grade"] and g["grade_date"]:
+                    earlier[(g["landlord_id"], g["standard"], g["grade"])].add(g["grade_date"])
+
+    def row(g: dict, why: str) -> dict:
+        return {"landlord_id": g["landlord_id"], "name": g["name_published"], "standard": g["standard"],
+                "grade": g["grade"], "grade_date": str(g["grade_date"]), "publication_date": str(g["publication_date"]),
+                "why": why}
+
+    rows = []
+    for g in current:
+        if g["publication_date"] and g["grade_date"] > g["publication_date"]:
+            rows.append(row(g, "dated after the judgement that gives it"))
+        if g["standard"] == "consumer" and g["grade_date"] < CONSUMER_GRADING_BEGAN:
+            rows.append(row(g, "a consumer grade dated before consumer grading began"))
+        if g["grade_date"] < CONSUMER_GRADING_BEGAN and g["grade_date"] not in published[g["landlord_id"]]:
+            rows.append(row(g, "no archived judgement of this landlord was published that day"))
+        was = earlier.get((g["landlord_id"], g["standard"], g["grade"]))
+        if g["change"] == "Based on previous assessment" and was and g["grade_date"] not in was:
+            rows.append(row(g, "carried forward, but an earlier copy of the table dated it " +
+                            ", ".join(sorted(str(d) for d in was))))
+    firsts = Counter(g["standard"] for g in current if g["grade_date"].day == 1)
+    rep.add("grade dates fit each landlord's judgements", "warn" if rows else "ok",
+            f"{len(current)} grades; {len(rows)} dates to raise with the regulator; {len(copies)} earlier copies of the "
+            f"table compared; dated the 1st of a month (shown as a month, as all are): "
+            + (", ".join(f"{n} {s}" for s, n in sorted(firsts.items())) or "none"), rows)
+
+
 def change_report(settings: Settings) -> dict:
     """The biggest movers: TP01 (rented) between the two latest TSM periods, and grade changes in the current table."""
     tsm = read_table(settings, "tsm")
@@ -311,6 +365,7 @@ def run(settings: Settings) -> dict:
     check_areas(settings, rep)
     check_stock_against_tsm(settings, rep)
     check_rights_dates(rep)
+    check_grade_dates(settings, rep)
     changes = change_report(settings)
     out = settings.staging_dir / "check-report.json"
     out.write_text(json.dumps({"finished": datetime.now(UTC).isoformat(timespec="seconds"), "checks": rep.checks},

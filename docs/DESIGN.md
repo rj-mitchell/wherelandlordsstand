@@ -146,7 +146,8 @@ the kit's scale since 2.8.0 (h1 36px to 56px, h2 26px to 36px, h3 22px; the home
   never reloads the page). Apostrophes, accents and capitals are ignored, so "kings lynn" finds King's Lynn. The
   filter is in the page with the `hidden` attribute and only the script shows it, so without the script the lists
   are exactly as before.
-- An area's table lists the landlords with 10 or more homes there; those with fewer are in a second table with the
+- An area's table lists the landlords with 10 or more homes there, each with its homes here and their share of its
+  homes in England (docs/DECISIONS.md, 40); those with fewer are in a second table with the
   same columns, which opens from a line under the first (a `<details>`, which needs no script). Above them, a choice
   of order, "Most homes here first" (as built) or "Name, A to Z", re-sorts both tables (`sort.js`, the page's only
   script; it is in the page with the `hidden` attribute and only the script shows it; never by grade or satisfaction,

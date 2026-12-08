@@ -1317,3 +1317,23 @@ def test_the_regional_median_is_the_regulators_and_is_context_not_a_rank():
     assert ("For context, the regulator’s middle figure for overall satisfaction, among landlords with most of their "
             "homes in the South, was 74.4% in 2025/26. This is not a rank.") in html
     assert "middle figure" not in profile_html(_page_profile(regional_median=None), w)
+
+
+def test_an_areas_page_says_what_share_of_each_landlords_homes_are_there_and_when_two_counts_differ():
+    """Research plan of 8 December 2026, L9 (docs/DECISIONS.md, 40)."""
+    from landlords.config import load_toml
+    from landlords.site_pages import area_html, share
+
+    w = load_toml("wording.toml")
+    t = w["area"]
+    p = {"id": "L1", "slug": "one-manchester", "name": "One Manchester", "grade": {}, "bands": {},
+         "homes": {"homes": 11328}}
+    q = {"id": "L2", "slug": "mosscare", "name": "Mosscare", "grade": {}, "bands": {}, "homes": {"homes": 9000}}
+    area = {"name": "Manchester", "slug": "manchester", "landlords": [(p, 11566, ""), (q, 4000, "")],
+            "sources": set(), "totals": {"L1": 11566, "L2": 8500}}
+    html = area_html(area, w, {})
+    assert t["share"] in html and t["share_note"] in html
+    assert 'data-label="Share of its homes">100%</td>' in html and ">47%</td>" in html
+    assert "One Manchester’s own page gives 11,328 homes in all of England, fewer than the 11,566 here." in html
+    assert "Mosscare’s own page" not in html
+    assert share(1, 1000) == "under 1%" and share(5, 0) == "–"

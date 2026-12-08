@@ -262,6 +262,12 @@ def area_rows(settings: Settings, profiles: list[dict]) -> dict[str, dict]:
 
     by_id = {p["id"]: p for p in profiles}
     areas: dict[str, dict] = {}
+    # each landlord's rented homes in all of England's areas, from the same stock figures, for the share in each area
+    # (docs/DECISIONS.md, 40)
+    totals: dict[str, float] = defaultdict(float)
+    for a in read_table(settings, "landlord_area"):
+        if a["gss"].startswith("E") and a["rented_homes"]:
+            totals[a["profile_id"]] += a["rented_homes"]
     for a in read_table(settings, "landlord_area"):
         if not a["gss"].startswith("E") or a["profile_id"] not in by_id or not a["rented_homes"]:
             continue
@@ -278,7 +284,16 @@ def area_rows(settings: Settings, profiles: list[dict]) -> dict[str, dict]:
         a["landlords"].sort(key=lambda x: -x[1])
         a["council_url"] = council_url(settings, a["gss"])
         a["council_name"] = councils_covered(settings).get(a["gss"], "")
+        a["totals"] = {p["id"]: totals[p["id"]] for p, _, _ in a["landlords"]}
     return areas
+
+
+def share(homes: float, total: float) -> str:
+    """The share of a landlord's homes in England that are in one area, as a whole percentage ("under 1%" for a few)."""
+    if not total:
+        return "–"
+    value = 100 * homes / total
+    return "under 1%" if value < 0.5 else f"{value:.0f}%"
 
 
 def area_title(name: str, council: bool, w: dict) -> str:
@@ -316,10 +331,11 @@ def area_html(a: dict, w: dict, sources: dict) -> str:
                 f'<a href="../../landlords/{esc(p["slug"])}/">{esc(p["name"])}</a>'
                 f'{" *" if basis == "council total" else ""}</td>'
                 f'<td role="cell" class="n" data-label="{esc(t["homes"])}">{homes:,.0f}</td>'
+                f'<td role="cell" class="n" data-label="{esc(t["share"])}">{share(homes, a.get("totals", {}).get(p.get("id"), 0))}</td>'
                 f'<td role="cell" data-label="{esc(t["grade"])}">{esc(g)}</td>'
                 f'<td role="cell" data-label="{esc(t["overall"])}">{esc(band)}</td></tr>')
 
-    heads = [t["landlord"], t["homes"], t["grade"], t["overall"]]
+    heads = [t["landlord"], t["homes"], t["share"], t["grade"], t["overall"]]
     # Landlords with only a few homes here are in a second table, closed until opened, under the main one (where there
     # is a main one): they are listed, but don't fill the page
     few = [x for x in a["landlords"] if x[1] < t["few_under"]]
@@ -333,15 +349,21 @@ def area_html(a: dict, w: dict, sources: dict) -> str:
     sort = (f'<form class="sort wts-noprint" hidden><fieldset><legend class="wts-label">{esc(t["sort"])}</legend>'
             f'<div class="filter-choices">{radios}</div></fieldset></form>')
     # On a phone each row is drawn as a block, each figure under its heading (stack_table)
-    body = (f"<h1 id=\"area\">{esc(a['name'])}</h1><p>{fill(t['intro'], count=len(a['landlords']))}</p>{sort}"
+    # what the figures cover: all of each landlord's homes, not this area (docs/DECISIONS.md, 40)
+    body = (f"<h1 id=\"area\">{esc(a['name'])}</h1><p>{fill(t['intro'], count=len(a['landlords']))} "
+            f"{fill(t['covers'], area=a['name'])}</p>{sort}"
             f'<div class="scroll" tabindex="0" role="region" aria-labelledby="area">'
-            + stack_table(heads, rows, numeric=(1,)) + "</div>")
+            + stack_table(heads, rows, numeric=(1, 2)) + "</div>")
     if few:
         summary = fill(t["few_one"] if len(few) == 1 else t["few"], count=len(few), few=t["few_under"], area=a["name"])
         body += (f'<details class="few"><summary id="few">{summary}</summary>'
                  f'<div class="scroll" tabindex="0" role="region" aria-labelledby="few">'
-                 + stack_table(heads, [row(*x) for x in few], numeric=(1,)) + "</div></details>")
-    body += (f'<p class="hint">{esc(t["notes"])} {esc(t["stock_note"])}</p>'
+                 + stack_table(heads, [row(*x) for x in few], numeric=(1, 2)) + "</div></details>")
+    # where a landlord's page gives fewer homes for all of England than this table gives for the area: two counts
+    counts = [fill(t["two_counts"], name=p["name"], page=f'{p["homes"]["homes"]:,.0f}', here=f"{h:,.0f}", area=a["name"])
+              for p, h, basis in a["landlords"] if basis != "council total" and p.get("homes") and h > p["homes"]["homes"]]
+    body += (f'<p class="hint">{esc(t["notes"])} {esc(t["share_note"])} {esc(t["stock_note"])}</p>'
+             + "".join(f'<p class="hint">{c}</p>' for c in counts)
              + (f'<p class="hint">{esc(t["dash"])}</p>' if dash else "")
              + (f'<p class="hint">* {esc(t["council_note"])}</p>' if any(x[2] == "council total" for x in a["landlords"]) else "")
              + f'<p class="wts-note">{esc(w["card"]["refusal"])}</p>' + src.ref(*a["sources"])

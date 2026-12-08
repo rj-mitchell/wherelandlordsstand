@@ -354,18 +354,25 @@ filter_hint = "Type part of its name."
 filter_shown = "Showing {count} of {total} council areas."
 filter_none = "No council area in this list has that name. Check the spelling, or type less of it."
 intro = "{count} landlords we cover own homes in this area."
+# After the intro: what the figures cover (docs/DECISIONS.md, 40)
+covers = "Each landlord’s grade, satisfaction and complaints figures are for all its homes, not just those in {area}. “Share of its homes” says how many of its homes are here."
 # Sorting the tables, shown only when sort.js runs (docs/DECISIONS.md, 38): by homes here or by name, never by grade
 sort = "Sort by"
 sort_homes = "Most homes here first"
 sort_name = "Name, A to Z"
 landlord = "Landlord"
 homes = "Homes here"
+# the homes here as a share of the landlord's rented homes in all of England, from the same stock figures
+share = "Share of its homes"
 grade = "Grade"
 overall = "Satisfaction"
 notes = "Homes here: rented homes each landlord owns in this area on 31 March 2026, from the regulator’s stock data. For a group, we added up the figures for its companies. Landlords with fewer than 1,000 homes across England are not listed, so some landlords here own only a few homes in this area. Each landlord’s overall satisfaction is compared with its own group of similar landlords, which may differ from the groups of the others on this page."
 # The count of homes on a landlord's own page is its tenant survey's, which can differ from the stock data (docs/DECISIONS.md, 37)
 stock_note = "A landlord’s own page gives the number of homes it counted for its tenant survey. That can differ a little from the regulator’s stock figures used here."
 council_note = "A council’s homes are counted in its own area."
+share_note = "Share of its homes: the homes here as a share of all the rented homes it owns in England, from the same stock figures. We worked this out."
+# Where a landlord's own page gives fewer homes for all of England than the table gives for the area (One Manchester)
+two_counts = "{name}’s own page gives {page} homes in all of England, fewer than the {here} here. Its page gives the homes it counted for its tenant survey. This table gives the homes the regulator’s stock figures say it owns. They are two different counts."
 # Under the table, when a grade or a satisfaction band is missing
 dash = "A dash (–) means the regulator has not graded that landlord yet, or there are no tenant survey results to compare."
 # Landlords with fewer than `few_under` homes in the area are listed in a second table that opens from this line

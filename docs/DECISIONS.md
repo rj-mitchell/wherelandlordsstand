@@ -1016,3 +1016,13 @@ Figure 6), not one worked out here, so nothing is added to the method; the landl
 (`[regional_median]` in `config/scoring.toml`; docs/DATA.md, "TSM 2025/26"). It is shown for rented homes only (the
 figure is for rented homes), in the year it is for, and not for the 31 landlords the file calls "Mixed", whose group in
 the report the file doesn't give: 321 pages have it. No band, no order, nothing compared with it (2).
+
+**What an area's figures cover (L9).** An area's page lists each landlord's grade and satisfaction, which are for all
+its homes, while the homes column is for the area alone; a reader in Manchester could take One Manchester's figures as
+Manchester's, and see 11,566 homes here against 11,328 on its own page. The page now says so above the table: "Each
+landlord's grade, satisfaction and complaints figures are for all its homes, not just those in {area}." A new column,
+"Share of its homes", gives the homes here as a whole percentage of the rented homes the same stock figures give it in
+all of England ("under 1%" below a half; worked out here, and the note under the table says so). Where a landlord's own
+page gives fewer homes for England than the table gives for the area, a line under the table says they are two
+different counts, the survey count and the regulator's stock figures (16 area pages). Implementer's choice: the share
+uses the stock figures on both sides, so it never goes over 100%; council totals (marked *) are left out of the note.

@@ -3,23 +3,19 @@ Subject: Grade dates in the regulatory judgements table of 25 November 2026
 
 Dear Regulator of Social Housing,
 
-I am writing from Where Landlords Stand (https://wherelandlordsstand.com/), a free, non-commercial website that shows people bidding for a social home, and tenants, what the Regulator of Social Housing and the Housing Ombudsman publish about each social landlord in England. It is a project of Where They Stand, which is applying to register as a charity in England and Wales. Each landlord's page shows your consumer, governance and viability grades with their dates, from your "Regulatory judgements and enforcement notices table" (20261125_RegulatoryJudgementsNotices_Published.xlsx), under the Open Government Licence.
+I run Where Landlords Stand (https://wherelandlordsstand.com/), a free, non-commercial website that shows tenants, and people bidding for a social home, what the Regulator of Social Housing and the Housing Ombudsman publish about each social landlord in England. It is a project of Where They Stand, which is applying to register as a charity in England and Wales. Each landlord's page shows your consumer, governance and viability grades and their dates, from your "Regulatory judgements and enforcement notices table" (20261125_RegulatoryJudgementsNotices_Published.xlsx), under the Open Government Licence.
 
-While checking the table against the judgements themselves, I found a few dates that I think may be slips. We show your figures as you publish them, so I wanted to raise them with you rather than change them ourselves.
+Checking the table against the judgements, I found some dates that look like slips:
 
 1. Two consumer grade dates seem to be a year out:
-   - Midland Heart Limited (L4466): the table gives the C1 a Consumer Grade Date of 26 March 2026. The judgement published on 25 November 2026 says the C1 was given in March 2025.
-   - Southern Housing (5171): the table gives the C2 a Consumer Grade Date of 1 August 2025. Its latest judgement says the C2 was given in August 2024.
+   - Midland Heart Limited (L4466): the table dates the C1 26 March 2026; the judgement published on 25 November 2026 says it was given in March 2025.
+   - Southern Housing (5171): the table dates the C2 1 August 2025; its latest judgement says it was given in August 2024.
 
-2. Mosscare St. Vincent's Housing Group Limited (4857): the Governance Date is 26 November 2026, the day after the judgement's publication date (25 November 2026).
+2. Mosscare St. Vincent's Housing Group Limited (4857): the Governance Date is 26 November 2026, the day after the judgement was published.
 
-3. 34 dates fall on the 1st of a month, all for grades marked "Based on previous assessment" in judgements published on 11 November 2026: 15 consumer grade dates and 19 governance dates (for example Citizen Housing Group, Guinness Partnership, Hyde Housing Association, Peabody Trust and Sanctuary Housing Association). Do these stand for the month only, rather than a day? If so, it would help to know, as a reader could take them as the day the grade was given.
+3. 34 dates fall on the 1st of a month, all for grades marked "Based on previous assessment" in judgements published on 11 November 2026 (15 consumer and 19 governance dates; for example Citizen Housing Group, Guinness Partnership, Hyde Housing Association, Peabody Trust and Sanctuary Housing Association).
 
-Because of point 3, our pages now give every grade date as a month and year, as the judgements themselves do.
-
-Could you let me know whether the dates in points 1 and 2 will be corrected in a future version of the table, and whether the dates in point 3 stand for the month? I can send the full list of the 34 rows if that would help.
-
-I am happy to answer any questions about the site or how it shows your figures, and am also very open to any advice on how best to show your grades - please do feel free to get in touch.
+We show your figures as published, so could you tell me whether the dates in points 1 and 2 will be corrected, and whether those in point 3 mean the month only? Meanwhile our pages give every grade date as a month and year, as the judgements do. I can send the full list of the 34 rows.
 
 Kind regards,
 

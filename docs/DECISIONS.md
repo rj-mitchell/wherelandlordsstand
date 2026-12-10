@@ -1152,3 +1152,11 @@ Borough of Camden, Places for People Living Plus, A2 Dominion Homes Limited, L &
 Genesis Housing, P A Housing and South Essex Homes), each with the decision and the words that tie it to its
 landlord. In the test run of 2,000 decisions, matched decisions rose from 100 to 116 and unmatched names fell from
 82 to 74. The five marked unsure were not added.
+
+## 42. wts-core 0.4.2
+
+The site takes wts-core 0.4.2 (the wheel's address in `pyproject.toml`, `uv.lock`, and the shared workflows and
+actions at `@v0.4.2` in CI), as the other server sites did on 8 December 2026, so the family check no longer warns
+that it is a patch behind. What 0.4.2 changed is in the briefing checks and the British-spelling pass, which this
+site doesn't use; the parts it does use (the state store, replies and the rate limiter) are unchanged, and its tests
+pass as before.
